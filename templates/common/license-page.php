@@ -472,7 +472,7 @@ if (!is_string($i18nJson)) {
 					aria-autocomplete="list"
 					role="combobox"
 					<?php echo $mobileFull ? 'disabled aria-disabled="true"' : ''; ?>>
-				<ul id="crm-seat-search-results" class="crm-seat-search-results" role="listbox" hidden></ul>
+				<ul id="crm-seat-search-results" class="crm-seat-search-results" role="listbox" aria-multiselectable="true" hidden></ul>
 			</div>
 			<p id="crm-seat-picker-hint" class="crm-license-field__hint"><?php p($l->t('Type at least two characters, tick several people, then assign them together.')); ?></p>
 			<p id="crm-seat-count" class="crm-license-seat-count" aria-live="polite">
