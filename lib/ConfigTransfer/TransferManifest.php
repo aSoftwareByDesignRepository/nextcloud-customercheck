@@ -59,6 +59,11 @@ final class TransferManifest extends AbstractTransferManifest
 			'oauth_microsoft_client_id' => ['class' => 'env', 'section' => 'personal-mail'],
 			'oauth_google_client_secret' => ['class' => 'secret', 'section' => 'personal-mail'],
 			'oauth_microsoft_client_secret' => ['class' => 'secret', 'section' => 'personal-mail'],
+			// ── agent access (App settings → AI assistant): self-mint is a
+			// product policy flag and transfers; the dev HTTP escape hatch
+			// relaxes SSRF checks and must never reach a prod manifest ──
+			'agent_self_mint' => ['class' => 'plain', 'security' => true, 'section' => 'agent'],
+			'agent_webhook_dev_http' => 'internal',
 			// ── internal bookkeeping — never transferred ──
 			'uninstall_repair_pass' => 'internal',
 			'upgrade_backup_last_snapshot_id' => 'internal',
@@ -272,6 +277,13 @@ final class TransferManifest extends AbstractTransferManifest
 			'crm_remlog' => ['class' => 'log'],
 			'crm_seq_log' => ['class' => 'log'],
 			'crm_event' => ['class' => 'log'],
+			// Agent principal state — credential-bearing (token_hash is the
+			// bearer proof, webhooks.secret signs deliveries) and bound to
+			// this instance's user base; subscriptions are re-registered on
+			// the target. The audit trail is per-instance history.
+			'crm_agent_tokens' => ['class' => 'internal', 'secret_columns' => ['token_hash']],
+			'crm_agent_webhooks' => ['class' => 'internal', 'secret_columns' => ['secret']],
+			'crm_agent_audit' => ['class' => 'log'],
 		]);
 	}
 }
