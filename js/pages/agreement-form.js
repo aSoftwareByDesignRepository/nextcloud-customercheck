@@ -37,12 +37,20 @@
       .replace(/'/g, '&#39;');
   }
 
-  function todayIso(d) {
+  function todayYmd(d) {
+    const core = window.CustomerCheckDatepickerCore;
+    if (core && typeof core.isoFromLocalDate === 'function') {
+      return core.isoFromLocalDate(d instanceof Date ? d : new Date());
+    }
     const x = d instanceof Date ? d : new Date();
     const y = x.getFullYear();
     const m = String(x.getMonth() + 1).padStart(2, '0');
     const day = String(x.getDate()).padStart(2, '0');
     return y + '-' + m + '-' + day;
+  }
+
+  function todayIso(d) {
+    return todayYmd(d);
   }
 
   function dateIso(el) {

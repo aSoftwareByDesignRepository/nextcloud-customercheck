@@ -21,6 +21,18 @@ export function localYmd(d = new Date()) {
 }
 
 /**
+ * Canonical "today" — every module/page computing the current calendar
+ * day calls this (IIFE pages delegate via CustomerCheckDatepickerCore).
+ * Never rebuild getFullYear chains per call site.
+ *
+ * @param {Date} [d]
+ * @returns {string}
+ */
+export function todayYmd(d = new Date()) {
+  return localYmd(d);
+}
+
+/**
  * UTC calendar YYYY-MM-DD for values built with Date.UTC / getUTC*.
  *
  * @param {Date} d

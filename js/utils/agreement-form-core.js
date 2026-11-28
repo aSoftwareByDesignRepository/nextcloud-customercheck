@@ -5,7 +5,7 @@
  * @license AGPL-3.0-or-later
  */
 
-import { localYmd } from './local-ymd.js';
+import { todayYmd } from './local-ymd.js';
 
 /**
  * Local calendar YYYY-MM-DD (timezone-safe — never toISOString).
@@ -13,7 +13,7 @@ import { localYmd } from './local-ymd.js';
  * @returns {string}
  */
 export function todayIso(d = new Date()) {
-  return localYmd(d);
+  return todayYmd(d);
 }
 
 /**
