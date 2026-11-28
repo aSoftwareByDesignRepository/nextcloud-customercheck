@@ -1052,7 +1052,15 @@ class MobileController extends Controller
 	private function requireGatedUid(): string
 	{
 		$uid = $this->requireUid();
-		$this->accessControl->requireCanUseApp();
+		// Armed agent principal has no session — the access door must be
+		// evaluated against the resolved uid, not re-derived via IUserSession.
+		if ($this->agentContext->isArmed()) {
+			if (!$this->accessControl->canUseApp($uid)) {
+				throw new AppAccessDeniedException('ACCESS_DENIED');
+			}
+		} else {
+			$this->accessControl->requireCanUseApp();
+		}
 		$this->gate->assertGatePassed($uid);
 
 		return $uid;

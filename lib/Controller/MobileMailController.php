@@ -414,8 +414,14 @@ class MobileMailController extends Controller
 	private function requireUser(): string
 	{
 		// Scoped agent token (middleware-armed principal) before session auth.
+		// The access door still applies: a door-revoked uid keeps neither
+		// web nor agent access, regardless of held seat.
 		if ($this->agentContext->isArmed()) {
-			return (string)$this->agentContext->uid();
+			$uid = (string)$this->agentContext->uid();
+			if (!$this->accessControl->canUseApp($uid)) {
+				throw new AppAccessDeniedException('ACCESS_DENIED');
+			}
+			return $uid;
 		}
 		$user = $this->userSession->getUser();
 		if ($user === null) {
