@@ -15,7 +15,7 @@ $workspaceName = (string)($_['workspaceName'] ?? '');
 $workspaceId = (int)($_['workspaceId'] ?? 0);
 $icon = static fn(string $n): string => IconCatalog::render($n, 'crm-nav__icon-svg');
 $is = static fn(string ...$ids): bool => in_array($pageId, $ids, true);
-$toolsOpen = $is('import', 'settings', 'app-settings', 'support-us', 'get-the-app', 'mail-triage', 'sales-inbox', 'review', 'conflicts');
+$toolsOpen = $is('import', 'settings', 'app-settings', 'admin-support-us', 'get-the-app', 'mail-triage', 'sales-inbox', 'review', 'conflicts');
 $canManageNav = !empty($_['canManage']);
 $canManageWorkspaceNav = !empty($_['canManageWorkspace']);
 $canWriteNav = !empty($_['canWrite']);
@@ -140,7 +140,7 @@ $navItem = static function (
 				<?php endif; ?>
 				<?php endif; ?>
 				<li class="<?php p($is('get-the-app') ? 'active' : ''); ?>"><a href="<?php p($u('getTheApp')); ?>" title="<?php p($l->t('Official Android companion')); ?>"><?php p($l->t('Get the App')); ?></a></li>
-				<li class="<?php p($is('support-us') ? 'active' : ''); ?>"><a href="<?php p($u('supportUs')); ?>" title="<?php p($l->t('Optional project support')); ?>"><?php p($l->t('Support & us')); ?></a></li>
+				<li class="<?php p($is('admin-support-us') ? 'active' : ''); ?>"><a href="<?php p($u('supportUs')); ?>" title="<?php p($l->t('Optional project support')); ?>"><?php p($l->t('Support & us')); ?></a></li>
 			</ul>
 		</li>
 	</ul>

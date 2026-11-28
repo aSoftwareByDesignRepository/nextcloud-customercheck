@@ -87,8 +87,7 @@ final class SupportUsSectionContractTest extends TestCase
 	public function testCssContractTargetsSupportUsPageClass(): void
 	{
 		$css = (string)file_get_contents(dirname(__DIR__, 3) . '/css/admin-support-us.css');
-		self::assertStringContainsString('#app-content.crm-app--support-us', $css);
-		self::assertStringNotContainsString('crm-app--admin-support-us', $css);
+		self::assertStringContainsString('#app-content.crm-app--admin-support-us', $css);
 		self::assertStringContainsString('crm-support-us-page', $css);
 		self::assertStringContainsString(':focus-visible', $css);
 		self::assertStringContainsString(':focus:not(:focus-visible)', $css);

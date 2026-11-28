@@ -1397,7 +1397,7 @@ class PageController extends Controller
 	{
 		$this->registerFrontEndAssets('', 'admin-support-us');
 		return new TemplateResponse('customercheck', 'support-us', $this->mergeShellPageParams(
-			'support-us',
+			'admin-support-us',
 			$this->l10n->t('Support & us'),
 			$this->l10n->t('Optional partner care — the app stays free under AGPL.'),
 			[],

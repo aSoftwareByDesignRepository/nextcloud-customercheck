@@ -486,7 +486,7 @@ final class Constants
 		'today', 'pulse', 'brief', 'my-accounts', 'team', 'companies',
 		'company-detail', 'company-form', 'strategy',
 		'pipeline', 'agreements', 'agreement-form', 'money', 'activities',
-		'mail-triage', 'sales-inbox', 'review', 'conflicts', 'import', 'settings', 'support-us', 'access-denied',
+		'mail-triage', 'sales-inbox', 'review', 'conflicts', 'import', 'settings', 'admin-support-us', 'access-denied',
 		'workload',
 	];
 

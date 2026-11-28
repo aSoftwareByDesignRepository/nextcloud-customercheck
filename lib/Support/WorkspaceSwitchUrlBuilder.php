@@ -56,7 +56,7 @@ final class WorkspaceSwitchUrlBuilder
 		return match ($pageId) {
 			'my-accounts' => 'myAccounts',
 			'mail-triage' => 'mailTriage',
-			'support-us' => 'supportUs',
+			'admin-support-us' => 'supportUs',
 			'get-the-app' => 'getTheApp',
 			'app-settings' => 'appSettings',
 			'company-detail', 'company-form' => 'companies',

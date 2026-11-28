@@ -54,7 +54,7 @@ final class PageQuickStartCatalog
 			'today', 'pulse', 'brief', 'my-accounts', 'team', 'strategy',
 			'mail-triage', 'sales-inbox', 'review', 'conflicts', 'companies', 'company-form',
 			'pipeline', 'agreements', 'agreement-form', 'money', 'activities',
-			'import', 'settings', 'app-settings', 'support-us',
+			'import', 'settings', 'app-settings', 'admin-support-us',
 		];
 	}
 
@@ -450,7 +450,7 @@ final class PageQuickStartCatalog
 					],
 				],
 			],
-			'support-us' => [
+			'admin-support-us' => [
 				'lead' => $l->t('Optional partner care — the app stays free under AGPL either way.'),
 				'steps' => [
 					[

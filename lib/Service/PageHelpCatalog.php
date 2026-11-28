@@ -80,7 +80,7 @@ final class PageHelpCatalog
 			'import' => $l->t('Drop a CSV or JSON file, or paste names. We show a preview first — nothing is saved yet.'),
 			'settings' => $l->t('Your email, team mailbox, preferences, checklists, and linked apps.'),
 			'app-settings' => $l->t('Access, reminders, intake URLs, and seats for the whole Nextcloud — admins only.'),
-			'support-us' => $l->t('Optional support for the project. The web app stays free under AGPL either way.'),
+			'admin-support-us' => $l->t('Optional support for the project. The web app stays free under AGPL either way.'),
 			'get-the-app' => $l->t('Official Android companion. Your organisation licenses seats; the Play listing is not public yet.'),
 		];
 	}

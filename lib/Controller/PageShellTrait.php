@@ -16,7 +16,7 @@ trait PageShellTrait
 		'companies', 'company-detail', 'company-form', 'pipeline',
 		'agreements', 'agreement-form', 'money', 'activities', 'mail-triage', 'sales-inbox', 'review',
 		'conflicts', 'import',
-		'settings', 'app-settings', 'support-us',
+		'settings', 'app-settings', 'admin-support-us',
 	];
 
 	protected function buildShellParams(string $pageId, string $pageTitle, string $pageHelp = '', string $shellWidth = 'standard'): array
