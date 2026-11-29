@@ -452,7 +452,7 @@ $linkedBundleCollapsed = !$ticketsHasData && !$invoicesHasData && !$projectsHasD
 
 	<div id="crm-360-panel-people" class="crm-360-focus__panel" role="tabpanel" data-crm-focus-panel="people" aria-labelledby="crm-360-tab-people" aria-hidden="true" hidden>
 	<?php /* People tab owns the roster; Add person opens a native dialog (teleported to body so inert/hidden tabs cannot trap it). */ ?>
-	<section class="crm-card" id="crm-persons" aria-labelledby="crm-persons-title" data-contacts-available="<?php p(!empty($_['contactsAvailable']) ? '1' : '0'); ?>" data-contacts-home="<?php p((string)($_['contactsHomeUrl'] ?? '/apps/contacts/')); ?>">
+	<section class="crm-card" id="crm-persons" aria-labelledby="crm-persons-title" data-contacts-available="<?php p(!empty($_['contactsAvailable']) ? '1' : '0'); ?>" data-contacts-home="<?php p((string)($_['contactsHomeUrl'] ?? \OC::$server->getURLGenerator()->getAbsoluteURL('/apps/contacts/'))); ?>">
 		<header class="crm-card__header">
 			<div class="crm-card__header-text">
 				<h2 id="crm-persons-title" class="crm-card__title"><?php p($l->t('People')); ?></h2>

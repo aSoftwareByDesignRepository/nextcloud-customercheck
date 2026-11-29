@@ -566,9 +566,7 @@
       if (review) review.hidden = true;
       box.hidden = false;
       setPhase('done');
-      const companiesUrl = (window.OC && OC.generateUrl)
-        ? OC.generateUrl('/apps/customercheck/companies')
-        : '/apps/customercheck/companies';
+      const companiesUrl = OC.generateUrl('/apps/customercheck/companies');
       const created = Number(summary.created) || 0;
       const linked = Number(summary.linked) || 0;
       const skipped = Number(summary.skipped) || 0;

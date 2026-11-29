@@ -306,7 +306,7 @@ class PageController extends Controller
 			// /index.php/apps/... stays routable on pretty-URL installs and is the
 			// only valid shape where URL rewriting is off; getAbsoluteURL adds
 			// scheme+host+webroot.
-			$rel = '/index.php/apps/customercheck/companies/' . $id;
+			$rel = '/index.php/apps/customercheck/companies/' . $id; // urlgate:ok feeds getAbsoluteURL (normalizer input)
 			if ($ws > 0) {
 				$rel .= '?workspaceId=' . $ws;
 			}

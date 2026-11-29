@@ -3063,7 +3063,10 @@
         } else {
           let html = '<ul class="crm-todo-list" role="list">';
           items.forEach((row) => {
-            const deep = safeInternalHref(row.tasksDeepLink || '/apps/tasks/', '/apps/tasks/');
+            const tasksHome = (typeof OC !== 'undefined' && typeof OC.generateUrl === 'function')
+              ? OC.generateUrl('/apps/tasks/')
+              : '/apps/tasks/';
+            const deep = safeInternalHref(row.tasksDeepLink || tasksHome, tasksHome);
             const due = row.dueDate ? formatDisplayDate(row.dueDate) : '—';
             html += '<li class="crm-todo-list__item"><div class="crm-todo-list__main">';
             html += '<p class="crm-todo-list__title">' + escapeHtml(row.title || '') + '</p>';

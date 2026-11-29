@@ -87,13 +87,13 @@ class PlatformLinksService
 			'files' => $filesFolderId !== null && $filesFolderId > 0
 				? sprintf('/apps/files/?fileid=%d', $filesFolderId)
 				: '/apps/files/',
-			'talk' => '/apps/spreed/',
-			'contacts' => '/apps/contacts/',
-			'mail' => '/apps/mail/',
-			'calendar' => '/apps/calendar/',
-			'tasks' => '/apps/tasks/',
-			'deck' => '/apps/deck/',
-			'notes' => '/apps/notes/',
+			'talk' => '/apps/spreed/', // urlgate:ok — match result is fed to getAbsoluteURL below
+			'contacts' => '/apps/contacts/', // urlgate:ok — same
+			'mail' => '/apps/mail/', // urlgate:ok — same
+			'calendar' => '/apps/calendar/', // urlgate:ok — same
+			'tasks' => '/apps/tasks/', // urlgate:ok — same
+			'deck' => '/apps/deck/', // urlgate:ok — same
+			'notes' => '/apps/notes/', // urlgate:ok — same
 			default => '',
 		};
 		if ($path === '') {

@@ -55,6 +55,17 @@
     if (lower.indexOf('javascript:') === 0 || lower.indexOf('data:') === 0 || lower.indexOf('vbscript:') === 0) {
       return fb;
     }
+    // getAbsoluteURL() emits same-origin absolute URLs (platform deep links);
+    // reduce them to the path so they stay internal on any origin.
+    if (/^https?:\/\//i.test(s)) {
+      try {
+        const u = new URL(s);
+        if (typeof window !== 'undefined' && window.location && u.origin === window.location.origin) {
+          return u.pathname + u.search + u.hash;
+        }
+      } catch (e) { /* fall through to fallback */ }
+      return fb;
+    }
     if (s.charAt(0) !== '/' || s.indexOf('//') === 0 || s.indexOf('\\') !== -1) {
       return fb;
     }

@@ -109,9 +109,7 @@
   }
 
   function settingsMailboxUrl() {
-    const urls = (window.OC && OC.generateUrl)
-      ? OC.generateUrl('/apps/customercheck/settings/my-email')
-      : '/apps/customercheck/settings/my-email';
+    const urls = OC.generateUrl('/apps/customercheck/settings/my-email');
     const ws = workspaceId();
     const base = ws > 0 ? (urls + (urls.indexOf('?') >= 0 ? '&' : '?') + 'workspaceId=' + ws) : urls;
     // Bachus: land on My email reconnect strip — no scavenger hunt.

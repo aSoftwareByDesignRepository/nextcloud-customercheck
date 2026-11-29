@@ -64,6 +64,17 @@ export function safeInternalHref(href, fallback = '/') {
   if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:')) {
     return fallback;
   }
+  // getAbsoluteURL() emits same-origin absolute URLs (platform deep links);
+  // reduce them to the path so they stay internal on any origin.
+  if (/^https?:\/\//i.test(s)) {
+    try {
+      const u = new URL(s);
+      if (typeof window !== 'undefined' && window.location && u.origin === window.location.origin) {
+        return u.pathname + u.search + u.hash;
+      }
+    } catch (e) { /* fall through to fallback */ }
+    return fallback;
+  }
   // Absolute path only; reject protocol-relative (//evil) and backslash tricks.
   if (s.charAt(0) !== '/' || s.startsWith('//') || s.includes('\\')) {
     return fallback;
