@@ -127,7 +127,9 @@ class Application extends App implements IBootstrap
 				$c->get(\OCA\CustomerCheck\Agent\AgentAuditMapper::class),
 				$c->get(\Psr\Log\LoggerInterface::class),
 				'customercheck',
-				$c->query(\OCA\CustomerCheck\Agent\AgentWebhookDispatcher::class)
+				$c->query(\OCA\CustomerCheck\Agent\AgentWebhookDispatcher::class),
+				$c->get(\OCA\CustomerCheck\Agent\AgentAccessGate::class),
+				$c->get(IFactory::class)
 			);
 		});
 		$context->registerMiddleware(\OCA\CustomerCheck\Middleware\AgentAuthMiddleware::class);
@@ -508,6 +510,7 @@ class Application extends App implements IBootstrap
 				$c->get(\OCP\Security\Bruteforce\IThrottler::class),
 				$c->get(\OCP\IGroupManager::class),
 				$c->get(IUserSession::class),
+				$c->get(\OCP\L10N\IFactory::class),
 			);
 		});
 

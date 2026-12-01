@@ -49,7 +49,7 @@ $crm_tokens = is_array($crm_state['tokens']) ? $crm_state['tokens'] : [];
 	</div>
 	<?php else: ?>
 	<div class="crm-table-wrap crm-agent-tablewrap" tabindex="0" role="region" aria-labelledby="crm-agent-h">
-		<table class="crm-agent-table" id="crm-agent-table">
+		<table class="crm-agent-table crm-table--cards" id="crm-agent-table">
 			<thead>
 				<tr>
 					<th scope="col"><?php p($l->t('Label')); ?></th>
@@ -106,7 +106,7 @@ $crm_tokens = is_array($crm_state['tokens']) ? $crm_state['tokens'] : [];
 		<h3 class="crm-agent-sub-h" id="crm-agent-webhooks-h"><?php p($l->t('Webhook endpoints')); ?></h3>
 		<p class="crm-form-row__hint"><?php p($l->t('Your AI assistant can register endpoints that receive a signed notification whenever it changes something here. They belong to you — test or revoke them any time.')); ?></p>
 		<div class="crm-table-wrap crm-agent-tablewrap" tabindex="0" role="region" aria-labelledby="crm-agent-webhooks-h">
-			<table class="crm-agent-table" id="crm-agent-webhook-table">
+			<table class="crm-agent-table crm-table--cards" id="crm-agent-webhook-table"><!-- tablecards:ok — tbody rows are JS-rendered by agent-access.js cell(), which stamps data-cell on every td -->
 				<thead>
 					<tr>
 						<th scope="col"><?php p($l->t('Endpoint')); ?></th>
