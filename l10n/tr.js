@@ -3265,7 +3265,7 @@ OC.L10N.register(
 		"Checklist not available" : "Kontrol listesi kullanılamıyor",
 		"Checklist item not found" : "Kontrol listesi öğesi bulunamadı",
 		"CSRF or app password required" : "CSRF veya uygulama parolası gerekli",
-		"Person not found." : "Kişi bulunamadı.",
+		"Person not found." : "Kişi kaydı bulunamadı.",
 		"Company moved. Files folder ACL was not changed — review sharing manually." : "Şirket taşındı. Dosya klasörünün ACL’si değiştirilmedi — paylaşımları el ile gözden geçirin.",
 		"Link mode requires an existing sibling customer id." : "Bağlantı modu, kardeş uygulamadan mevcut bir müşteri kimliği gerektirir.",
 		"Could not read the uploaded file." : "Yüklenen dosya okunamadı.",

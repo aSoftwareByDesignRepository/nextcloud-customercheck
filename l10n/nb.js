@@ -3218,7 +3218,7 @@ OC.L10N.register(
 		"App admin required." : "App-administrator kreves.",
 		"At least one event is required." : "Minst én hendelse er påkrevd.",
 		"At least one scope is required." : "Minst ett omfang er påkrevd.",
-		"Authentication required." : "Autentisering kreves.",
+		"Authentication required." : "Innlogging kreves.",
 		"Cannot rotate a revoked token." : "Kan ikke fornye et tilbakekalt token.",
 		"Each event must be a string." : "Hver hendelse må være en streng.",
 		"Each scope must be a string." : "Hvert omfang må være en streng.",
@@ -3257,7 +3257,7 @@ OC.L10N.register(
 		"Invalid list" : "Ugyldig liste",
 		"One or more app administrators do not exist. Search the directory and pick again." : "En eller flere app-administratorer finnes ikke. Søk i katalogen og velg på nytt.",
 		"Unknown user" : "Ukjent bruker",
-		"One or more app administrators are disabled accounts." : "En eller flere app-administratorer er deaktiverte kontoer.",
+		"One or more app administrators are disabled accounts." : "En eller flere appadministratorer er kontoer som ikke er aktive.",
 		"Disabled user" : "Deaktivert bruker",
 		"You cannot remove your own app administrator access without assigning another administrator first." : "Du kan ikke fjerne din egen app-administratortilgang uten først å tildele en annen administrator.",
 		"Cannot remove yourself" : "Du kan ikke fjerne deg selv",
@@ -3271,7 +3271,7 @@ OC.L10N.register(
 		"Could not read the uploaded file." : "Kunne ikke lese den opplastede filen.",
 		"Personal mailbox not found" : "Personlig postkasse ikke funnet",
 		"App administrator access required." : "App-administratortilgang kreves.",
-		"Authentication required" : "Autentisering kreves",
+		"Authentication required" : "Innlogging kreves",
 		"Conflict" : "Konflikt"
 	}
 );

@@ -3302,7 +3302,7 @@
 		"events must be a list.": "events skal være en liste.",
 		"scopes must be a list.": "scopes skal være en liste.",
 		"url must be a string.": "url skal være en streng.",
-		"This agent token has no active entitlement.": "Dette agent-token har ingen aktiv berettigelse.",
+		"This agent token has no active entitlement.": "Dette agent-token er ikke berettiget.",
 		"Unexpected error": "Uventet fejl",
 		"Turning off access restriction requires an explicit confirmation checkbox.": "Deaktivering af adgangsbegrænsning kræver et udtrykkeligt bekræftelsesafkrydsningsfelt.",
 		"Confirmation required": "Bekræftelse kræves",
