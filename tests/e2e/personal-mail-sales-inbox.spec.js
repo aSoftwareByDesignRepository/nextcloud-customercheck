@@ -234,15 +234,23 @@ test.describe('Personal email sync / Sales Inbox', () => {
         await page.reload({ waitUntil: 'domcontentloaded' });
       };
       const disable = async (id) => {
-        await page.evaluate(async (themeId) => {
+        const status = await page.evaluate(async (themeId) => {
           const token = document.head?.dataset?.requesttoken
             // @ts-ignore
             || (window.OC && window.OC.requestToken);
-          await fetch(`${window.location.origin}/ocs/v2.php/apps/theming/api/v1/theme/${themeId}`, {
-            method: 'DELETE',
-            headers: { requesttoken: token || '', 'OCS-APIRequest': 'true' },
-          }).catch(() => {});
+          try {
+            const res = await fetch(`${window.location.origin}/ocs/v2.php/apps/theming/api/v1/theme/${themeId}`, {
+              method: 'DELETE',
+              headers: { requesttoken: token || '', 'OCS-APIRequest': 'true' },
+            });
+            return res.status;
+          } catch (err) {
+            return -1;
+          }
         }, id);
+        if (status !== 200 && status !== 404) {
+          console.warn(`theme cleanup ${id} → HTTP ${status}; leftover theme state may leak into later assertions`);
+        }
       };
       try {
         await enable(theme);
@@ -262,7 +270,9 @@ test.describe('Personal email sync / Sales Inbox', () => {
           expect(overflowFree, `[${theme}] ${path} overflow`).toBe(true);
         }
       } finally {
-        await disable(theme).catch(() => {});
+        await disable(theme).catch((err) => {
+          console.warn(`theme cleanup ${theme} crashed: ${err && err.message ? err.message : err}`);
+        });
       }
     });
   }

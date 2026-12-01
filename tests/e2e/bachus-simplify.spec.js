@@ -71,7 +71,7 @@ test.describe('Bachus extreme simplicity journeys', () => {
       await expect(page.getByText(jargon)).toHaveCount(0);
     }
 
-    const empty = page.locator('.crm-empty-state');
+    const empty = page.locator('#crm-main-content .crm-empty-state');
     const card = page.locator('[data-crm-conflict-id]').first();
     if (await empty.count()) {
       await expect(empty.locator('.crm-empty-state__actions a.crm-btn').first()).toBeVisible();

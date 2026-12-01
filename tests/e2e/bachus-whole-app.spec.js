@@ -43,7 +43,7 @@ test.describe('Bachus whole-app effortless flows', () => {
 
     await page.goto('/apps/customercheck/money');
     await page.waitForSelector('#crm-main-content', { timeout: 30000 });
-    const moneyEmpty = page.locator('.crm-empty-state');
+    const moneyEmpty = page.locator('#crm-main-content .crm-empty-state');
     if (await moneyEmpty.count()) {
       await expect(moneyEmpty.locator('.crm-empty-state__actions a.crm-btn').first()).toBeVisible();
     }
@@ -51,7 +51,7 @@ test.describe('Bachus whole-app effortless flows', () => {
 
     await page.goto('/apps/customercheck/money?state=overdue');
     await page.waitForSelector('#crm-main-content', { timeout: 30000 });
-    const filteredEmpty = page.locator('.crm-empty-state').filter({ hasText: /Nothing in this group|Nichts in dieser Gruppe/i });
+    const filteredEmpty = page.locator('#crm-main-content .crm-empty-state').filter({ hasText: /Nothing in this group|Nichts in dieser Gruppe/i });
     if (await filteredEmpty.count()) {
       await expect(filteredEmpty.locator('.crm-empty-state__actions a.crm-btn--primary').first()).toBeVisible();
     }
@@ -60,7 +60,7 @@ test.describe('Bachus whole-app effortless flows', () => {
     await page.goto('/apps/customercheck/activities');
     await page.waitForSelector('#crm-main-content', { timeout: 30000 });
     await expect(page.locator('table thead th', { hasText: /^Origin$|^Ursprung$/i })).toHaveCount(0);
-    const actEmpty = page.locator('.crm-empty-state');
+    const actEmpty = page.locator('#crm-main-content .crm-empty-state');
     if (await actEmpty.count()) {
       await expect(actEmpty.locator('.crm-empty-state__actions a.crm-btn').first()).toBeVisible();
     }

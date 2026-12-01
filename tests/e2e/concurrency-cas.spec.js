@@ -27,7 +27,7 @@ test.describe('Concurrency: optimistic locking on the wire', () => {
     createdCompanies.push(page.url());
     const id = page.url().match(/companies\/(\d+)/)[1];
 
-    const stamp = await page.locator('.crm-page-stack').getAttribute('data-updated-at');
+    const stamp = await page.locator('#crm-main-content .crm-page-stack[data-company-id]').getAttribute('data-updated-at');
     expect(stamp).toBeTruthy();
 
     const statuses = await page.evaluate(async ({ companyId, base }) => {
@@ -72,7 +72,7 @@ test.describe('Concurrency: optimistic locking on the wire', () => {
     await page.waitForURL(/\/apps\/customercheck\/companies\/\d+/, { timeout: 30000 });
     createdCompanies.push(page.url());
     const id = page.url().match(/companies\/(\d+)/)[1];
-    const stamp = await page.locator('.crm-page-stack').getAttribute('data-updated-at');
+    const stamp = await page.locator('#crm-main-content .crm-page-stack[data-company-id]').getAttribute('data-updated-at');
 
     // First update moves the base; a retry with the old base must not apply.
     const [first, stale] = await page.evaluate(async ({ companyId, base }) => {

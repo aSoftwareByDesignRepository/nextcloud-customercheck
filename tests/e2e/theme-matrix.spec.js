@@ -67,15 +67,23 @@ async function enableTheme(page, themeId) {
 
 /** Disable a user theme (restore default). Missing/foreign ids are tolerated. */
 async function disableTheme(page, themeId) {
-  await page.evaluate(async (id) => {
+  const status = await page.evaluate(async (id) => {
     const token = document.head?.dataset?.requesttoken
       // @ts-ignore Nextcloud global
       || (window.OC && window.OC.requestToken);
-    await fetch(`${window.location.origin}/ocs/v2.php/apps/theming/api/v1/theme/${id}`, {
-      method: 'DELETE',
-      headers: { requesttoken: token || '', 'OCS-APIRequest': 'true' },
-    }).catch(() => {});
+    try {
+      const res = await fetch(`${window.location.origin}/ocs/v2.php/apps/theming/api/v1/theme/${id}`, {
+        method: 'DELETE',
+        headers: { requesttoken: token || '', 'OCS-APIRequest': 'true' },
+      });
+      return res.status;
+    } catch (err) {
+      return -1;
+    }
   }, themeId);
+  if (status !== 200 && status !== 404) {
+    console.warn(`theme cleanup ${themeId} → HTTP ${status}; leftover theme state may leak into later assertions`);
+  }
 }
 
 for (const theme of THEMES) {

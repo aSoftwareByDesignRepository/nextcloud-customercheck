@@ -78,7 +78,7 @@ test.describe('Today command board UX', () => {
     const overflow = await page.locator('#crm-main-content').evaluate((el) => el.scrollWidth > el.clientWidth + 2);
     expect(overflow).toBeFalsy();
 
-    const chip = page.locator('.crm-quick-filter').first();
+    const chip = page.locator('.crm-quick-filters .crm-quick-filter').first();
     if (await chip.isVisible().catch(() => false)) {
       const box = await chip.boundingBox();
       expect(box).toBeTruthy();

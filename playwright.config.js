@@ -39,6 +39,17 @@ loadE2eDotEnv();
 const authState = process.env.E2E_STORAGE_STATE
   || join(dirname(fileURLToPath(import.meta.url)), 'tests', 'e2e', '.auth', 'admin.json');
 
+// Specs that flip the shared ADMIN fixture user's theme through theming OCS
+// (PUT …/theme/{id}/enable). Any parallel spec rendering theme-scoped CSS as
+// the same user would observe the flip, so these run serialized behind the
+// default project even if the worker count is ever raised (budgetcheck recipe).
+const STATEFUL_SPECS = [
+  /atlas-token-render-proof\.spec\.js/,
+  /ds-chrome-capture\.spec\.js/,
+  /personal-mail-sales-inbox\.spec\.js/,
+  /theme-matrix\.spec\.js/,
+];
+
 export default defineConfig({
   testDir: '.',
   testMatch: ['e2e/**/*.spec.js', 'tests/e2e/**/*.spec.js'],
@@ -49,6 +60,17 @@ export default defineConfig({
   retries: 1,
   workers: 1,
   fullyParallel: false,
+  projects: [
+    {
+      name: 'chromium',
+      testIgnore: STATEFUL_SPECS,
+    },
+    ...STATEFUL_SPECS.map((match, i) => ({
+      name: `stateful-${i}`,
+      testMatch: match,
+      dependencies: [i === 0 ? 'chromium' : `stateful-${i - 1}`],
+    })),
+  ],
   use: {
     // Prefer 127.0.0.1 over localhost — Chromium CSP form-action 'self' rejects
 	// absolute http://localhost when overwritehost is the emulator alias 10.0.2.2.

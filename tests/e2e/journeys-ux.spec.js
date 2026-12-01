@@ -146,7 +146,7 @@ test.describe('CustomerCheck extreme simplicity journeys', () => {
     await login(page, credsFromEnv('ADMIN'));
     await page.goto('/apps/customercheck/companies');
     await page.waitForSelector('#crm-main-content', { timeout: 30000 });
-    const chip = page.locator('.crm-quick-filter').first();
+    const chip = page.locator('.crm-quick-filters .crm-quick-filter').first();
     await expect(chip).toBeVisible();
     const box = await chip.boundingBox();
     expect(box).toBeTruthy();
