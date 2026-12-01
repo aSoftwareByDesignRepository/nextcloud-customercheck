@@ -703,8 +703,9 @@
 	}
 
 	/* ≤1024px: legacy table families may wrap — a frozen nowrap cell can
-	 * push row actions behind the horizontal scroll wrap
-	 * (gate: check-table-actions-fit). */
+	 * push row actions behind the horizontal scroll wrap. The inclusive cap is
+	 * deliberate because the desktop nav shell leaves only ~646px of content
+	 * width at exactly 1024px (gate: check-table-actions-fit). */
 	#app-content.crm-app .grid-table td,
 	#app-content.crm-app .grid-table th,
 	#app-content.crm-app .arbeitszeitcheck-table td,
