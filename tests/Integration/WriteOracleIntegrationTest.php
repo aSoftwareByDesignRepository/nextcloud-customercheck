@@ -27,6 +27,7 @@ use OCA\CustomerCheck\Service\WorkspaceService;
 use OCA\CustomerCheck\Tests\Support\DbCascade;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use OCP\IGroupManager;
 use OCP\IUserManager;
 use Test\TestCase;
 
@@ -125,6 +126,24 @@ final class WriteOracleIntegrationTest extends TestCase
 		self::assertTrue((bool)$reread['contact_suggest']['enabled']);
 		self::assertNotEmpty($reread['contact_suggest']['dsgvoAckAt']);
 		self::assertTrue((bool)$reread['import_anomaly']['enabled']);
+
+		$groupExtra = 'cuc_wog_' . $this->suffix;
+		$this->ensureUser($groupExtra);
+		$groupId = 'cuc_wo_group_' . $this->suffix;
+		$group = \OC::$server->get(IGroupManager::class)->createGroup($groupId);
+		self::assertNotNull($group, 'test group must be creatable');
+		$groupUser = \OC::$server->get(IUserManager::class)->get($groupExtra);
+		self::assertNotNull($groupUser);
+		$group->addUser($groupUser);
+		try {
+			$imported = $ws->importMembersFromGroup($this->workspaceId, $groupId, 'viewer', false, $this->admin);
+			self::assertSame(1, (int)$imported['added']);
+			$uids = array_map(static fn($m) => (string)$m->getUserId(), $ws->listMembers($this->workspaceId));
+			self::assertContains($groupExtra, $uids, 'group import must durably add the group user as a workspace member');
+			print("\nwrite_oracle.persona_api_importWorkspaceMembersFromGroup.WorkspaceService_importMembersFromGroup.member_row_reread\n");
+		} finally {
+			$group->delete();
+		}
 
 		$extra = 'cuc_wox_' . $this->suffix;
 		$this->ensureUser($extra);
@@ -597,6 +616,19 @@ final class WriteOracleIntegrationTest extends TestCase
 		self::assertStringContainsString('oracle-customer@example.test', rawurldecode((string)$compose['mailtoUrl']));
 		$touchesAfter = \OC::$server->get(\OCA\CustomerCheck\Service\EmailTouchService::class)->listForCompany($companyId, 10);
 		self::assertNotEmpty(array_filter($touchesAfter, static fn($row): bool => (string)$row->getSource() === 'compose'));
+
+		$superseded = $agreementService->supersede((int)$agreement->getId(), [
+			'label' => 'Oracle partner renewed ' . $this->suffix,
+			'validUntil' => '2099-12-31',
+		], $this->admin, \OCA\CustomerCheck\Support\OptimisticLock::format($updatedAgreement->getUpdatedAt()));
+		self::assertSame('superseded', (string)$superseded['previous']->getStatus());
+		self::assertSame('active', (string)$superseded['current']->getStatus());
+		$previousReread = $agreementService->get((int)$agreement->getId());
+		$currentReread = $agreementService->get((int)$superseded['current']->getId());
+		self::assertSame('superseded', (string)$previousReread->getStatus());
+		self::assertSame((int)$currentReread->getId(), (int)$previousReread->getSupersededBy());
+		self::assertSame('Oracle partner renewed ' . $this->suffix, (string)$currentReread->getLabel());
+		print("\nwrite_oracle.agreement_api_supersede.AgreementService_supersede.chain_rows_reread\n");
 
 		$export = \OC::$server->get(CompanyService::class)->gdprExport($companyId);
 		self::assertNotEmpty(array_filter((array)$export['activities'], fn(array $row): bool => (string)($row['title'] ?? '') === 'Oracle activity renamed ' . $this->suffix));
