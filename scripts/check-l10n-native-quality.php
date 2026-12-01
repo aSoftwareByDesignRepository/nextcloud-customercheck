@@ -61,6 +61,7 @@ $allowExact = [
 	'Detail' => true,
 	'Details' => true,
 	'Feeds' => true,
+	'Token' => true,
 	'Blocker' => true,
 	'Champion' => true,
 	'Forecast' => true,

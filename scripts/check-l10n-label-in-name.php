@@ -50,6 +50,10 @@ $allowLabels = [
 	'Manager' => 'dependents name Manager tools / Manager override, whose own labels keep "Manager"',
 	'Account' => 'dependents name Account plan(s), whose own labels keep "Account-…" (de/da/nb)',
 	'License' => '"License Ops" is retained as a name in every locale',
+	// Status/interjection loanword: "IMAP connection OK" uses the predicative
+	// status adjective, "OK — …" the acknowledgment interjection — neither is
+	// the button-label sense (de "In Ordnung", es "Aceptar").
+	'OK' => 'dependents use the universal status/interjection loanword "OK", not the button label',
 	// Noun-form reuse: "Import failed" is a status noun, not the verb control.
 	'Import' => 'dependents use the noun "Import" (status), not the verb label',
 	'Export' => 'dependents use the noun "Export" (status), not the verb label',

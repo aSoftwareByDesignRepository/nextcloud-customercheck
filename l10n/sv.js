@@ -3219,7 +3219,7 @@ OC.L10N.register(
 		"At least one event is required." : "Minst en händelse krävs.",
 		"At least one scope is required." : "Minst ett omfång krävs.",
 		"Authentication required." : "Autentisering krävs.",
-		"Cannot rotate a revoked token." : "Kan inte rotera en återkallad token.",
+		"Cannot rotate a revoked token." : "Kan inte förnya en återkallad token.",
 		"Each event must be a string." : "Varje händelse måste vara en sträng.",
 		"Each scope must be a string." : "Varje omfång måste vara en sträng.",
 		"Failed deliveries:" : "Misslyckade leveranser:",

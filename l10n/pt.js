@@ -3219,7 +3219,7 @@ OC.L10N.register(
 		"At least one event is required." : "É necessário pelo menos um evento.",
 		"At least one scope is required." : "É necessário pelo menos um âmbito.",
 		"Authentication required." : "Autenticação necessária.",
-		"Cannot rotate a revoked token." : "Não é possível rodar um token revogado.",
+		"Cannot rotate a revoked token." : "Não é possível renovar um token revogado.",
 		"Each event must be a string." : "Cada evento tem de ser uma cadeia de texto.",
 		"Each scope must be a string." : "Cada âmbito tem de ser uma cadeia de texto.",
 		"Failed deliveries:" : "Entregas falhadas:",

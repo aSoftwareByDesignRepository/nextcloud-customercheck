@@ -3272,7 +3272,7 @@
 		"At least one event is required.": "Mindst én hændelse er påkrævet.",
 		"At least one scope is required.": "Mindst ét omfang er påkrævet.",
 		"Authentication required.": "Godkendelse påkrævet.",
-		"Cannot rotate a revoked token.": "Et tilbagekaldt token kan ikke roteres.",
+		"Cannot rotate a revoked token.": "Et tilbagekaldt token kan ikke fornyes.",
 		"Each event must be a string.": "Hver hændelse skal være en streng.",
 		"Each scope must be a string.": "Hvert omfang skal være en streng.",
 		"Failed deliveries:": "Mislykkede leverancer:",

@@ -3272,7 +3272,7 @@
 		"At least one event is required.": "Se requiere al menos un evento.",
 		"At least one scope is required.": "Se requiere al menos un ámbito.",
 		"Authentication required.": "Se requiere autenticación.",
-		"Cannot rotate a revoked token.": "No se puede rotar un token revocado.",
+		"Cannot rotate a revoked token.": "No se puede renovar un token revocado.",
 		"Each event must be a string.": "Cada evento debe ser una cadena.",
 		"Each scope must be a string.": "Cada ámbito debe ser una cadena.",
 		"Failed deliveries:": "Entregas fallidas:",
