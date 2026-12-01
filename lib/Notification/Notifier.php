@@ -17,7 +17,7 @@ class Notifier implements INotifier
 	public function prepare(INotification $notification, string $languageCode): INotification
 	{
 		if ($notification->getApp() !== Application::APP_ID) {
-			throw new UnknownNotificationException('wrong app');
+			throw new UnknownNotificationException('wrong app'); // l10n-ok — control-flow signal to the NC notification manager, never rendered
 		}
 		$l = $this->l10nFactory->get(Application::APP_ID, $languageCode);
 		$p = $notification->getSubjectParameters();

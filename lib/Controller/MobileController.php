@@ -1015,6 +1015,14 @@ class MobileController extends Controller
 		array $fields = [],
 		?string $detailCode = null,
 	): JSONResponse {
+		// Exception messages/fields carry the English msgid as their text;
+		// render the request-locale catalog value here (no-op when absent).
+		$message = $this->l10n->t($message);
+		foreach ($fields as $fk => $fv) {
+			if (is_string($fv)) {
+				$fields[$fk] = $this->l10n->t($fv);
+			}
+		}
 		$payload = [
 			'success' => false,
 			'error' => $code,

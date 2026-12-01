@@ -117,9 +117,8 @@ final class ExtremeSimplicityUxContractTest extends TestCase
 		// Lean roster: Name / Email / Action table; extras under closed More (design-system §3.7 / §12.5).
 		$this->assertStringContainsString('crm-person-more', $detail);
 		$this->assertStringNotContainsString('crm-person-more" open', $detail);
-		$this->assertStringContainsString('<table class="table table--hover" id="crm-persons-table">', $detail);
-		$this->assertStringNotContainsString('crm-table--responsive" id="crm-persons-table"', $detail);
-		$this->assertStringNotContainsString('id="crm-persons-table" class="table table--hover crm-table--responsive"', $detail);
+		// Design-system table rule: mobile collapse variant is mandatory (never a scroll trap).
+		$this->assertStringContainsString('<table class="table table--hover crm-table--responsive" id="crm-persons-table">', $detail);
 		$this->assertStringContainsString("\$l->t('Address book')", $detail);
 		$this->assertStringContainsString("\$l->t('Last touch')", $detail);
 		$this->assertStringContainsString("\$l->t('Role in buying')", $detail);
@@ -262,7 +261,7 @@ final class ExtremeSimplicityUxContractTest extends TestCase
 		$identityChunk = substr($detail, (int)strpos($detail, 'id="crm-identity"'), max(0, $focusPos - (int)strpos($detail, 'id="crm-identity"')));
 		$this->assertStringNotContainsString("\$l->t('People')", $identityChunk);
 		$this->assertStringNotContainsString('data-crm-trigger="crm-add-person"', $identityChunk);
-		$this->assertStringContainsString('<table class="table table--hover" id="crm-persons-table">', $detail);
+		$this->assertStringContainsString('<table class="table table--hover crm-table--responsive" id="crm-persons-table">', $detail);
 		$this->assertStringNotContainsString('crm-identity-person__well', $detail);
 		$this->assertStringNotContainsString('PersonInitialsPresenter', $detail);
 		$this->assertStringNotContainsString('crm-identity-people__list', $detail);

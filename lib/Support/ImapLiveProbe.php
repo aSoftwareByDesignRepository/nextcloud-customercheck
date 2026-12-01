@@ -45,7 +45,7 @@ final class ImapLiveProbe
 				'reachable' => false,
 				'greeting' => '',
 				'reason' => 'unknown',
-				'detail' => 'host, username and password are required',
+				'detail' => 'host, username and password are required', // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 			];
 		}
 
@@ -70,7 +70,7 @@ final class ImapLiveProbe
 					'reachable' => true,
 					'greeting' => ImapConnection::sanitizeError($greeting),
 					'reason' => 'protocol',
-					'detail' => 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting),
+					'detail' => 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting), // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 				];
 			}
 
@@ -387,7 +387,7 @@ final class ImapLiveProbe
 			return [
 				'ok' => false,
 				'reason' => 'unknown',
-				'detail' => 'host, username and password are required',
+				'detail' => 'host, username and password are required', // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 				'messages' => [],
 			];
 		}
@@ -410,7 +410,7 @@ final class ImapLiveProbe
 				return [
 					'ok' => false,
 					'reason' => 'protocol',
-					'detail' => 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting),
+					'detail' => 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting), // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 					'messages' => [],
 				];
 			}
@@ -445,7 +445,7 @@ final class ImapLiveProbe
 				return [
 					'ok' => false,
 					'reason' => 'protocol',
-					'detail' => 'SELECT failed for folder ' . ImapConnection::sanitizeError($folder),
+					'detail' => 'SELECT failed for folder ' . ImapConnection::sanitizeError($folder), // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 					'messages' => [],
 				];
 			}
@@ -818,7 +818,7 @@ final class ImapLiveProbe
 			return [
 				'ok' => false,
 				'reason' => 'unknown',
-				'detail' => 'host, username, password and numeric uid are required',
+				'detail' => 'host, username, password and numeric uid are required', // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 				'alreadyGone' => false,
 			];
 		}
@@ -826,7 +826,7 @@ final class ImapLiveProbe
 			return [
 				'ok' => false,
 				'reason' => 'protocol',
-				'detail' => 'unsafe folder',
+				'detail' => 'unsafe folder', // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 				'alreadyGone' => false,
 			];
 		}
@@ -849,7 +849,7 @@ final class ImapLiveProbe
 				return [
 					'ok' => false,
 					'reason' => 'protocol',
-					'detail' => 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting),
+					'detail' => 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting), // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 					'alreadyGone' => false,
 				];
 			}
@@ -894,7 +894,7 @@ final class ImapLiveProbe
 				return [
 					'ok' => false,
 					'reason' => 'protocol',
-					'detail' => 'SELECT failed for folder ' . ImapConnection::sanitizeError($folder),
+					'detail' => 'SELECT failed for folder ' . ImapConnection::sanitizeError($folder), // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 					'alreadyGone' => false,
 				];
 			}
@@ -962,7 +962,7 @@ final class ImapLiveProbe
 				return [
 					'ok' => false,
 					'reason' => 'protocol',
-					'detail' => 'EXPUNGE failed after marking deleted',
+					'detail' => 'EXPUNGE failed after marking deleted', // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 					'alreadyGone' => false,
 				];
 			}
@@ -1009,7 +1009,7 @@ final class ImapLiveProbe
 			return [
 				'ok' => false,
 				'reason' => 'unknown',
-				'detail' => 'host, username, password and numeric uid are required',
+				'detail' => 'host, username, password and numeric uid are required', // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 				'text' => '',
 				'truncated' => false,
 			];
@@ -1034,7 +1034,7 @@ final class ImapLiveProbe
 				return [
 					'ok' => false,
 					'reason' => 'protocol',
-					'detail' => 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting),
+					'detail' => 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting), // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 					'text' => '',
 					'truncated' => false,
 				];
@@ -1065,7 +1065,7 @@ final class ImapLiveProbe
 				return [
 					'ok' => false,
 					'reason' => 'protocol',
-					'detail' => 'SELECT failed for folder ' . ImapConnection::sanitizeError($folder),
+					'detail' => 'SELECT failed for folder ' . ImapConnection::sanitizeError($folder), // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 					'text' => '',
 					'truncated' => false,
 				];
@@ -1327,7 +1327,7 @@ final class ImapLiveProbe
 			'alreadyGone' => $gone,
 		];
 		if ($host === '' || $user === '' || $password === '' || $uid === '' || !preg_match('/^\d+$/', $uid)) {
-			return $empty('unknown', 'host, username, password and numeric uid are required');
+			return $empty('unknown', 'host, username, password and numeric uid are required'); // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 		}
 		if (!ImapConnection::isSafeImapFolder($folder)) {
 			return $empty('protocol', 'unsafe source folder');
@@ -1343,7 +1343,7 @@ final class ImapLiveProbe
 		try {
 			$greeting = self::readLine($fp);
 			if ($greeting === '' || !str_starts_with(strtoupper(ltrim($greeting)), '* OK')) {
-				return $empty('protocol', 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting));
+				return $empty('protocol', 'Unexpected IMAP greeting: ' . ImapConnection::sanitizeError($greeting)); // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 			}
 
 			$tag = 'J001';
@@ -1396,7 +1396,7 @@ final class ImapLiveProbe
 				}
 			}
 			if (!$selectOk) {
-				return $empty('protocol', 'SELECT failed for folder ' . ImapConnection::sanitizeError($folder));
+				return $empty('protocol', 'SELECT failed for folder ' . ImapConnection::sanitizeError($folder)); // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 			}
 
 			$tag = 'J030';

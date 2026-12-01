@@ -38,7 +38,7 @@ class IdentityHealthApiController extends Controller
 				return new JSONResponse([
 					'success' => false,
 					'error' => 'ACCESS_DENIED',
-					'message' => 'App administrator access required.',
+					'message' => $this->apiText('App administrator access required.'),
 				], Http::STATUS_FORBIDDEN);
 			}
 

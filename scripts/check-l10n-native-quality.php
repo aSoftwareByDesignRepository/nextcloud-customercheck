@@ -20,6 +20,7 @@ $en = json_decode((string) file_get_contents($base . '/en.json'), true, 512, JSO
 $allowExact = [
 	'CustomerCheck' => true,
 	'CustomerCheck Mobile' => true,
+	'Conflict' => true, // nl: Dutch noun is orthographically identical — legitimate loan, not an untranslated cell
 	'Software by Design · Check apps' => true,
 	'ProjectCheck' => true,
 	'TicketCheck' => true,

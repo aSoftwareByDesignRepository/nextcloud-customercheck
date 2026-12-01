@@ -505,23 +505,30 @@ class MobileMailController extends Controller
 		return new JSONResponse(['ok' => true, 'data' => $data], Http::STATUS_OK);
 	}
 
+	private function mailText(string $text): string
+	{
+		// Exception messages/fields carry the English msgid as their text;
+		// render the request-locale catalog value here (no-op when absent).
+		return $text === '' ? $text : $this->l10n->t($text);
+	}
+
 	private function fromThrowable(\Throwable $e): JSONResponse
 	{
 		if ($e instanceof MobileGateException) {
-			return new JSONResponse(['ok' => false, 'error' => $e->getErrorCode(), 'message' => $e->getMessage()], 402);
+			return new JSONResponse(['ok' => false, 'error' => $e->getErrorCode(), 'message' => $this->mailText($e->getMessage())], 402);
 		}
 		if ($e instanceof AccessDeniedException || $e instanceof AppAccessDeniedException) {
 			$code = $e instanceof AppAccessDeniedException ? Http::STATUS_FORBIDDEN : Http::STATUS_UNAUTHORIZED;
-			return new JSONResponse(['ok' => false, 'error' => 'ACCESS_DENIED', 'message' => $e->getMessage()], $code);
+			return new JSONResponse(['ok' => false, 'error' => 'ACCESS_DENIED', 'message' => $this->mailText($e->getMessage())], $code);
 		}
 		if ($e instanceof NotFoundException) {
 			// Uniform-404: identical payload for missing and foreign ids —
 			// never echo entity-specific messages (existence oracle).
-			return new JSONResponse(['ok' => false, 'error' => 'NOT_FOUND', 'message' => 'Not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['ok' => false, 'error' => 'NOT_FOUND', 'message' => $this->mailText('Not found.')], Http::STATUS_NOT_FOUND);
 		}
 		if ($e instanceof ValidationException) {
 			if ($e->getErrorCode() === \OCA\CustomerCheck\Constants::ERR_NOT_FOUND) {
-				return new JSONResponse(['ok' => false, 'error' => 'NOT_FOUND', 'message' => 'Not found.'], Http::STATUS_NOT_FOUND);
+				return new JSONResponse(['ok' => false, 'error' => 'NOT_FOUND', 'message' => $this->mailText('Not found.')], Http::STATUS_NOT_FOUND);
 			}
 			$status = match ($e->getErrorCode()) {
 				\OCA\CustomerCheck\Service\PersonalMailService::ERR_PERSONAL_MAIL_DISABLED => Http::STATUS_FORBIDDEN,
@@ -529,14 +536,21 @@ class MobileMailController extends Controller
 				default => Http::STATUS_BAD_REQUEST,
 			};
 
+			$fields = $e->getFields();
+			foreach ($fields as $fk => $fv) {
+				if (is_string($fv)) {
+					$fields[$fk] = $this->mailText($fv);
+				}
+			}
+
 			return new JSONResponse([
 				'ok' => false,
 				'error' => $e->getErrorCode(),
-				'message' => $e->getMessage(),
-				'fields' => $e->getFields(),
+				'message' => $this->mailText($e->getMessage()),
+				'fields' => $fields,
 			], $status);
 		}
 
-		return new JSONResponse(['ok' => false, 'error' => 'SERVER_ERROR', 'message' => 'Unexpected error'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		return new JSONResponse(['ok' => false, 'error' => 'SERVER_ERROR', 'message' => $this->mailText('Unexpected error')], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}
 }

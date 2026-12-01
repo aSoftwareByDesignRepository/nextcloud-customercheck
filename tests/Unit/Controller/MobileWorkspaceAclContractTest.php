@@ -131,9 +131,20 @@ final class MobileWorkspaceAclContractTest extends TestCase
 			$this->createMock(WorkspaceService::class),
 			$this->createMock(IUserManager::class),
 			$this->appManager,
-			$l10n ?? $this->createMock(\OCP\IL10N::class),
+			$l10n ?? $this->passthroughL10n(),
 			new \OCA\CustomerCheck\Agent\AgentContext(),
 		);
+	}
+
+	/**
+	 * Passthrough l10n double: t() returns the msgid unchanged — the contract
+	 * tests pin the envelope, not the locale rendering.
+	 */
+	private function passthroughL10n(): \OCP\IL10N
+	{
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => $text);
+		return $l10n;
 	}
 
 	/**

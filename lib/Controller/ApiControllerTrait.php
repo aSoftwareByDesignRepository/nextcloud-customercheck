@@ -53,6 +53,39 @@ trait ApiControllerTrait
 		return \OCA\CustomerCheck\Support\StrictBool::field($body, $key, $default);
 	}
 
+
+	/**
+	 * Render an API-facing message in the request locale. Exception messages
+	 * and field errors are thrown with the English msgid as their text; the
+	 * catalog lookup returns the localized rendering and falls back to the
+	 * msgid itself when no translation exists, so this is always safe.
+	 */
+	protected function apiText(string $text): string
+	{
+		if ($text === '') {
+			return $text;
+		}
+		try {
+			$l = (property_exists($this, 'l10n') && $this->l10n instanceof \OCP\IL10N)
+				? $this->l10n
+				: \OCP\Util::getL10N('customercheck');
+			return $l->t($text);
+		} catch (\Throwable) {
+			return $text;
+		}
+	}
+
+	/** @param array<string, string> $fields */
+	protected function apiFields(array $fields): array
+	{
+		foreach ($fields as $k => $v) {
+			if (is_string($v)) {
+				$fields[$k] = $this->apiText($v);
+			}
+		}
+		return $fields;
+	}
+
 	protected function fail(string $error, string $message, array $fields = [], int $status = Http::STATUS_BAD_REQUEST): JSONResponse
 	{
 		return new JSONResponse([
@@ -71,7 +104,7 @@ trait ApiControllerTrait
 	 */
 	protected function notFound(): JSONResponse
 	{
-		return $this->fail(Constants::ERR_NOT_FOUND, 'Not found.', [], Http::STATUS_NOT_FOUND);
+		return $this->fail(Constants::ERR_NOT_FOUND, $this->apiText('Not found.'), [], Http::STATUS_NOT_FOUND);
 	}
 
 	protected function fromThrowable(\Throwable $e): JSONResponse
@@ -98,14 +131,14 @@ trait ApiControllerTrait
 				\OCA\CustomerCheck\Service\PersonalMailService::ERR_MAIL_ACCOUNT_CONFLICT => Http::STATUS_CONFLICT,
 				default => Http::STATUS_BAD_REQUEST,
 			};
-			return $this->fail($e->getErrorCode(), $e->getMessage(), $e->getFields(), $status);
+			return $this->fail($e->getErrorCode(), $this->apiText($e->getMessage()), $this->apiFields($e->getFields()), $status);
 		}
 		if ($e instanceof ConflictException) {
 			$code = $e->getErrorCode() !== '' ? $e->getErrorCode() : Constants::ERR_CONFLICT_STALE;
 			return $this->fail(
 				$code,
-				$e->getMessage() !== '' ? $e->getMessage() : 'Conflict',
-				$e->getFields(),
+				$this->apiText($e->getMessage() !== '' ? $e->getMessage() : 'Conflict'),
+				$this->apiFields($e->getFields()),
 				Http::STATUS_CONFLICT,
 			);
 		}
@@ -113,10 +146,10 @@ trait ApiControllerTrait
 			return $this->notFound();
 		}
 		if ($e instanceof AccessDeniedException || $e instanceof AppAccessDeniedException) {
-			return $this->fail(Constants::ERR_ACCESS_DENIED, $e->getMessage() !== '' ? $e->getMessage() : 'Access denied', [], Http::STATUS_FORBIDDEN);
+			return $this->fail(Constants::ERR_ACCESS_DENIED, $this->apiText($e->getMessage() !== '' ? $e->getMessage() : 'Access denied'), [], Http::STATUS_FORBIDDEN);
 		}
 		if ($e instanceof NotAuthenticatedException) {
-			return $this->fail(Constants::ERR_NOT_AUTHENTICATED, $e->getMessage() !== '' ? $e->getMessage() : 'Authentication required', [], Http::STATUS_UNAUTHORIZED);
+			return $this->fail(Constants::ERR_NOT_AUTHENTICATED, $this->apiText($e->getMessage() !== '' ? $e->getMessage() : 'Authentication required'), [], Http::STATUS_UNAUTHORIZED);
 		}
 		// Never leak internals to the client; always log for ops (DI / SQL / race bugs).
 		try {
@@ -129,6 +162,6 @@ trait ApiControllerTrait
 		} catch (\Throwable) {
 			// Logging must never mask the client response.
 		}
-		return $this->fail('SERVER_ERROR', 'Unexpected error', [], Http::STATUS_INTERNAL_SERVER_ERROR);
+		return $this->fail('SERVER_ERROR', $this->apiText('Unexpected error'), [], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}
 }

@@ -33,10 +33,30 @@ use Psr\Log\LoggerInterface;
  */
 final class Uniform404CollapseContractTest extends TestCase
 {
+	/**
+	 * Passthrough l10n double: t() returns the msgid unchanged. Production
+	 * renders the request locale at the response boundary; the contract tests
+	 * pin the envelope shape, not the locale rendering.
+	 */
+	private function passthroughL10n(): \OCP\IL10N
+	{
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => $text);
+		return $l10n;
+	}
+
 	private function harness(): object
 	{
-		return new class {
+		$l10n = $this->passthroughL10n();
+		return new class($l10n) {
 			use ApiControllerTrait;
+
+			private \OCP\IL10N $l10n;
+
+			public function __construct(\OCP\IL10N $l10n)
+			{
+				$this->l10n = $l10n;
+			}
 
 			public function run(\Throwable $e): JSONResponse
 			{
@@ -133,6 +153,13 @@ final class Uniform404CollapseContractTest extends TestCase
 		$this->assertStringContainsString("'Not found.'", $mail);
 	}
 
+	private function l10nFactory(): IFactory
+	{
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->willReturn($this->passthroughL10n());
+		return $factory;
+	}
+
 	private function middleware(string $path): AppAccessMiddleware
 	{
 		/** @var IRequest&MockObject $request */
@@ -145,7 +172,7 @@ final class Uniform404CollapseContractTest extends TestCase
 			$this->createMock(AccessControlService::class),
 			$request,
 			$this->createMock(IURLGenerator::class),
-			$this->createMock(IFactory::class),
+			$this->l10nFactory(),
 			$this->createMock(LoggerInterface::class),
 		);
 	}

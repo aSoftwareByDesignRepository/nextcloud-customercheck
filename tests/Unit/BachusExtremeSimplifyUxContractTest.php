@@ -138,7 +138,8 @@ final class BachusExtremeSimplifyUxContractTest extends TestCase
 		$this->assertStringContainsString("\$l->t('More about this person')", $peopleChunk);
 		$this->assertStringContainsString('id="crm-persons-table"', $peopleChunk);
 		$this->assertStringContainsString('table-container crm-persons-table-wrap', $peopleChunk);
-		$this->assertStringNotContainsString('crm-table--responsive', $peopleChunk);
+		// Design-system table rule: mobile collapse variant is mandatory (never a scroll trap).
+		$this->assertStringContainsString('crm-table--responsive', $peopleChunk);
 		$this->assertStringContainsString('th scope="col"', $peopleChunk);
 		$this->assertStringContainsString("\$l->t('Name')); ?></th>", $peopleChunk);
 		$this->assertStringContainsString("\$l->t('Email')); ?></th>", $peopleChunk);

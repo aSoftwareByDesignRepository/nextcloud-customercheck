@@ -64,7 +64,7 @@ class AppAccessMiddleware extends Middleware
 				return new JSONResponse([
 					'success' => false,
 					'error' => 'NOT_FOUND',
-					'message' => 'Not found.',
+					'message' => $this->l10nFactory->get('customercheck')->t('Not found.'),
 					'fields' => new \stdClass(),
 				], Http::STATUS_NOT_FOUND);
 			}
@@ -93,7 +93,7 @@ class AppAccessMiddleware extends Middleware
 				return new JSONResponse([
 					'success' => false,
 					'error' => 'SERVER_ERROR',
-					'message' => 'Unexpected error',
+					'message' => $this->l10nFactory->get('customercheck')->t('Unexpected error'),
 					'fields' => new \stdClass(),
 				], Http::STATUS_INTERNAL_SERVER_ERROR);
 			}

@@ -296,7 +296,7 @@ final class ImapConnection
 		if (self::dialedPeerIpOrNull($fp) === null) {
 			fclose($fp);
 
-			return ['fp' => null, 'detail' => 'Connection blocked — the dialed address is not allowed.'];
+			return ['fp' => null, 'detail' => 'Connection blocked — the dialed address is not allowed.']; // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
 		}
 
 		return ['fp' => $fp, 'detail' => ''];

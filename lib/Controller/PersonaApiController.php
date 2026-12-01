@@ -590,7 +590,7 @@ class PersonaApiController extends Controller
 				'mailUnmatched' => $result['mailUnmatched'],
 				'draftsDetached' => $result['draftsDetached'],
 				'filesAclWarning' => true,
-				'message' => 'Company moved. Files folder ACL was not changed — review sharing manually.',
+				'message' => $this->apiText('Company moved. Files folder ACL was not changed — review sharing manually.'),
 			]);
 		} catch (\Throwable $e) {
 			return $this->fromThrowable($e);
