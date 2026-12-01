@@ -529,26 +529,42 @@
 	table-layout: auto;
 }
 
-/* Desktop: fill available width; scroll horizontally only when columns need more space.
-   Review boards embed full assign forms — never force max-content (breaks tablets). */
-@media (min-width: 769px) {
-	#app-content.crm-app .table-container .table:not(.crm-table--matrix):not(.crm-table--review-board):not(.crm-review-table),
-	#app-content.crm-app .table-container .grid-table:not(.crm-table--matrix):not(.crm-table--review-board):not(.crm-review-table),
-	#app-content.crm-app .table-container .arbeitszeitcheck-table:not(.crm-table--matrix),
-	#app-content.crm-app .table-responsive .table:not(.crm-table--matrix):not(.crm-table--review-board):not(.crm-review-table),
-	#app-content.crm-app .table-responsive .grid-table:not(.crm-table--matrix):not(.crm-table--review-board):not(.crm-review-table),
-	#app-content.crm-app .crm-table-wrap .table:not(.crm-table--matrix):not(.crm-table--review-board):not(.crm-review-table),
-	#app-content.crm-app .crm-table-wrap .grid-table:not(.crm-table--matrix):not(.crm-table--review-board):not(.crm-review-table) {
-		width: 100%;
-		min-width: max-content;
-	}
+/* Desktop: tables fill the wrap and free-text cells reflow. The former
+   min-width:max-content floor froze wide list tables at intrinsic width and
+   pushed row actions behind horizontal scroll at rest
+   (cardless_form_table_hidden_mobile). overflow-x remains only as the
+   last-resort fallback when summed column min-contents genuinely exceed the
+   card. Review boards embed full assign forms — never force max-content. */
+#app-content.crm-app .table.crm-table--review-board,
+#app-content.crm-app .table.crm-table--review-board td.crm-table-actions-col--wide,
+#app-content.crm-app .table.crm-review-table {
+	min-width: 0;
+	white-space: normal;
+}
 
-	#app-content.crm-app .table.crm-table--review-board,
-	#app-content.crm-app .table.crm-table--review-board td.crm-table-actions-col--wide,
-	#app-content.crm-app .table.crm-review-table {
-		min-width: 0;
-		white-space: normal;
-	}
+/* Wrapped list-table cells must be allowed to reflow at desktop width.
+   Nextcloud core keeps table cells nowrap; without this override the removal
+   of the max-content floor cannot shrink the table because long dates,
+   references, and names still pin their columns. Action cells are exempt:
+   their own rule below keeps button labels intact. overflow-wrap:anywhere
+   lowers the min-content floor for unbreakable timestamps/references. */
+#app-content.crm-app .table-container .table td:not(.actions-cell):not(.crm-table-actions-col),
+#app-content.crm-app .table-container .grid-table td:not(.actions-cell):not(.crm-table-actions-col),
+#app-content.crm-app .table-responsive .table td:not(.actions-cell):not(.crm-table-actions-col),
+#app-content.crm-app .table-responsive .grid-table td:not(.actions-cell):not(.crm-table-actions-col),
+#app-content.crm-app .crm-table-wrap .table td:not(.actions-cell):not(.crm-table-actions-col),
+#app-content.crm-app .crm-table-wrap .grid-table td:not(.actions-cell):not(.crm-table-actions-col) {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+#app-content.crm-app .table-container .table th:not(.crm-table-actions-col):not(.actions-col),
+#app-content.crm-app .table-container .grid-table th:not(.crm-table-actions-col),
+#app-content.crm-app .table-responsive .table th:not(.crm-table-actions-col):not(.actions-col),
+#app-content.crm-app .table-responsive .grid-table th:not(.crm-table-actions-col),
+#app-content.crm-app .crm-table-wrap .table th:not(.crm-table-actions-col):not(.actions-col),
+#app-content.crm-app .crm-table-wrap .grid-table th:not(.crm-table-actions-col) {
+	white-space: normal;
 }
 
 #app-content.crm-app .table thead th,
@@ -679,14 +695,14 @@
 	box-shadow: none;
 }
 
-@media (max-width: 768.98px) {
+@media (max-width: 1024px) {
 	/* Dense list tables without card reflow: horizontal scroll */
 	#app-content.crm-app .table-container .table:not(.crm-table--matrix):not(.crm-table--responsive),
 	#app-content.crm-app .table-container .grid-table:not(.crm-table--matrix):not(.crm-table--responsive) {
 		min-width: 36rem;
 	}
 
-	/* ≤769px: legacy table families may wrap — a frozen nowrap cell can
+	/* ≤1024px: legacy table families may wrap — a frozen nowrap cell can
 	 * push row actions behind the horizontal scroll wrap
 	 * (gate: check-table-actions-fit). */
 	#app-content.crm-app .grid-table td,
@@ -737,6 +753,11 @@
 
 	#app-content.crm-app .table.crm-table--responsive thead {
 		position: absolute;
+		/* Pin the visually hidden header at the wrap origin: absolute boxes without
+		 * inset keep their pre-card table static positions and inflate scrollWidth
+		 * even though clip-path hides them (false horizontal-overflow signal). */
+		inset-block-start: 0;
+		inset-inline-start: 0;
 		width: 1px;
 		height: 1px;
 		padding: 0;
