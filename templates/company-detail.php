@@ -513,7 +513,7 @@ $linkedBundleCollapsed = !$ticketsHasData && !$invoicesHasData && !$projectsHasD
 				</div>
 			<?php else: ?>
 			<div class="table-container crm-persons-table-wrap" role="region" tabindex="0" aria-labelledby="crm-persons-title">
-				<table class="table table--hover" id="crm-persons-table">
+				<table class="table table--hover crm-table--responsive" id="crm-persons-table">
 					<thead><tr>
 						<th scope="col"><?php p($l->t('Name')); ?></th>
 						<th scope="col"><?php p($l->t('Email')); ?></th>
@@ -636,7 +636,7 @@ $linkedBundleCollapsed = !$ticketsHasData && !$invoicesHasData && !$projectsHasD
 				</div>
 			<?php else: ?>
 			<div class="table-container crm-table--responsive" role="region" tabindex="0" aria-labelledby="crm-deals-title">
-				<table class="table table--hover" id="crm-deals-table">
+				<table class="table table--hover crm-table--responsive" id="crm-deals-table">
 					<thead><tr>
 						<th scope="col"><?php p($l->t('Title')); ?></th>
 						<th scope="col"><?php p($l->t('Stage')); ?></th>
@@ -720,7 +720,7 @@ $linkedBundleCollapsed = !$ticketsHasData && !$invoicesHasData && !$projectsHasD
 				</div>
 			<?php else: ?>
 			<div class="table-container crm-table--responsive" role="region" tabindex="0" aria-labelledby="crm-contracts-title">
-				<table class="table table--hover">
+				<table class="table table--hover crm-table--responsive">
 					<thead><tr>
 						<th scope="col"><?php p($l->t('Name')); ?></th>
 						<th scope="col"><?php p($l->t('Until')); ?></th>
@@ -1085,7 +1085,7 @@ $linkedBundleCollapsed = !$ticketsHasData && !$invoicesHasData && !$projectsHasD
 				</div>
 			<?php else: ?>
 			<div class="table-container crm-table--responsive" role="region" tabindex="0" aria-labelledby="crm-invoices-title">
-				<table class="table table--hover">
+				<table class="table table--hover crm-table--responsive">
 					<thead><tr>
 						<th scope="col"><?php p($l->t('Number')); ?></th>
 						<th scope="col"><?php p($l->t('Status')); ?></th>

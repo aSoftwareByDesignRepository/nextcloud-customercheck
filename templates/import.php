@@ -147,7 +147,7 @@ include __DIR__ . '/common/page-start.php';
 			</div>
 
 			<div class="table-container crm-table--responsive" tabindex="0" role="region" aria-labelledby="crm-import-review-title">
-				<table class="table table--hover" id="crm-import-table" data-crm-show-include="0">
+				<table class="table table--hover crm-table--responsive" id="crm-import-table" data-crm-show-include="0"> <!-- tablecards:ok — rows are JS-rendered; js/pages/import.js emits data-label per cell -->
 					<thead><tr>
 						<th scope="col"><?php p($l->t('Company')); ?></th>
 						<th scope="col"><?php p($l->t('What we will do')); ?></th>

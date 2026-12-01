@@ -42,9 +42,9 @@ include __DIR__ . '/common/page-start.php';
 					href="<?php p($vendorSiteUrl); ?>"
 					target="_blank"
 					rel="noopener noreferrer"
-					aria-label="<?php p($l->t('Software by Design — open website in a new tab')); ?>"
 				>
 					<span class="crm-support-us-page__lockup" data-crm-vendor-logo="1">
+						<span class="crm-sr-only">Software by Design <?php p($l->t('(opens in a new tab)')); ?></span>
 						<img
 							class="crm-support-us-page__mark"
 							src="<?php p($vendorMarkUrl); ?>"

@@ -437,7 +437,6 @@
     const hasRichActions = items.some(function (it) { return !!it.actionHtml; });
     const actionColClass = 'crm-table-actions-col actions-cell' +
       (hasRichActions ? ' crm-table-actions-col--wide' : '');
-    const tableClass = 'table table--hover crm-table--responsive';
     let rows = '';
     items.forEach(function (it) {
       const title = decodeMimeHeader(it.title || it.name || it.why || '');
@@ -478,7 +477,8 @@
       : '';
     mount.innerHTML =
       '<div class="table-container crm-table--responsive" role="region" aria-label="' + escapeHtml(ariaLabel) + '">' +
-      '<table class="' + tableClass + '"' + (selectable ? ' data-crm-review-selectable="1"' : '') + '>' +
+      '<table class="table table--hover crm-table--responsive"' + (selectable ? ' data-crm-review-selectable="1"' : '') + '>' + // tablecards:ok — rows built above emit data-label per cell
+
       '<thead><tr>' +
       selectHead +
       '<th scope="col">' + escapeHtml(t('What')) + '</th>' +

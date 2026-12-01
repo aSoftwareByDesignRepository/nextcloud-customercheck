@@ -61,7 +61,7 @@ include __DIR__ . '/common/page-start.php';
 			<?php if ($playListed): ?>
 				<a class="crm-btn crm-btn--primary crm-get-app__play" href="<?php p($playStore); ?>" target="_blank" rel="noopener noreferrer">
 					<span class="crm-get-app__play-icon" aria-hidden="true"><?php print_unescaped(IconCatalog::render('smartphone')); ?></span>
-					<span class="crm-get-app__play-label"><?php p($l->t('Get it on Google Play')); ?></span>
+					<span class="crm-get-app__play-label"><?php p($l->t('Get it on Google Play')); ?><span class="crm-sr-only"><?php p($l->t('(opens in a new tab)')); ?></span></span>
 				</a>
 			<?php endif; ?>
 			<p class="crm-get-app__price-hint">
@@ -104,7 +104,7 @@ include __DIR__ . '/common/page-start.php';
 		<nav class="crm-get-app__actions" aria-label="<?php p($l->t('More information')); ?>">
 			<?php foreach ($actionRows as $row): ?>
 				<a class="crm-get-app__action" href="<?php p((string)$row['href']); ?>" target="_blank" rel="noopener noreferrer">
-					<span class="crm-get-app__action-label"><?php p((string)$row['label']); ?></span>
+					<span class="crm-get-app__action-label"><?php p((string)$row['label']); ?><span class="crm-sr-only"><?php p($l->t('(opens in a new tab)')); ?></span></span>
 					<span class="crm-get-app__action-external" aria-hidden="true">↗</span>
 				</a>
 			<?php endforeach; ?>

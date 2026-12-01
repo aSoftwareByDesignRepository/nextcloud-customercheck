@@ -128,6 +128,10 @@ describe('CSS design-token compliance (no hardcoded colors)', () => {
       // edited, so fallback hygiene is judged at the donor, not here.
       const head = readFileSync(file, 'utf8').slice(0, 800);
       if (/_shared|synced file|synced from/i.test(head)) continue;
+      // css/agent-access.css is the synced agent-auth pack copy (prefix-
+      // substituted from a .tpl, so it carries no synced header) — same
+      // reviewed class as transfer.css; never restyled app-side.
+      if (rel === 'css/agent-access.css') continue;
       const css = stripComments(readFileSync(file, 'utf8'));
       for (const { value } of declarationValues(css)) {
         const match = value.match(RAW_COLOR);

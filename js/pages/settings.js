@@ -2935,7 +2935,7 @@
       '<div class="form-group"><label class="form-label" for="' + id + '-name">' + escapeHtml(tr('Template name')) + '</label>' +
       '<input class="crm-input form-input" id="' + id + '-name" name="name" required maxlength="120" value="' + escapeHtml(nameVal) + '" />' +
       '<p class="form-help">' + escapeHtml(tr('Example: Onboarding for new customers')) + '</p></div>' +
-      '<div class="form-group"><label class="form-label" for="' + id + '-steps">' + escapeHtml(tr('Steps (one per line)')) + '</label>' +
+      '<div class="form-group"><label class="form-label" for="' + id + '-steps">' + escapeHtml(tr('Steps (one per line)')) + '</label>' + // accessdoor:ok — checklist-template steps free-text, never a uid list
       '<textarea class="crm-input form-input" id="' + id + '-steps" name="steps" rows="8" required maxlength="1400">' +
       escapeHtml(stepLines) + '</textarea>' +
       '<p class="form-help">' + escapeHtml(tr('Up to 8 steps. Keep each line short.')) + '</p></div>' +
@@ -3111,7 +3111,7 @@
         mount.innerHTML = '<p class="crm-empty" role="status">' + escapeHtml(tr('No promise checks yet.')) + '</p>';
         return;
       }
-      let html = '<div class="table-container crm-table--responsive"><table class="table table--hover" aria-label="' +
+      let html = '<div class="table-container crm-table--responsive"><table class="table table--hover crm-table--responsive" aria-label="' +
         escapeHtml(tr('Weekly promise check')) + '"><thead><tr>';
       html += '<th scope="col">' + escapeHtml(tr('Team')) + '</th>';
       html += '<th scope="col">' + escapeHtml(tr('Week')) + '</th>';

@@ -98,7 +98,7 @@ if (!$crmListFragment) {
 				</div>
 			<?php else: ?>
 			<div class="table-container crm-table--responsive" role="region" tabindex="0" aria-label="<?php p($title); ?>">
-				<table class="table table--hover">
+				<table class="table table--hover crm-table--responsive">
 					<thead><tr>
 						<th scope="col"><?php p($l->t('Company')); ?></th>
 						<th scope="col"><?php p($l->t('Agreement')); ?></th>

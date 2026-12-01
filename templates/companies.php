@@ -157,7 +157,7 @@ if (!$crmListFragment) {
 		?></h2></header>
 		<div class="crm-card__body">
 			<div class="table-container crm-table--responsive" role="region" tabindex="0" aria-labelledby="crm-companies-table-title">
-				<table class="table table--hover" id="crm-companies-table">
+				<table class="table table--hover crm-table--responsive" id="crm-companies-table">
 					<thead><tr>
 						<th scope="col"><?php p($l->t('Name')); ?></th>
 						<th scope="col"><?php p($l->t('Owner')); ?></th>

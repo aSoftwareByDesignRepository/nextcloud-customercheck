@@ -36,6 +36,12 @@ final class ThemeFeatureCssZeroHexContractTest extends TestCase
 			if ($rel === 'css/common/transfer.css') {
 				continue;
 			}
+			// Synced agent-auth pack file (apps/_shared/agent-auth) — same
+			// reviewed class as transfer.css: regenerated centrally with NC-var
+			// hex fallbacks, never restyled app-side.
+			if ($rel === 'css/agent-access.css') {
+				continue;
+			}
 			$css = (string)file_get_contents($file->getPathname());
 			$css = preg_replace('/\/\*[\s\S]*?\*\//', ' ', $css) ?? $css;
 			if (preg_match('/#[0-9a-fA-F]{3,8}\b|(?:rgb|rgba|hsl|hsla)\(\s*[\d.]/', $css, $m)) {

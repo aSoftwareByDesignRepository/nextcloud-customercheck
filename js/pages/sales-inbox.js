@@ -1557,7 +1557,7 @@
   }
 
   async function sendCompose() {
-    const Send = window.CustomerCheckSharedMail || window.CustomerCheckSharedMailSend;
+    const Send = window.CustomerCheckSharedMail;
     const toEl = document.getElementById('crm-sales-compose-to');
     const ccEl = document.getElementById('crm-sales-compose-cc');
     const subjEl = document.getElementById('crm-sales-compose-subject');
