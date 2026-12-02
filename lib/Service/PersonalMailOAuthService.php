@@ -593,7 +593,7 @@ class PersonalMailOAuthService
 	/**
 	 * @return array{access_token: string, refresh_token?: string, expires_in?: int, email?: string}
 	 */
-	private function exchangeCode(string $provider, string $code): array
+	protected function exchangeCode(string $provider, string $code): array
 	{
 		$clientId = $this->clientId($provider);
 		$clientSecret = $this->clientSecret($provider);

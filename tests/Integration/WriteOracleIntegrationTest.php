@@ -163,6 +163,31 @@ final class WriteOracleIntegrationTest extends TestCase
 		print("write_oracle.persona_api_removeWorkspaceMember.WorkspaceService_removeMember.member_absent_reread\n");
 	}
 
+	public function testSingleWorkspaceProductGuardsBlockWorkspaceCreateAndCompanyMove(): void
+	{
+		self::assertFalse(Constants::MULTI_WORKSPACE_ENABLED, 'product configuration must pin single-workspace mode');
+		$mapper = \OC::$server->get(WorkspaceMapper::class);
+		$before = $mapper->countAll();
+		try {
+			$this->workspaceService()->create('Blocked workspace ' . $this->suffix, 'blocked-' . $this->suffix, $this->admin);
+			self::fail('single-workspace mode must reject a second workspace before mutation');
+		} catch (\OCA\CustomerCheck\Exception\ValidationException $e) {
+			self::assertSame(Constants::ERR_WS_LIMIT, $e->getErrorCode());
+			self::assertArrayHasKey('workspace', $e->getFields());
+		}
+		self::assertSame($before, $mapper->countAll(), 'blocked workspace creation must not persist a row');
+		print("\nwrite_oracle.persona_api_createWorkspace.Constants_single_workspace.product_unreachable_guard\n");
+
+		try {
+			\OC::$server->get(CompanyService::class)->moveToWorkspace(999999, $this->workspaceId, 'irrelevant', $this->admin, null);
+			self::fail('single-workspace mode must reject company moves before mutation');
+		} catch (\OCA\CustomerCheck\Exception\ValidationException $e) {
+			self::assertSame(Constants::ERR_WS_LIMIT, $e->getErrorCode());
+			self::assertArrayHasKey('workspaceId', $e->getFields());
+		}
+		print("write_oracle.persona_api_moveCompany.Constants_single_workspace.product_unreachable_guard\n");
+	}
+
 	public function testImportWorkspaceMembersFromCircleDurableRows(): void
 	{
 		$circleUser = 'cuc_woc_' . $this->suffix;
@@ -255,6 +280,218 @@ final class WriteOracleIntegrationTest extends TestCase
 				}
 			}
 		}
+	}
+
+	public function testPersonalMailOAuthCompleteConsumesStateAndPersistsMailboxFolder(): void
+	{
+		$ws = $this->workspaceService();
+		$ws->updateSettings($this->workspaceId, [
+			'personalMailEnabled' => true,
+			'personalMailDsgvoAck' => true,
+			'actor' => $this->admin,
+		]);
+		$appConfig = \OC::$server->get(\OCP\IAppConfig::class);
+		$keys = ['oauth_google_client_id', 'oauth_google_client_secret'];
+		$snap = [];
+		foreach ($keys as $key) {
+			$snap[$key] = $appConfig->getValueString(Application::APP_ID, $key, '');
+		}
+		try {
+			$l10n = \OC::$server->get(\OCP\L10N\IFactory::class)->get(Application::APP_ID);
+			$oauth = new class(
+				\OC::$server->get(\OCP\IAppConfig::class),
+				\OC::$server->get(\OCP\IURLGenerator::class),
+				\OC::$server->get(\OCP\Security\ICrypto::class),
+				\OC::$server->get(\OCP\Security\ISecureRandom::class),
+				\OC::$server->get(\OCP\AppFramework\Utility\ITimeFactory::class),
+				$l10n,
+				\OC::$server->get(\OCA\CustomerCheck\Service\PersonalMailService::class),
+				\OC::$server->get(WorkspaceService::class),
+				\OC::$server->get(IDBConnection::class),
+				\OC::$server->get(\OCP\ICacheFactory::class),
+				\OC::$server->get(\OCA\CustomerCheck\Service\RateLimitService::class),
+				\OC::$server->get(\Psr\Log\LoggerInterface::class),
+			) extends PersonalMailOAuthService {
+				public string $fixtureEmail = '';
+
+				protected function exchangeCode(string $provider, string $code): array
+				{
+					if ($code !== 'atlas-oauth-code') {
+						throw new \RuntimeException('controlled provider double received an unexpected code');
+					}
+					return [
+						'access_token' => 'atlas-access-' . $code,
+						'refresh_token' => 'atlas-refresh-' . $code,
+						'expires_in' => 3600,
+						'email' => $this->fixtureEmail,
+					];
+				}
+			};
+			$oauth->fixtureEmail = 'oauth-oracle-' . $this->suffix . '@example.test';
+			$oauth->saveAdminConfig([
+				'googleClientId' => 'cuc-oauth-oracle-client',
+				'googleClientSecret' => 'cuc-oauth-oracle-secret',
+			]);
+
+			$begin = $oauth->beginAuthorize($this->workspaceId, $this->member, PersonalMailOAuthService::PROVIDER_GOOGLE, [
+				'dsgvoAck' => true,
+				'client' => 'native',
+			]);
+			$result = $oauth->completeAuthorize((string)$begin['state'], 'atlas-oauth-code', $this->member, $this->workspaceId);
+			$mailboxId = (int)($result['id'] ?? 0);
+			self::assertGreaterThan(0, $mailboxId);
+			$cache = \OC::$server->get(\OCP\ICacheFactory::class)->createDistributed('customercheck_oauth');
+			self::assertFalse((bool)$cache->get('pm:' . $begin['state']), 'OAuth state must be consumed by completion');
+
+			$db = \OC::$server->get(IDBConnection::class);
+			$qb = $db->getQueryBuilder();
+			$qb->select('id', 'auth_kind', 'email_address', 'owner_user_id', 'status')
+				->from('crm_mailbox')
+				->where($qb->expr()->eq('id', $qb->createNamedParameter($mailboxId, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))
+				->setMaxResults(1);
+			$row = $qb->executeQuery()->fetch();
+			self::assertIsArray($row, 'OAuth completion must persist crm_mailbox');
+			self::assertSame(PersonalMailOAuthService::PROVIDER_GOOGLE, (string)$row['auth_kind']);
+			self::assertSame($oauth->fixtureEmail, (string)$row['email_address']);
+			self::assertSame($this->member, (string)$row['owner_user_id']);
+			self::assertSame('ok', (string)$row['status']);
+
+			$fq = $db->getQueryBuilder();
+			$fq->select('folder_path', 'sync_enabled', 'share_with_workspace')
+				->from('crm_mail_fld')
+				->where($fq->expr()->eq('mailbox_id', $fq->createNamedParameter($mailboxId, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))
+				->andWhere($fq->expr()->eq('folder_path', $fq->createNamedParameter('INBOX')))
+				->setMaxResults(1);
+			$folder = $fq->executeQuery()->fetch();
+			self::assertIsArray($folder, 'OAuth completion must seed the durable INBOX folder row');
+			self::assertSame(1, (int)$folder['sync_enabled']);
+			self::assertSame(0, (int)$folder['share_with_workspace']);
+
+			$reusedStateDenied = false;
+			try {
+				$oauth->completeAuthorize((string)$begin['state'], 'atlas-oauth-code', $this->member, $this->workspaceId);
+			} catch (\OCA\CustomerCheck\Exception\ValidationException) {
+				$reusedStateDenied = true;
+			}
+			self::assertTrue($reusedStateDenied, 'consumed OAuth state must not resurrect a second completion');
+			print("\nwrite_oracle.mobile_mail_completePersonalMailOAuth.PersonalMailOAuthService_completeAuthorize.state_consumed_mailbox_folder_reread\n");
+		} finally {
+			foreach ($snap as $key => $value) {
+				if ($value === '') {
+					$appConfig->deleteKey(Application::APP_ID, $key);
+				} else {
+					$appConfig->setValueString(Application::APP_ID, $key, $value);
+				}
+			}
+		}
+	}
+
+	public function testPushTodoWritableCalendarEffectAndTodoUriDurable(): void
+	{
+		$calendar = new class implements \OCP\Calendar\ICreateFromString, \OCP\Calendar\ICalendarIsWritable {
+			/** @var array<string,string> */
+			public array $objects = [];
+
+			public function createFromString(string $name, string $calendarData): void
+			{
+				$this->objects[$name] = $calendarData;
+			}
+
+			public function createFromStringMinimal(string $name, string $calendarData): void
+			{
+				$this->createFromString($name, $calendarData);
+			}
+
+			public function getKey(): string
+			{
+				return 'atlas-write-oracle-calendar';
+			}
+
+			public function getUri(): string
+			{
+				return 'atlas-tasks';
+			}
+
+			public function getDisplayName(): ?string
+			{
+				return 'Atlas write oracle tasks';
+			}
+
+			public function getDisplayColor(): ?string
+			{
+				return null;
+			}
+
+			public function search(string $pattern, array $searchProperties = [], array $options = [], ?int $limit = null, ?int $offset = null): array
+			{
+				return [];
+			}
+
+			public function getPermissions(): int
+			{
+				return 31;
+			}
+
+			public function isDeleted(): bool
+			{
+				return false;
+			}
+
+			public function isWritable(): bool
+			{
+				return true;
+			}
+		};
+		$calendarManager = $this->createMock(\OCP\Calendar\IManager::class);
+		$calendarManager->method('getCalendarsForPrincipal')->willReturn([$calendar]);
+		$vTodo = new \OCA\CustomerCheck\Service\VTodoService(
+			$calendarManager,
+			\OC::$server->get(IConfig::class),
+			\OC::$server->get(\Psr\Log\LoggerInterface::class),
+		);
+		$activities = new ActivityService(
+			\OC::$server->get(\OCA\CustomerCheck\Db\ActivityMapper::class),
+			\OC::$server->get(\OCA\CustomerCheck\Service\AccessControlService::class),
+			\OC::$server->get(\OCA\CustomerCheck\Service\TimelineService::class),
+			$vTodo,
+			\OC::$server->get(\OCP\AppFramework\Utility\ITimeFactory::class),
+			\OC::$server->get(\OCP\L10N\IFactory::class)->get(Application::APP_ID),
+			\OC::$server->get(IDBConnection::class),
+			\OC::$server->get(\OCA\CustomerCheck\Db\DealMapper::class),
+			\OC::$server->get(\OCA\CustomerCheck\Db\AgreementMapper::class),
+			\OC::$server->get(\OCA\CustomerCheck\Db\PersonMapper::class),
+			\OC::$server->get(\OCA\CustomerCheck\Db\CompanyMapper::class),
+			\OC::$server->get(WorkspaceMemberMapper::class),
+			\OC::$server->get(\OCA\CustomerCheck\Service\NotificationService::class),
+			\OC::$server->get(IUserManager::class),
+		);
+		$company = $this->createCompany('Push oracle Co');
+		$activity = $activities->create([
+			'companyId' => (int)$company->getId(),
+			'type' => 'todo',
+			'title' => 'Push oracle task ' . $this->suffix,
+			'details' => 'durable VTODO oracle',
+			'dueDate' => '2099-01-05',
+		], $this->member);
+		$activityId = (int)$activity->getId();
+		$pushed = $activities->pushToTasks($activityId, $this->member);
+		self::assertTrue((bool)$pushed['pushed']);
+		$todoUri = (string)$pushed['todoUri'];
+		self::assertStringStartsWith('atlas-tasks/customercheck-activity-' . $activityId . '@customercheck.ics', $todoUri);
+		$objectName = 'customercheck-activity-' . $activityId . '@customercheck.ics';
+		self::assertArrayHasKey($objectName, $calendar->objects, 'writable calendar must receive the external VTODO object');
+		self::assertStringContainsString('BEGIN:VTODO', $calendar->objects[$objectName]);
+		self::assertStringContainsString('UID:customercheck-activity-' . $activityId . '@customercheck', $calendar->objects[$objectName]);
+		self::assertStringContainsString('Push oracle task ' . $this->suffix, $calendar->objects[$objectName]);
+
+		$fresh = $activities->get($activityId);
+		self::assertSame($todoUri, (string)$fresh->getTodoUri(), 'crm_activity.todo_uri must durably persist the pushed object URI');
+		$repeat = $activities->pushToTasks($activityId, $this->member);
+		self::assertFalse((bool)$repeat['pushed']);
+		self::assertSame('already_pushed', (string)$repeat['reason']);
+		self::assertSame($todoUri, (string)$repeat['todoUri']);
+		self::assertCount(1, $calendar->objects, 'repeat push must not resurrect or duplicate the external VTODO');
+		print("\nwrite_oracle.activity_api_pushTodo.ActivityService_pushToTasks.vtodo_effect_todo_uri_reread\n");
 	}
 
 	public function testSettingsTokensAndProductCodesRoundTrip(): void
