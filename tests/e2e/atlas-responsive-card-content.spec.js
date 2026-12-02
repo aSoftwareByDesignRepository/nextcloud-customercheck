@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SURFACES = ['/apps/customercheck/companies', '/apps/customercheck/money', '/apps/customercheck/today'];
-const WIDTHS = [320, 375, 768, 1024, 1280];
+const WIDTHS = [320, 375, 640, 700, 768, 1024, 1280];
 const OUT_DIR = process.env.CUC_RESPONSIVE_CARD_PROOF_DIR || 'test-results/responsive-card-content';
 
 async function measureCards(page) {
@@ -35,6 +35,12 @@ async function measureCards(page) {
 						badgeOutside: 0,
 						atomicSplit: 0,
 						perLetter: 0,
+						className: td.className || '',
+						flexDirection: '',
+						labelFlexBasis: null,
+						labelMinWidth: null,
+						labelToContentGap: null,
+						verticalVoid: false,
 					};
 					for (const badge of Array.from(td.querySelectorAll('.crm-badge'))) {
 						const br = badge.getBoundingClientRect();
@@ -63,6 +69,24 @@ async function measureCards(page) {
 						const primaryText = (el.textContent || '').trim();
 						if (primaryText.length >= 8 && lines > 2.2 && er.width < font * 2.8) rec.perLetter++;
 					}
+					const cellCs = getComputedStyle(td);
+					rec.flexDirection = cellCs.flexDirection;
+					if (cellCs.display === 'flex' && cellCs.flexDirection === 'column') {
+						const beforeCs = getComputedStyle(td, '::before');
+						const basis = beforeCs.flexBasis;
+						rec.labelFlexBasis = basis;
+						rec.labelMinWidth = beforeCs.minWidth;
+						if (basis !== 'auto' && (!basis.endsWith('px') || parseFloat(basis) > 32)) rec.verticalVoid = true;
+						const visibleChildren = Array.from(td.children).filter((el) => {
+							const er = el.getBoundingClientRect();
+							return er.width > 0 && er.height > 0;
+						});
+						if (visibleChildren.length > 0) {
+							const gap = visibleChildren[0].getBoundingClientRect().top - r.top;
+							rec.labelToContentGap = Number(gap.toFixed(2));
+							if (gap > 64) rec.verticalVoid = true;
+						}
+					}
 					out.push(rec);
 				}
 			}
@@ -81,13 +105,17 @@ test.describe('responsive card content geometry', () => {
 				await expect(page.locator('.table-container tbody tr').first()).toBeVisible({ timeout: 30_000 });
 				const rows = await measureCards(page);
 				expect(rows.length, 'rendered card cells must exist for geometry measurement').toBeGreaterThan(0);
-				const bad = rows.filter((r) => r.cellOutside || r.badgeOutside || r.atomicSplit || r.perLetter);
+				if (width >= 640 && width < 769) {
+					expect(rows.filter((r) => r.flexDirection === 'column').length, `column-direction card cells must be measured at ${width}px`).toBeGreaterThan(0);
+				}
+				const bad = rows.filter((r) => r.cellOutside || r.badgeOutside || r.atomicSplit || r.perLetter || r.verticalVoid);
 				const surfaceName = surface.split('/').filter(Boolean).pop() || 'surface';
 				mkdirSync(OUT_DIR, { recursive: true });
 				const stem = `${surfaceName}-${width}`;
 				writeFileSync(join(OUT_DIR, `${stem}.json`), JSON.stringify({ surface, width, rows, bad }, null, 2));
+				await page.locator('.table-container').first().evaluate((el) => el.scrollIntoView({ block: 'start', inline: 'nearest' }));
 				await page.screenshot({ path: join(OUT_DIR, `${stem}.png`), fullPage: false });
-				expect(bad, `content overflow/per-letter geometry at ${width}px`).toEqual([]);
+				expect(bad, `content overflow/per-letter/vertical-void geometry at ${width}px`).toEqual([]);
 			});
 		}
 	}

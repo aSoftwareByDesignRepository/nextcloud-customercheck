@@ -837,6 +837,18 @@
 		min-width: 0;
 	}
 
+	#app-content.crm-app .table.crm-table--responsive tbody td.description-cell::before,
+	#app-content.crm-app .table.crm-table--responsive tbody td.reason-cell::before,
+	#app-content.crm-app .table.crm-table--responsive tbody td.actions-cell::before,
+	#app-content.crm-app .table.crm-table--responsive tbody td.crm-table-actions-col::before,
+	#app-content.crm-app .table.crm-table--responsive tbody td.crm-table-actions-col--wide::before,
+	#app-content.crm-app .table.crm-table--responsive tbody td.admin-ot-audit__actions::before,
+	#app-content.crm-app .table.crm-table--responsive tbody td.admin-tariff-rules__row-actions::before,
+	#app-content.crm-app .table.crm-table--responsive tbody td.layer-card__history-actions::before {
+		flex: 0 0 auto;
+		min-width: 0;
+	}
+
 	#app-content.crm-app .table.crm-table--responsive tbody td.actions-cell .crm-table-actions,
 	#app-content.crm-app .table.crm-table--responsive tbody td.crm-table-actions-col .crm-table-actions {
 		width: 100%;
