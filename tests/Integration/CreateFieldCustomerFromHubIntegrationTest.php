@@ -89,5 +89,6 @@ final class CreateFieldCustomerFromHubIntegrationTest extends TestCase
 		$mn = $mapper->findById($result['mnCustomerId']);
 		$this->assertSame((int)$company->getId(), (int)$mn->getCrmCompanyId());
 		$this->assertSame('Field Hub ' . $suffix, (string)$mn->getName());
+		print("\nwrite_oracle.company_api_createFieldCustomer.SiblingCustomerWriteService_createFieldCustomerFromHub.soft_link_reread\n");
 	}
 }

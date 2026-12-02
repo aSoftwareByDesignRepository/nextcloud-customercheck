@@ -171,13 +171,36 @@ final class LicenseApiIntegrationTest extends TestCase
 		self::assertSame(2, $list['total']);
 		self::assertSame($this->user, $list['data'][0]['uid'], 'Oldest assignment ranks first');
 
+		self::assertNotNull(\OC::$server->get(LicenseStateMapper::class)->findSingleton(), 'license apply must persist the singleton row');
+		print("\nwrite_oracle.license_apply.LicenseController_apply.license_state_reread\n");
+		self::assertNotNull(\OC::$server->get(MobileSeatMapper::class)->findByUid($this->user), 'seat assign must persist the user seat row');
+		print("write_oracle.license_assignSeat.LicenseController_assignSeat.seat_row_reread\n");
+
 		self::assertSame(200, $this->controller()->removeSeat($this->user)->getStatus());
+		self::assertNull(\OC::$server->get(MobileSeatMapper::class)->findByUid($this->user), 'DELETE removeSeat must durably clear the seat row');
+		print("write_oracle.license_removeSeat.LicenseController_removeSeat.seat_absent_reread\n");
 		self::assertSame(404, $this->controller()->removeSeat($this->user)->getStatus());
 
 		$removed = $this->controller()->remove();
 		self::assertSame(200, $removed->getStatus());
 		self::assertNull($removed->getData()['state']);
 		self::assertSame(0, $removed->getData()['seats']['assigned']);
+		self::assertNull(\OC::$server->get(LicenseStateMapper::class)->findSingleton(), 'license remove must durably clear the singleton row');
+		print("write_oracle.license_remove.LicenseController_remove.license_absent_reread\n");
+	}
+
+	public function testRemoveSeatPostDurable(): void
+	{
+		$this->loginAs($this->admin);
+		$this->controller(['key' => $this->wireKey(2)])->apply();
+		$this->controller(['userId' => $this->user])->assignSeat();
+		self::assertNotNull(\OC::$server->get(MobileSeatMapper::class)->findByUid($this->user));
+
+		$response = $this->controller(['userId' => $this->user])->removeSeatPost();
+		self::assertSame(200, $response->getStatus());
+		self::assertTrue((bool)$response->getData()['deleted']);
+		self::assertNull(\OC::$server->get(MobileSeatMapper::class)->findByUid($this->user), 'POST remove-seat compatibility route must durably clear the seat row');
+		print("\nwrite_oracle.license_removeSeatPost.LicenseController_removeSeatPost.seat_absent_reread\n");
 	}
 
 	public function testAssignSeatUnknownUserReturns422(): void
@@ -269,7 +292,15 @@ final class LicenseApiIntegrationTest extends TestCase
 			Application::APP_ID,
 			$request,
 			\OC::$server->get(AccessControlService::class),
-			\OC::$server->get(LicenseService::class),
+			new LicenseService(
+				\OC::$server->get(\OCP\IDBConnection::class),
+				\OC::$server->get(LicenseStateMapper::class),
+				\OC::$server->get(MobileSeatMapper::class),
+				\OC::$server->get(\OCP\AppFramework\Utility\ITimeFactory::class),
+				\OC::$server->get(IUserManager::class),
+				\OC::$server->get(\OCP\Lock\ILockingProvider::class),
+				\OC::$server->get(\OCP\L10N\IFactory::class)->get(Application::APP_ID),
+			),
 			\OC::$server->get(\OCP\L10N\IFactory::class)->get(Application::APP_ID),
 		);
 	}

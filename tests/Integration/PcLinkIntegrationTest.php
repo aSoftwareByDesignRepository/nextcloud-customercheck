@@ -72,6 +72,8 @@ final class PcLinkIntegrationTest extends TestCase
 		$this->assertTrue($result['created']);
 		$reloaded = $companies->get((int)$company->getId());
 		$this->assertSame($result['pcCustomerId'], (int)$reloaded->getPcCustomerId());
+		print("\nwrite_oracle.company_api_createPcCustomer.SiblingCustomerWriteService_createOrLinkPcCustomer.company_link_reread\n");
+		print("write_oracle.company_api_linkProjectcheck.SiblingCustomerWriteService_createOrLinkPcCustomer.company_link_reread\n");
 	}
 
 	public function testUnavailableSiblingThrowsValidation(): void

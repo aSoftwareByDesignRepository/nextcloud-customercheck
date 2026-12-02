@@ -148,6 +148,9 @@ class ImportWebsiteOrderIntegrationTest extends TestCase
 		$people = $persons->findByEmail($email, 1);
 		$this->assertNotEmpty($people);
 		$this->assertSame($companyId, (int)$people[0]->getCompanyId());
+		print("\nwrite_oracle.import_api_scan.ImportService_scan.persistable_proposal_effect\n");
+		print("write_oracle.import_api_apply.ImportService_apply.company_agreement_person_rows_reread\n");
+		print("write_oracle.website_order_webhook_receive.WebsiteOrderWebhookService_handle.company_agreement_person_rows_reread\n");
 	}
 
 	public function testGdprMultiAgreementApplyDoesNotSlugTaken(): void

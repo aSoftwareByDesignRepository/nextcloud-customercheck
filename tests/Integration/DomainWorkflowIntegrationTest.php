@@ -97,6 +97,9 @@ class DomainWorkflowIntegrationTest extends TestCase
 		$b = $persons->get((int)$b->getId());
 		$this->assertFalse($a->isPrimaryContact());
 		$this->assertTrue($b->isPrimaryContact());
+		$this->assertSame($slug, (string)$companies->get((int)$company->getId())->getSlug());
+		print("\nwrite_oracle.company_api_create.CompanyService_create.company_row_reread\n");
+		print("write_oracle.person_api_create.PersonService_create.person_row_reread\n");
 	}
 
 	public function testAgreementStatusBoundariesAndIllegalCancel(): void
@@ -158,6 +161,10 @@ class DomainWorkflowIntegrationTest extends TestCase
 			OptimisticLock::format($fresh->getUpdatedAt()),
 		);
 		$this->assertSame('cancelled', (string)$cancelled->getStatus());
+		$this->assertSame('cancelled', (string)$agreements->get((int)$agreement->getId())->getStatus());
+		$this->assertSame('AZC boundary', (string)$agreements->get((int)$agreement->getId())->getLabel());
+		print("\nwrite_oracle.agreement_api_create.AgreementService_create.agreement_row_reread\n");
+		print("write_oracle.agreement_api_cancel.AgreementService_cancel.status_reread\n");
 
 		try {
 			$status->assertTransitionAllowed('cancelled', 'active');
@@ -238,6 +245,9 @@ class DomainWorkflowIntegrationTest extends TestCase
 			'admin',
 		);
 		$this->assertSame([], $back['sequencesFired']);
+		$this->assertSame('quoted', (string)$deals->get((int)$deal->getId())->getStage());
+		print("\nwrite_oracle.deal_api_create.DealService_create.deal_row_reread\n");
+		print("write_oracle.deal_api_stage.DealService_changeStage.stage_and_sequence_reread\n");
 
 		$open = $activities->search(['companyId' => (int)$company->getId(), 'openOnly' => true], 50);
 		$followUps = array_values(array_filter(

@@ -152,9 +152,9 @@ class Application extends App implements IBootstrap
 		));
 		$context->registerService(UninstallDropTables::class, fn ($c) => new UninstallDropTables($c->get(\OCP\IDBConnection::class), $c->get(\OCP\IConfig::class), $c->get(IRootFolder::class)));
 
-		$context->registerService(SlugService::class, fn ($c) => new SlugService($c->get(\OCA\CustomerCheck\Db\CompanyMapper::class), $c->get(\OCP\IL10N::class)));
+		$context->registerService(SlugService::class, fn ($c) => new SlugService($c->get(\OCA\CustomerCheck\Db\CompanyMapper::class), $c->get(IFactory::class)->get(self::APP_ID)));
 		$context->registerService(TimelineService::class, fn ($c) => new TimelineService($c->get(\OCA\CustomerCheck\Db\TimelineEventMapper::class), $c->get(\OCP\AppFramework\Utility\ITimeFactory::class)));
-		$context->registerService(AgreementStatusService::class, fn ($c) => new AgreementStatusService($c->get(\OCP\IL10N::class)));
+		$context->registerService(AgreementStatusService::class, fn ($c) => new AgreementStatusService($c->get(IFactory::class)->get(self::APP_ID)));
 		$context->registerService(NotificationService::class, fn ($c) => new NotificationService(
 			$c->get(\OCP\Notification\IManager::class),
 			$c->get(AccessControlService::class),
@@ -167,13 +167,13 @@ class Application extends App implements IBootstrap
 		$context->registerService(LinkIdempotencyService::class, fn ($c) => new LinkIdempotencyService(
 			$c->get(\OCA\CustomerCheck\Db\LinkIdempotencyMapper::class),
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 		));
 		$context->registerService(IdentityLinkHealthService::class, fn ($c) => new IdentityLinkHealthService(
 			$c->get(\OCA\CustomerCheck\Db\CompanyMapper::class),
 			$c->get(FacadeProbeService::class),
 			$c->get(\OCP\IConfig::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(\Psr\Log\LoggerInterface::class),
 		));
 		$context->registerService(SiblingCustomerWriteService::class, fn ($c) => new SiblingCustomerWriteService(
@@ -182,7 +182,7 @@ class Application extends App implements IBootstrap
 			$c->get(FacadeProbeService::class),
 			$c->get(TimelineService::class),
 			$c->get(\OCA\CustomerCheck\Db\PersonMapper::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(\Psr\Log\LoggerInterface::class),
 			$c->get(LinkIdempotencyService::class),
 			$c->get(IdentityLinkHealthService::class),
@@ -200,7 +200,7 @@ class Application extends App implements IBootstrap
 			$c->get(ActivityService::class),
 			$c->get(\OCP\IDBConnection::class),
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 		));
 		$context->registerService(MobilePushService::class, fn ($c) => new MobilePushService(
 			$c->get(\OCA\CustomerCheck\Db\PushTokenMapper::class),
@@ -236,7 +236,7 @@ class Application extends App implements IBootstrap
 			$c->get(TimelineService::class),
 			$c->get(NotificationService::class),
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(ILockingProvider::class),
 			$c->get(\Psr\Log\LoggerInterface::class),
 		));
@@ -272,11 +272,11 @@ class Application extends App implements IBootstrap
 			$c->get(NotificationService::class),
 			$c->get(TimelineService::class),
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(\Psr\Log\LoggerInterface::class),
 		));
 		$context->registerService(TodayWidget::class, fn ($c) => new TodayWidget(
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(IURLGenerator::class),
 			$c->get(TodayService::class),
 			$c->get(AccessControlService::class),
@@ -285,7 +285,7 @@ class Application extends App implements IBootstrap
 			$c->get(\OCA\CustomerCheck\Service\AppIconService::class),
 		));
 		$context->registerService(CompanySearchProvider::class, fn ($c) => new CompanySearchProvider(
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(IURLGenerator::class),
 			$c->get(CompanyService::class),
 			$c->get(AccessControlService::class),
@@ -293,7 +293,7 @@ class Application extends App implements IBootstrap
 			$c->get(\OCA\CustomerCheck\Service\AppIconService::class),
 		));
 		$context->registerService(PersonSearchProvider::class, fn ($c) => new PersonSearchProvider(
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(IURLGenerator::class),
 			$c->get(PersonService::class),
 			$c->get(AccessControlService::class),
@@ -301,7 +301,7 @@ class Application extends App implements IBootstrap
 			$c->get(\OCA\CustomerCheck\Service\AppIconService::class),
 		));
 		$context->registerService(DealSearchProvider::class, fn ($c) => new DealSearchProvider(
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(IURLGenerator::class),
 			$c->get(DealService::class),
 			$c->get(AccessControlService::class),
@@ -412,7 +412,7 @@ class Application extends App implements IBootstrap
 			$c->get(ProductCodeRegistry::class),
 			$c->get(\OCP\IDBConnection::class),
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(\OCA\CustomerCheck\Service\ReviewService::class),
 		));
 		$context->registerService(\OCA\CustomerCheck\Service\InvoicePaidSyncService::class, fn ($c) => new \OCA\CustomerCheck\Service\InvoicePaidSyncService(
@@ -425,7 +425,7 @@ class Application extends App implements IBootstrap
 			$c->get(FacadeProbeService::class),
 			$c->get(\OCP\IDBConnection::class),
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 		));
 		$context->registerService(\OCA\CustomerCheck\Service\MailRelatedService::class, fn ($c) => new \OCA\CustomerCheck\Service\MailRelatedService(
 			$c->get(FacadeProbeService::class),
@@ -433,7 +433,7 @@ class Application extends App implements IBootstrap
 			$c->get(EmailTouchService::class),
 			$c->get(\OCP\IConfig::class),
 			$c->get(IURLGenerator::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 		));
 		$context->registerService(InvoicePaidPollJob::class, fn ($c) => new InvoicePaidPollJob(
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
@@ -522,7 +522,7 @@ class Application extends App implements IBootstrap
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
 			$c->get(\OCP\IUserManager::class),
 			$c->get(ILockingProvider::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 		));
 		$context->registerService(\OCA\CustomerCheck\Service\MobileGateService::class, fn ($c) => new \OCA\CustomerCheck\Service\MobileGateService(
 			$c->get(\OCA\CustomerCheck\Service\LicenseService::class),
@@ -531,7 +531,7 @@ class Application extends App implements IBootstrap
 		$context->registerService(\OCA\CustomerCheck\Service\EditConflictService::class, fn ($c) => new \OCA\CustomerCheck\Service\EditConflictService(
 			$c->get(\OCP\IDBConnection::class),
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
-			$c->get(\OCP\IL10N::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(NotificationService::class),
 		));
 		$context->registerService(\OCA\CustomerCheck\Service\MobileApiService::class, fn ($c) => new \OCA\CustomerCheck\Service\MobileApiService(

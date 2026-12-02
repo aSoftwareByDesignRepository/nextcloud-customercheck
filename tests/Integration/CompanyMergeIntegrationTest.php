@@ -109,6 +109,7 @@ final class CompanyMergeIntegrationTest extends TestCase
 		$this->assertSame((int)$keeper->getId(), (int)$moved->getCompanyId());
 		$archived = $companies->get((int)$source->getId());
 		$this->assertTrue($archived->isArchived());
+		print("\nwrite_oracle.company_api_merge.CompanyMergeService_merge.person_move_and_source_archive_reread\n");
 	}
 
 	public function testConflictingPcLinksRollBackEntireMerge(): void

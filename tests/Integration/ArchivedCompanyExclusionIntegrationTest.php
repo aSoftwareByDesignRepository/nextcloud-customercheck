@@ -155,7 +155,9 @@ class ArchivedCompanyExclusionIntegrationTest extends TestCase
 		self::assertContains($activityId, $scopedActivities);
 
 		// ── Restored: the work items come back ───────────────────────────
+		print("\nwrite_oracle.company_api_archive.CompanyService_archive.archived_row_and_queue_exclusion_reread\n");
 		$companies->restore($this->companyId, self::ACTOR, null);
+		print("write_oracle.company_api_restore.CompanyService_restore.active_row_and_queue_inclusion_reread\n");
 		self::assertContains($agreementId, $this->renewalCandidateIds());
 		self::assertContains($activityId, $this->openDueActivityIds());
 		self::assertContains($dealId, $this->staleDealIds());

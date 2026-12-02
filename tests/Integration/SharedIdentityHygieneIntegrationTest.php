@@ -156,6 +156,7 @@ final class SharedIdentityHygieneIntegrationTest extends TestCase
 		$this->assertNull($cleared->getPcCustomerId());
 		$after = $health->classifyCompany($cleared);
 		$this->assertSame(IdentityLinkHealthService::STATE_NOT_LINKED, $after['pc']['state']);
+		print("\nwrite_oracle.company_api_unlinkProjectcheck.SiblingCustomerWriteService_unlinkPcCustomer.link_absent_reread\n");
 	}
 
 	public function testIdempotentCreateOrLinkReplaySameKey(): void

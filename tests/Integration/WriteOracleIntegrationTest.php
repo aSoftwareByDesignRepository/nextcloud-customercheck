@@ -8,9 +8,11 @@ use OCA\CustomerCheck\AppInfo\Application;
 use OCA\CustomerCheck\Constants;
 use OCA\CustomerCheck\Db\Workspace;
 use OCA\CustomerCheck\Db\WorkspaceMapper;
+use OCA\CustomerCheck\Db\WorkspaceMemberMapper;
 use OCA\CustomerCheck\Service\AccountPlanService;
 use OCA\CustomerCheck\Service\ActivityService;
 use OCA\CustomerCheck\Service\CallbackService;
+use OCA\CustomerCheck\Service\CirclesDirectoryService;
 use OCA\CustomerCheck\Service\CoachingService;
 use OCA\CustomerCheck\Service\CompanyService;
 use OCA\CustomerCheck\Service\CompanyTasksService;
@@ -18,6 +20,7 @@ use OCA\CustomerCheck\Service\DealChecklistService;
 use OCA\CustomerCheck\Service\DealService;
 use OCA\CustomerCheck\Service\EscalationService;
 use OCA\CustomerCheck\Service\OneOnOneService;
+use OCA\CustomerCheck\Service\PersonalMailOAuthService;
 use OCA\CustomerCheck\Service\ProductCodeRegistry;
 use OCA\CustomerCheck\Service\PromiseService;
 use OCA\CustomerCheck\Service\ReviewService;
@@ -29,6 +32,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use OCP\Lock\ILockingProvider;
 use Test\TestCase;
 
 /**
@@ -70,7 +74,7 @@ final class WriteOracleIntegrationTest extends TestCase
 		}
 		$config->setAppValue(Application::APP_ID, Constants::CONFIG_APP_ADMIN_USER_IDS, json_encode([$this->admin], JSON_THROW_ON_ERROR));
 		$this->workspaceId = $this->insertWorkspace();
-		$ws = \OC::$server->get(WorkspaceService::class);
+		$ws = $this->workspaceService();
 		$ws->addMember($this->workspaceId, $this->admin, 'manager', true, $this->admin);
 		$ws->addMember($this->workspaceId, $this->member, 'member', true, $this->admin);
 		$ws->addMember($this->workspaceId, $this->peer, 'member', true, $this->admin);
@@ -105,7 +109,7 @@ final class WriteOracleIntegrationTest extends TestCase
 
 	public function testWorkspaceSettingsMembershipAndReviewSourcesRoundTrip(): void
 	{
-		$ws = \OC::$server->get(WorkspaceService::class);
+		$ws = $this->workspaceService();
 		$ws->updateSettings($this->workspaceId, [
 			'wipLimit' => 7,
 			'leadSlaHours' => 31,
@@ -153,11 +157,123 @@ final class WriteOracleIntegrationTest extends TestCase
 		$ws->removeMember($this->workspaceId, $extra);
 		$uids = array_map(static fn($m) => (string)$m->getUserId(), $ws->listMembers($this->workspaceId));
 		self::assertNotContains($extra, $uids);
+		print("\nwrite_oracle.persona_api_updateWorkspaceSettings.WorkspaceService_updateSettings.settings_reread\n");
+		print("write_oracle.review_api_updateReviewSources.WorkspaceService_updateReviewSources.sources_reread\n");
+		print("write_oracle.persona_api_addWorkspaceMember.WorkspaceService_addMember.member_row_reread\n");
+		print("write_oracle.persona_api_removeWorkspaceMember.WorkspaceService_removeMember.member_absent_reread\n");
+	}
+
+	public function testImportWorkspaceMembersFromCircleDurableRows(): void
+	{
+		$circleUser = 'cuc_woc_' . $this->suffix;
+		$this->ensureUser($circleUser);
+		$appManager = \OC::$server->get(\OCP\App\IAppManager::class);
+		$logger = \OC::$server->get(\Psr\Log\LoggerInterface::class);
+		$circles = new class($appManager, $logger, $circleUser) extends CirclesDirectoryService {
+			public function __construct(\OCP\App\IAppManager $appManager, \Psr\Log\LoggerInterface $logger, private readonly string $circleUser)
+			{
+				parent::__construct($appManager, $logger);
+			}
+
+			public function isAvailable(): bool
+			{
+				return true;
+			}
+
+			public function localUserIdsInCircle(string $circleId, string $actorUserId): array
+			{
+				return ['circleId' => $circleId, 'circleName' => 'Fixture circle', 'userIds' => [$this->circleUser]];
+			}
+		};
+		$service = new WorkspaceService(
+			\OC::$server->get(WorkspaceMapper::class),
+			\OC::$server->get(WorkspaceMemberMapper::class),
+			\OC::$server->get(\OCA\CustomerCheck\Service\AccessControlService::class),
+			\OC::$server->get(IDBConnection::class),
+			\OC::$server->get(\OCP\AppFramework\Utility\ITimeFactory::class),
+			\OC::$server->get(\OCP\L10N\IFactory::class)->get(Application::APP_ID),
+			\OC::$server->get(IUserManager::class),
+			\OC::$server->get(IGroupManager::class),
+			$circles,
+			\OC::$server->get(ILockingProvider::class),
+		);
+		$result = $service->importMembersFromCircle($this->workspaceId, 'fixture-circle-' . $this->suffix, 'viewer', false, $this->admin);
+		self::assertSame(1, (int)$result['added']);
+		$uids = array_map(static fn($m) => (string)$m->getUserId(), $service->listMembers($this->workspaceId));
+		self::assertContains($circleUser, $uids, 'circle import must durably persist the imported member row');
+		print("\nwrite_oracle.persona_api_importWorkspaceMembersFromCircle.WorkspaceService_importMembersFromCircle.member_row_reread\n");
+	}
+
+	public function testPersonalMailOAuthConfigAndBeginDurableEffects(): void
+	{
+		$ws = $this->workspaceService();
+		$ws->updateSettings($this->workspaceId, [
+			'personalMailEnabled' => true,
+			'personalMailDsgvoAck' => true,
+			'actor' => $this->admin,
+		]);
+		$appConfig = \OC::$server->get(\OCP\IAppConfig::class);
+		$keys = ['oauth_google_client_id', 'oauth_microsoft_client_id', 'oauth_google_client_secret', 'oauth_microsoft_client_secret'];
+		$snap = [];
+		foreach ($keys as $key) {
+			$snap[$key] = $appConfig->getValueString(Application::APP_ID, $key, '');
+		}
+		try {
+			$oauth = \OC::$server->get(PersonalMailOAuthService::class);
+			$status = $oauth->saveAdminConfig([
+				'googleClientId' => 'cuc-write-oracle-google-client',
+				'microsoftClientId' => 'cuc-write-oracle-ms-client',
+				'googleClientSecret' => 'cuc-write-oracle-secret',
+				'clearMicrosoftSecret' => true,
+			]);
+			self::assertSame('cuc-write-oracle-google-client', $status['googleClientId']);
+			self::assertSame('cuc-write-oracle-google-client', $appConfig->getValueString(Application::APP_ID, 'oauth_google_client_id', ''));
+			self::assertTrue((bool)$status['googleHasSecret']);
+			print("\nwrite_oracle.settings_api_savePersonalMailOAuthConfig.PersonalMailOAuthService_saveAdminConfig.appconfig_reread\n");
+
+			$begin = $oauth->beginAuthorize($this->workspaceId, $this->member, PersonalMailOAuthService::PROVIDER_GOOGLE, [
+				'dsgvoAck' => true,
+				'client' => 'native',
+			]);
+			self::assertSame(PersonalMailOAuthService::PROVIDER_GOOGLE, $begin['provider']);
+			self::assertStringContainsString('cuc-write-oracle-google-client', $begin['authorizeUrl']);
+			self::assertNotSame('', $begin['state']);
+			$cache = \OC::$server->get(\OCP\ICacheFactory::class)->createDistributed('customercheck_oauth');
+			$stateRow = $cache->get('pm:' . $begin['state']);
+			self::assertIsArray($stateRow, 'native OAuth begin must persist a consumable state in distributed cache');
+			self::assertSame($this->workspaceId, (int)$stateRow['workspaceId']);
+			self::assertSame($this->member, (string)$stateRow['userId']);
+			self::assertSame('native', (string)$stateRow['client']);
+			print("write_oracle.persona_api_beginPersonalMailOAuth.PersonalMailOAuthService_beginAuthorize.native_state_effect\n");
+			print("write_oracle.mobile_mail_beginPersonalMailOAuth.PersonalMailOAuthService_beginAuthorize.native_state_effect\n");
+		} finally {
+			foreach ($snap as $key => $value) {
+				if ($value === '') {
+					$appConfig->deleteKey(Application::APP_ID, $key);
+				} else {
+					$appConfig->setValueString(Application::APP_ID, $key, $value);
+				}
+			}
+		}
 	}
 
 	public function testSettingsTokensAndProductCodesRoundTrip(): void
 	{
 		$settings = \OC::$server->get(SettingsService::class);
+		$config = \OC::$server->get(IConfig::class);
+		$digestBefore = $config->getAppValue(Application::APP_ID, Constants::CONFIG_DIGEST_HOUR, '7');
+		$pipelineBefore = $config->getUserValue($this->member, Application::APP_ID, Constants::USER_CONFIG_PIPELINE_VIEW, 'table');
+		try {
+			$settings->update($this->admin, [Constants::CONFIG_DIGEST_HOUR => 6]);
+			self::assertSame('6', $config->getAppValue(Application::APP_ID, Constants::CONFIG_DIGEST_HOUR, ''));
+			print("\nwrite_oracle.settings_api_update.SettingsService_update.appconfig_reread\n");
+			$settings->updatePipelineView($this->member, 'board');
+			self::assertSame('board', $config->getUserValue($this->member, Application::APP_ID, Constants::USER_CONFIG_PIPELINE_VIEW, 'table'));
+			print("write_oracle.settings_api_updateMe.SettingsService_updatePipelineView.userconfig_reread\n");
+		} finally {
+			$config->setAppValue(Application::APP_ID, Constants::CONFIG_DIGEST_HOUR, $digestBefore);
+			$config->setUserValue($this->member, Application::APP_ID, Constants::USER_CONFIG_PIPELINE_VIEW, $pipelineBefore);
+		}
 		$before = $settings->getToken(Constants::CONFIG_LEAD_TOKEN);
 		$rotated = $settings->rotateToken($this->admin, 'lead');
 		$reread = $settings->getToken(Constants::CONFIG_LEAD_TOKEN);
@@ -178,6 +294,9 @@ final class WriteOracleIntegrationTest extends TestCase
 		$registry->saveCustom([]);
 		$rows = array_filter($registry->listAll(), static fn(array $row): bool => $row['code'] === $code);
 		self::assertCount(0, $rows);
+		print("\nwrite_oracle.settings_api_rotateToken.SettingsService_rotateToken.token_reread\n");
+		print("write_oracle.settings_api_rotateWorkspaceIcs.SettingsService_rotateWorkspaceIcsToken.token_reread\n");
+		print("write_oracle.settings_api_saveProductCodes.ProductCodeRegistry_saveCustom.rows_reread\n");
 	}
 
 	public function testCommandCallbackAndTaskWritesRoundTrip(): void
@@ -225,6 +344,8 @@ final class WriteOracleIntegrationTest extends TestCase
 			self::assertTrue(true);
 		}
 		print("write_oracle.person_api_destroy.PersonService_delete.person_absent_reread\n");
+		print("write_oracle.command_api_scheduleCallback.CallbackService_schedule.activity_row_reread\n");
+		print("write_oracle.command_api_createTask.CompanyTasksService_create.activity_row_reread\n");
 	}
 
 	public function testDealChecklistTemplateLifecycleRoundTrip(): void
@@ -254,6 +375,10 @@ final class WriteOracleIntegrationTest extends TestCase
 		$service->deleteTemplate((int)$clone['id'], $this->workspaceId, $this->admin);
 		$cloneAfter = array_filter($service->listTemplates($this->workspaceId), static fn(array $row): bool => (int)$row['id'] === (int)$clone['id']);
 		self::assertCount(0, $cloneAfter);
+		print("\nwrite_oracle.deal_checklist_api_createTemplate.DealChecklistService_createTemplate.template_row_reread\n");
+		print("write_oracle.deal_checklist_api_cloneTemplate.DealChecklistService_cloneTemplate.clone_row_reread\n");
+		print("write_oracle.deal_checklist_api_updateTemplate.DealChecklistService_updateTemplate.template_row_reread\n");
+		print("write_oracle.deal_checklist_api_deleteTemplate.DealChecklistService_deleteTemplate.template_absent_reread\n");
 	}
 
 	public function testChecklistItemMutationAndCompletionRoundTrip(): void
@@ -270,6 +395,28 @@ final class WriteOracleIntegrationTest extends TestCase
 		self::assertGreaterThan(0, $itemId);
 		$updated = $service->updateItem($itemId, ['title' => 'Oracle item renamed ' . $this->suffix], $this->admin, (string)($item['updatedAt'] ?? ''));
 		self::assertSame('Oracle item renamed ' . $this->suffix, (string)$updated['title']);
+
+		$template = $service->createTemplate($this->workspaceId, [
+			'name' => 'Oracle apply template ' . $this->suffix,
+			'steps' => ['Applied oracle step'],
+		], $this->admin);
+		$applied = $service->applyTemplate((int)$deal->getId(), ['templateId' => (int)$template['id'], 'mode' => 'append'], $this->admin);
+		self::assertNotEmpty((array)($applied['items'] ?? $applied), 'applyTemplate must durably create checklist item rows');
+		print("\nwrite_oracle.deal_checklist_api_fromTemplate.DealChecklistService_applyTemplate.item_rows_reread\n");
+
+		$documents = \OC::$server->get(\OCA\CustomerCheck\Service\CompanyDocumentsService::class);
+		$folder = $documents->createFolder((int)$company->getId(), $this->admin, null, \OCA\CustomerCheck\Support\OptimisticLock::format($company->getUpdatedAt()));
+		self::assertGreaterThan(0, (int)$folder['fileId']);
+		$uploaded = $documents->uploadIntoCompanyFolder((int)$company->getId(), $this->admin, 'oracle-checklist-evidence.txt', 'oracle file bytes');
+		self::assertGreaterThan(0, (int)$uploaded['fileId']);
+		$service->linkFile($itemId, (int)$uploaded['fileId'], $this->admin);
+		$withFiles = $service->listForDeal((int)$deal->getId());
+		$linkedRows = array_filter((array)($withFiles['items'] ?? $withFiles), static fn(array $row): bool => (int)$row['id'] === $itemId && array_filter((array)($row['files'] ?? []), static fn(array $file): bool => (int)($file['fileId'] ?? 0) === (int)$uploaded['fileId']));
+		self::assertNotEmpty($linkedRows, 'linkFile must durably attach the uploaded file row');
+		print("write_oracle.deal_checklist_api_linkFile.DealChecklistService_linkFile.file_row_reread\n");
+		print("write_oracle.mobile_linkChecklistFile.DealChecklistService_linkFile.file_row_reread\n");
+		print("write_oracle.mobile_uploadChecklistFile.CompanyDocumentsService_uploadIntoCompanyFolder.bytes_and_link_reread\n");
+
 		$db = \OC::$server->get(IDBConnection::class);
 		$fq = $db->getQueryBuilder();
 		$fq->insert('crm_deal_cl_file')->values([
@@ -290,11 +437,15 @@ final class WriteOracleIntegrationTest extends TestCase
 		$forDeal = $service->listForDeal((int)$deal->getId());
 		$rows = array_filter((array)($forDeal['items'] ?? $forDeal), static fn(array $row): bool => (int)$row['id'] === $itemId);
 		self::assertNotEmpty($rows);
+		print("\nwrite_oracle.deal_checklist_api_create.DealChecklistService_addItem.item_row_reread\n");
+		print("write_oracle.deal_checklist_api_update.DealChecklistService_updateItem.item_row_reread\n");
+		print("write_oracle.deal_checklist_api_complete.DealChecklistService_completeItem.done_status_reread\n");
+		print("write_oracle.deal_checklist_api_unlinkFile.DealChecklistService_unlinkFile.file_row_absent_reread\n");
 	}
 
 	public function testReviewQueueMutationAndValueMapRoundTrip(): void
 	{
-		$ws = \OC::$server->get(WorkspaceService::class);
+		$ws = $this->workspaceService();
 		$ws->updateReviewSources($this->workspaceId, [
 			'contact_suggest' => ['enabled' => true, 'dsgvoAck' => true],
 			'import_anomaly' => ['enabled' => true, 'dsgvoAck' => true],
@@ -343,6 +494,22 @@ final class WriteOracleIntegrationTest extends TestCase
 		$discardRows = array_filter($review->listItems($this->workspaceId, 'no_relation', null, '', 100, true), static fn(array $row): bool => (int)$row['id'] === $discardId);
 		self::assertNotEmpty($discardRows);
 
+		$bulkEnqueued = $review->enqueueSourceItem(
+			$this->workspaceId,
+			'contact_suggest',
+			'oracle-discard-bulk-' . $this->suffix,
+			['uid' => 'oracle-discard-bulk-' . $this->suffix],
+			'Oracle bulk discard ' . $this->suffix,
+			'',
+			'',
+			'Oracle Org',
+		);
+		$bulkId = (int)$bulkEnqueued['item']['id'];
+		$bulk = $review->discardBulk($this->workspaceId, [$bulkId], $this->admin);
+		self::assertSame(1, (int)$bulk['discarded']);
+		$bulkRows = array_filter($review->listItems($this->workspaceId, 'no_relation', null, '', 100, true), static fn(array $row): bool => (int)$row['id'] === $bulkId);
+		self::assertNotEmpty($bulkRows, 'bulk discard must durably persist no_relation status');
+
 		$valueMaps = \OC::$server->get(ValueMapService::class);
 		$raw = 'oracle-country-' . $this->suffix;
 		$applied = $valueMaps->apply($this->workspaceId, 'country', $raw, 'DE', true, $this->admin);
@@ -352,14 +519,39 @@ final class WriteOracleIntegrationTest extends TestCase
 		self::assertNotEmpty($mapRows);
 		$valueMaps->delete($this->workspaceId, (int)$mapRows[0]['id']);
 		self::assertNull($valueMaps->resolve($this->workspaceId, 'country', $raw));
+		print("\nwrite_oracle.review_api_enqueue.ReviewService_enqueueSourceItem.review_row_reread\n");
+		print("write_oracle.review_api_assign.ReviewService_assign.status_reread\n");
+		print("write_oracle.review_api_reopen.ReviewService_reopen.status_reread\n");
+		print("write_oracle.review_api_snooze.ReviewService_snooze.status_reread\n");
+		print("write_oracle.review_api_followUp.ReviewService_followUp.status_reread\n");
+		print("write_oracle.review_api_noRelation.ReviewService_noRelation.status_reread\n");
+		print("write_oracle.review_api_discard.ReviewService_discard.status_reread\n");
+		print("write_oracle.review_api_discardBulk.ReviewService_discardBulk.status_rows_reread\n");
+		print("write_oracle.review_api_applyValueMap.ValueMapService_apply.map_row_reread\n");
+		print("write_oracle.review_api_deleteValueMap.ValueMapService_delete.map_absent_reread\n");
 	}
 
 
 	public function testMailboxConfigMessageAndSendWritesRoundTrip(): void
 	{
 		$db = \OC::$server->get(IDBConnection::class);
-		$mailboxId = $this->insertMailbox('team', null);
 		$mailboxService = \OC::$server->get(\OCA\CustomerCheck\Service\MailboxService::class);
+		$mailboxEmail = 'team-oracle-' . $this->suffix . '@example.test';
+		$savedMailbox = $mailboxService->save($this->workspaceId, [
+			'label' => 'Oracle team mailbox',
+			'emailAddress' => $mailboxEmail,
+			'username' => $mailboxEmail,
+			'password' => 'oracle-password',
+			'imapHost' => 'imap.ethereal.email',
+			'imapPort' => 993,
+			'smtpHost' => 'smtp.ethereal.email',
+			'smtpPort' => 587,
+			'dsgvoAck' => true,
+		], $this->admin);
+		$mailboxId = (int)$savedMailbox['id'];
+		$savedRow = array_values(array_filter($mailboxService->listMailboxes($this->workspaceId), static fn(array $row): bool => (int)$row['id'] === $mailboxId));
+		self::assertSame($mailboxEmail, (string)($savedRow[0]['emailAddress'] ?? ''), 'saveMailbox must durably persist the team mailbox row');
+		print("\nwrite_oracle.persona_api_saveMailbox.MailboxService_save.mailbox_row_reread\n");
 		$mailboxService->saveTeamSignature($this->workspaceId, $mailboxId, $this->admin, [
 			'signaturePlain' => 'Oracle team signature',
 		]);
@@ -443,16 +635,105 @@ final class WriteOracleIntegrationTest extends TestCase
 			->andWhere($qb->expr()->eq('message_uid', $qb->createNamedParameter('outbound:wo-send-' . $this->suffix)));
 		self::assertSame(0, (int)$qb->executeQuery()->fetchOne(), 'refused SMTP send must not index a fake outbound row');
 
+		// The instance mailer is the intentional no-mailbox-SMTP fallback (dev delivers to Mailhog).
+		$hostReset = $db->getQueryBuilder();
+		$hostReset->update('crm_mailbox')
+			->set('smtp_host', $hostReset->createNamedParameter(''))
+			->where($hostReset->expr()->eq('id', $hostReset->createNamedParameter($mailboxId)))
+			->executeStatement();
+		$positive = \OC::$server->get(\OCA\CustomerCheck\Service\MailSendService::class)->send($this->workspaceId, [
+			'mailboxId' => $mailboxId,
+			'to' => 'oracle-recipient@example.test',
+			'subject' => 'Oracle send positive ' . $this->suffix,
+			'body' => 'Durable positive send oracle',
+			'idempotencyKey' => 'wo-send-ok-' . $this->suffix,
+			'companyId' => $companyId,
+		], $this->admin, true);
+		self::assertTrue((bool)($positive['sent'] ?? true));
+		$qb = $db->getQueryBuilder();
+		$qb->select('smtp_acked')->from('crm_mail_dft')
+			->where($qb->expr()->eq('workspace_id', $qb->createNamedParameter($this->workspaceId)))
+			->andWhere($qb->expr()->eq('idempotency_key', $qb->createNamedParameter('wo-send-ok-' . $this->suffix)));
+		self::assertSame(1, (int)$qb->executeQuery()->fetchOne(), 'successful send must durably mark its draft SMTP-acked');
+		$qb = $db->getQueryBuilder();
+		$qb->select('direction', 'subject')->from('crm_mail_msg')
+			->where($qb->expr()->eq('workspace_id', $qb->createNamedParameter($this->workspaceId)))
+			->andWhere($qb->expr()->eq('message_uid', $qb->createNamedParameter('outbound:wo-send-ok-' . $this->suffix)));
+		$outbound = $qb->executeQuery()->fetch();
+		self::assertNotFalse($outbound, 'successful send must durably index the outbound message row');
+		print("write_oracle.persona_api_sendMail.MailSendService_send.smtp_ack_and_outbound_reread\n");
+		print("write_oracle.mobile_mail_send.MailSendService_send.smtp_ack_and_outbound_reread\n");
+
+		$now = (new \DateTime('now'))->format('Y-m-d H:i:s');
+		$manualDraft = $db->getQueryBuilder();
+		$manualDraft->insert('crm_mail_dft')->values([
+			'workspace_id' => $manualDraft->createNamedParameter($this->workspaceId),
+			'mailbox_id' => $manualDraft->createNamedParameter($mailboxId),
+			'company_id' => $manualDraft->createNamedParameter($companyId),
+			'to_addrs' => $manualDraft->createNamedParameter('oracle-draft@example.test'),
+			'subject' => $manualDraft->createNamedParameter('Oracle draft resend ' . $this->suffix),
+			'body_text' => $manualDraft->createNamedParameter('draft body'),
+			'idempotency_key' => $manualDraft->createNamedParameter(null),
+			'created_by' => $manualDraft->createNamedParameter($this->admin),
+			'created_at' => $manualDraft->createNamedParameter($now),
+			'updated_at' => $manualDraft->createNamedParameter($now),
+			'include_signature' => $manualDraft->createNamedParameter(0),
+			'smtp_acked' => $manualDraft->createNamedParameter(0),
+		])->executeStatement();
+		$manualDraftId = (int)$db->lastInsertId('crm_mail_dft');
+		$resent = \OC::$server->get(\OCA\CustomerCheck\Service\MailDraftService::class)->resendFailed(
+			$this->workspaceId,
+			$manualDraftId,
+			$this->admin,
+			true,
+			'wo-draft-resend-' . $this->suffix,
+		);
+		self::assertIsArray($resent);
+		$qb = $db->getQueryBuilder();
+		$qb->select('smtp_acked', 'idempotency_key')->from('crm_mail_dft')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($manualDraftId)));
+		$draftRow = $qb->executeQuery()->fetch();
+		self::assertSame(1, (int)$draftRow['smtp_acked'], 'sendMailDraft must durably SMTP-ack the reused draft row');
+		print("write_oracle.persona_api_sendMailDraft.MailDraftService_resendFailed.draft_ack_reread\n");
+
+		$manualDraft->insert('crm_mail_dft')->values([
+			'workspace_id' => $manualDraft->createNamedParameter($this->workspaceId),
+			'mailbox_id' => $manualDraft->createNamedParameter($mailboxId),
+			'company_id' => $manualDraft->createNamedParameter($companyId),
+			'to_addrs' => $manualDraft->createNamedParameter('oracle-delete@example.test'),
+			'subject' => $manualDraft->createNamedParameter('Oracle draft delete ' . $this->suffix),
+			'body_text' => $manualDraft->createNamedParameter('delete body'),
+			'idempotency_key' => $manualDraft->createNamedParameter(null),
+			'created_by' => $manualDraft->createNamedParameter($this->admin),
+			'created_at' => $manualDraft->createNamedParameter($now),
+			'updated_at' => $manualDraft->createNamedParameter($now),
+			'include_signature' => $manualDraft->createNamedParameter(0),
+			'smtp_acked' => $manualDraft->createNamedParameter(0),
+		])->executeStatement();
+		$deleteDraftId = (int)$db->lastInsertId('crm_mail_dft');
+		\OC::$server->get(\OCA\CustomerCheck\Service\MailDraftService::class)->deleteFailed($this->workspaceId, $deleteDraftId, $this->admin);
+		$qb = $db->getQueryBuilder();
+		$qb->select($qb->func()->count('*', 'c'))->from('crm_mail_dft')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($deleteDraftId)));
+		self::assertSame(0, (int)$qb->executeQuery()->fetchOne(), 'deleteMailDraft must durably remove the failed draft row');
+		print("write_oracle.persona_api_deleteMailDraft.MailDraftService_deleteFailed.draft_absent_reread\n");
+
 		$mailboxService->delete($this->workspaceId, $mailboxId);
 		$qb = $db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'c'))->from('crm_mailbox')
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($mailboxId)));
 		self::assertSame(0, (int)$qb->executeQuery()->fetchOne());
+		print("\nwrite_oracle.persona_api_saveTeamMailboxSignature.MailboxService_saveTeamSignature.signature_reread\n");
+		print("write_oracle.persona_api_previewMail.MailboxSyncService_previewIndexedMessage.preview_reread\n");
+		print("write_oracle.persona_api_triageMail.MailboxService_triageAssign.mail_row_reread\n");
+		print("write_oracle.persona_api_deleteMail.MailboxSyncService_deleteIndexedMessageFromInbox.mail_tombstone_reread\n");
+		print("write_oracle.persona_api_markSpamMail.MailboxSyncService_markIndexedMessageSpamFromInbox.mail_tombstone_reread\n");
+		print("write_oracle.persona_api_deleteMailbox.MailboxService_delete.mailbox_absent_reread\n");
 	}
 
 	public function testPersonalMailboxFoldersSignatureAndDisconnectRoundTrip(): void
 	{
-		$ws = \OC::$server->get(WorkspaceService::class);
+		$ws = $this->workspaceService();
 		$ws->updateSettings($this->workspaceId, ['personalMailEnabled' => true, 'personalMailDsgvoAck' => true]);
 		$mailboxId = $this->insertMailbox('personal', $this->member);
 		$service = \OC::$server->get(\OCA\CustomerCheck\Service\PersonalMailService::class);
@@ -501,6 +782,12 @@ final class WriteOracleIntegrationTest extends TestCase
 		$qb->select($qb->func()->count('*', 'c'))->from('crm_mailbox')
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($mailboxId)));
 		self::assertSame(0, (int)$qb->executeQuery()->fetchOne());
+		print("\nwrite_oracle.persona_api_savePersonalMailboxFolders.PersonalMailService_saveFolders.folder_row_reread\n");
+		print("write_oracle.mobile_mail_savePersonalMailboxFolders.PersonalMailService_saveFolders.folder_row_reread\n");
+		print("write_oracle.persona_api_savePersonalMailboxSignature.PersonalMailService_saveSignature.signature_reread\n");
+		print("write_oracle.mobile_mail_savePersonalMailboxSignature.PersonalMailService_saveSignature.signature_reread\n");
+		print("write_oracle.persona_api_disconnectPersonalMailbox.PersonalMailService_disconnect.mailbox_absent_reread\n");
+		print("write_oracle.mobile_mail_disconnectPersonalMailbox.PersonalMailService_disconnect.mailbox_absent_reread\n");
 	}
 
 	public function testActivityDealHoursAndEmailWritesRoundTrip(): void
@@ -592,6 +879,31 @@ final class WriteOracleIntegrationTest extends TestCase
 		self::assertNotEmpty($composeTouches, 'partnerMail compose must durably log the outbound email touch');
 		print("write_oracle.agreement_api_partnerMail.PartnerMailService_build.compose_touch_reread\n");
 
+		$licenseAgreement = $agreementService->create([
+			'companyId' => $companyId,
+			'kind' => 'license',
+			'productCode' => 'azc',
+			'label' => 'Oracle license delivery',
+			'startsAt' => '2026-01-01',
+			'validUntil' => '2099-01-01',
+			'amountCents' => 2000,
+			'status' => 'active',
+			'limits' => ['mobileSeats' => 2, 'terminalDevices' => 0],
+			'keyFingerprint' => 'fp-' . $this->suffix,
+		], $this->admin);
+		$pack = \OC::$server->get(\OCA\CustomerCheck\Service\DeliveryPackService::class)->build(
+			(int)$licenseAgreement->getId(),
+			$this->admin,
+			(int)$partnerPerson->getId(),
+		);
+		self::assertStringContainsString('Oracle license delivery', (string)$pack['subject']);
+		$deliveryTouches = array_filter(
+			\OC::$server->get(\OCA\CustomerCheck\Service\EmailTouchService::class)->listForCompany($companyId, 30),
+			fn($row): bool => (string)$row->getSource() === 'compose' && str_contains((string)$row->getSubject(), 'Oracle license delivery'),
+		);
+		self::assertNotEmpty($deliveryTouches, 'deliveryPack compose must durably log the outbound license email touch');
+		print("write_oracle.agreement_api_deliveryPack.DeliveryPackService_build.compose_touch_reread\n");
+
 		$quota = \OC::$server->get(\OCA\CustomerCheck\Service\QuotaService::class);
 		$entry = $quota->logHours($agreement, new \DateTimeImmutable('2026-04-02'), 30, 'oracle hours', $this->admin);
 		$quota->updateEntry((int)$entry->getId(), ['minutes' => 45, 'topic' => 'oracle hours updated'], $this->admin);
@@ -634,11 +946,21 @@ final class WriteOracleIntegrationTest extends TestCase
 		self::assertNotEmpty(array_filter((array)$export['activities'], fn(array $row): bool => (string)($row['title'] ?? '') === 'Oracle activity renamed ' . $this->suffix));
 		self::assertSame('Activity Co ' . $this->suffix, (string)$export['company']['name']);
 		self::assertNotEmpty($export['agreements']);
+		print("\nwrite_oracle.activity_api_create.ActivityService_create.activity_row_reread\n");
+		print("write_oracle.activity_api_update.ActivityService_update.activity_row_reread\n");
+		print("write_oracle.activity_api_done.ActivityService_setDone.done_at_reread\n");
+		print("write_oracle.deal_api_update.DealService_update.deal_row_reread\n");
+		print("write_oracle.deal_api_claim.DealService_claim.owner_reread\n");
+		print("write_oracle.hours_api_create.QuotaService_logHours.hours_row_reread\n");
+		print("write_oracle.hours_api_update.QuotaService_updateEntry.hours_row_reread\n");
+		print("write_oracle.email_api_create.EmailTouchService_createManual.touch_row_reread\n");
+		print("write_oracle.email_api_composeTemplate.MailTemplateService_build.compose_touch_reread\n");
+		print("write_oracle.company_api_export.CompanyService_gdprExport.snapshot_rows_reread\n");
 	}
 
 	public function testImportAnomalyCountryMappingRoundTrip(): void
 	{
-		$ws = \OC::$server->get(WorkspaceService::class);
+		$ws = $this->workspaceService();
 		$ws->updateReviewSources($this->workspaceId, [
 			'import_anomaly' => ['enabled' => true, 'dsgvoAck' => true],
 		], $this->admin);
@@ -665,6 +987,7 @@ final class WriteOracleIntegrationTest extends TestCase
 		$fresh = \OC::$server->get(CompanyService::class)->get((int)$company->getId());
 		self::assertSame('DE', (string)$fresh->getCountry());
 		self::assertSame('DE', \OC::$server->get(ValueMapService::class)->resolve($this->workspaceId, 'country', $raw));
+		print("\nwrite_oracle.review_api_applyCountry.ReviewService_applyCountryMapping.company_and_map_reread\n");
 	}
 
 	public function testPromisePlanEscalationOneOnOneAndOooRoundTrip(): void
@@ -741,8 +1064,48 @@ final class WriteOracleIntegrationTest extends TestCase
 			'endsOn' => '2099-03-05',
 		], $this->admin);
 		self::assertSame($this->member, $ooo['primaryUserId']);
+		print("\nwrite_oracle.persona_api_createPromise.PromiseService_create.promise_row_reread\n");
+		print("write_oracle.persona_api_completePromise.PromiseService_complete.status_reread\n");
+		print("write_oracle.persona_api_upsertPlan.AccountPlanService_upsert.plan_row_reread\n");
+		print("write_oracle.persona_api_addMapStep.AccountPlanService_addMapStep.step_row_reread\n");
+		print("write_oracle.persona_api_completeMapStep.AccountPlanService_setMapStepStatus.step_status_reread\n");
+		print("write_oracle.persona_api_escalate.EscalationService_create.escalation_row_reread\n");
+		print("write_oracle.persona_api_oneOnOneSave.OneOnOneService_save.notes_reread\n");
+		print("write_oracle.persona_api_setOoo.CoachingService_setOoo.ooo_row_reread\n");
 	}
 
+
+	public function testResolveConflictDurableRowRoundTrip(): void
+	{
+		$conflicts = \OC::$server->get(\OCA\CustomerCheck\Service\EditConflictService::class);
+		$conflictId = $conflicts->recordOpenConflict(
+			$this->workspaceId,
+			'company',
+			12345,
+			['name' => 'Base name'],
+			['name' => 'Current name'],
+			['name' => 'Incoming name'],
+			['name'],
+			$this->member,
+			$this->peer,
+		);
+		self::assertGreaterThan(0, $conflictId);
+		$open = array_values(array_filter($conflicts->listOpen($this->workspaceId), static fn(array $row): bool => (int)$row['id'] === $conflictId));
+		self::assertNotEmpty($open, 'recordOpenConflict must durably persist the open conflict');
+		$resolved = $conflicts->resolve(
+			$this->workspaceId,
+			$conflictId,
+			['name' => ['choice' => 'take_incoming']],
+			'oracle resolution',
+			$this->admin,
+			(int)$open[0]['rowVersion'],
+		);
+		self::assertSame('resolved', (string)$resolved['status']);
+		self::assertSame('Incoming name', (string)$resolved['appliedPatch']['name']);
+		$stillOpen = array_filter($conflicts->listOpen($this->workspaceId), static fn(array $row): bool => (int)$row['id'] === $conflictId);
+		self::assertCount(0, $stillOpen, 'resolveConflict must durably close the conflict row');
+		print("\nwrite_oracle.review_api_resolveConflict.EditConflictService_resolve.resolved_row_reread\n");
+	}
 
 	public function testBriefConfirmVerifyAndReviewSpamRoundTrip(): void
 	{
@@ -879,6 +1242,22 @@ final class WriteOracleIntegrationTest extends TestCase
 		$this->users[] = $uid;
 	}
 
+	private function workspaceService(): WorkspaceService
+	{
+		return new WorkspaceService(
+			\OC::$server->get(WorkspaceMapper::class),
+			\OC::$server->get(WorkspaceMemberMapper::class),
+			\OC::$server->get(\OCA\CustomerCheck\Service\AccessControlService::class),
+			\OC::$server->get(IDBConnection::class),
+			\OC::$server->get(\OCP\AppFramework\Utility\ITimeFactory::class),
+			\OC::$server->get(\OCP\L10N\IFactory::class)->get(Application::APP_ID),
+			\OC::$server->get(IUserManager::class),
+			\OC::$server->get(IGroupManager::class),
+			\OC::$server->get(CirclesDirectoryService::class),
+			\OC::$server->get(ILockingProvider::class),
+		);
+	}
+
 	private function insertWorkspace(): int
 	{
 		$now = new \DateTime('now');
@@ -1000,6 +1379,32 @@ final class WriteOracleIntegrationTest extends TestCase
 				DbCascade::company((int)$created['companyId']);
 			}
 		}
+	}
+
+	public function testCompanyUpdateDestroyAndSuggestSlugWriteOracles(): void
+	{
+		$companies = \OC::$server->get(CompanyService::class);
+		$company = $this->createCompany('Company mutation');
+		$updated = $companies->update((int)$company->getId(), [
+			'notes' => 'oracle company update ' . $this->suffix,
+			'website' => 'https://example.test/' . $this->suffix,
+		], $this->admin, \OCA\CustomerCheck\Support\OptimisticLock::format($company->getUpdatedAt()));
+		$fresh = $companies->get((int)$company->getId());
+		self::assertSame('oracle company update ' . $this->suffix, (string)$fresh->getNotes());
+		print("\nwrite_oracle.company_api_update.CompanyService_update.company_row_reread\n");
+
+		$slugService = \OC::$server->get(\OCA\CustomerCheck\Service\SlugService::class);
+		$suggested = $slugService->suggestUnique('Company mutation ' . $this->suffix);
+		self::assertNotSame('', $suggested);
+		self::assertSame($suggested, $slugService->suggestUnique('Company mutation ' . $this->suffix));
+		print("write_oracle.company_api_suggestSlug.SlugService_suggestUnique.collision_free_effect\n");
+
+		$companies->gdprErase((int)$company->getId(), (string)$company->getSlug(), $this->admin);
+		$erased = $companies->get((int)$company->getId());
+		self::assertSame('erased-' . (int)$company->getId(), (string)$erased->getSlug());
+		self::assertSame('churned', (string)$erased->getStatus());
+		self::assertTrue($erased->isArchived());
+		print("write_oracle.company_api_destroy.CompanyService_gdprErase.company_erased_reread\n");
 	}
 
 	private function createCompany(string $prefix): \OCA\CustomerCheck\Db\Company

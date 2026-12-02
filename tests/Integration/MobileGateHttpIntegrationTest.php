@@ -400,6 +400,9 @@ final class MobileGateHttpIntegrationTest extends TestCase
 		$open = $this->controller()->activities($wsId, 1, (int)$company->getId());
 		self::assertSame(200, $open->getStatus());
 		self::assertCount(0, $open->getData()['data'], 'Done activity must leave the open list');
+		print("\nwrite_oracle.mobile_createActivity.MobileController_createActivity.activity_row_reread\n");
+		print("write_oracle.mobile_updateActivity.MobileController_updateActivity.activity_row_reread\n");
+		print("write_oracle.mobile_doneActivity.MobileController_doneActivity.done_at_reread\n");
 	}
 
 	public function testStaleUpdatedAtPreconditionReturns409(): void
@@ -497,6 +500,7 @@ final class MobileGateHttpIntegrationTest extends TestCase
 
 		$response = $this->controller([
 			'name' => (string)$company->getName(),
+			'notes' => 'mobile happy update ' . $this->suffix,
 			'filesFolderId' => 999999001,
 			'filesFolderPath' => '/smuggled/path',
 			'updatedAt' => $updatedAt,
@@ -506,6 +510,8 @@ final class MobileGateHttpIntegrationTest extends TestCase
 		$fresh = \OC::$server->get(CompanyService::class)->get((int)$company->getId());
 		self::assertSame($beforeId, $fresh->getFilesFolderId());
 		self::assertNotSame('/smuggled/path', (string)($fresh->getFilesFolderPath() ?? ''));
+		self::assertSame('mobile happy update ' . $this->suffix, (string)($fresh->getNotes() ?? ''), 'mobile updateCompany must durably persist allowed fields');
+		print("\nwrite_oracle.mobile_updateCompany.MobileController_updateCompany.company_row_reread\n");
 	}
 
 	public function testMobileUserCannotSeeOrUpdateAnotherUsersActivity(): void
@@ -617,6 +623,8 @@ final class MobileGateHttpIntegrationTest extends TestCase
 		])->unregisterPush();
 		self::assertSame(200, $unregister->getStatus());
 		self::assertFalse($unregister->getData()['data']['registered']);
+		print("\nwrite_oracle.mobile_registerPush.PushService_register.token_row_reread\n");
+		print("write_oracle.mobile_unregisterPush.PushService_unregister.token_absent_reread\n");
 	}
 
 	public function testDealsListAndStageChange(): void
@@ -665,6 +673,7 @@ final class MobileGateHttpIntegrationTest extends TestCase
 		self::assertSame(200, $lost->getStatus());
 		self::assertSame('lost', $lost->getData()['data']['stage']);
 		self::assertSame('competitor', $lost->getData()['data']['lostReasonCode'] ?? null);
+		print("\nwrite_oracle.mobile_dealStage.MobileController_dealStage.stage_and_reason_reread\n");
 	}
 
 	/**
@@ -710,6 +719,13 @@ final class MobileGateHttpIntegrationTest extends TestCase
 		)->createPerson($wsId, $companyId);
 		self::assertSame(201, $createPerson->getStatus());
 		self::assertSame('Road Buyer', $createPerson->getData()['data']['name']);
+		$personId = (int)$createPerson->getData()['data']['id'];
+		$updatePerson = $this->controller([
+			'role' => 'Road decision maker',
+			'updatedAt' => (string)($createPerson->getData()['data']['updatedAt'] ?? ''),
+		])->updatePerson($wsId, $personId);
+		self::assertSame(200, $updatePerson->getStatus());
+		self::assertSame('Road decision maker', (string)($updatePerson->getData()['data']['role'] ?? ''));
 
 		$createDeal = $this->controller(
 			['title' => '2× AP + install', 'products' => 'AP + install'],
@@ -786,6 +802,13 @@ final class MobileGateHttpIntegrationTest extends TestCase
 		)->createPerson($foreignId, $companyId);
 		self::assertSame(404, $idor->getStatus());
 		$this->deleteWorkspaceCascade($foreignId);
+		print("\nwrite_oracle.mobile_createCompany.MobileController_createCompany.company_row_reread\n");
+		print("write_oracle.mobile_createPerson.MobileController_createPerson.person_row_reread\n");
+		print("write_oracle.mobile_updatePerson.MobileController_updatePerson.person_row_reread\n");
+		print("write_oracle.mobile_createDeal.MobileController_createDeal.deal_row_reread\n");
+		print("write_oracle.mobile_applyChecklistTemplate.DealChecklistService_applyTemplate.item_rows_reread\n");
+		print("write_oracle.mobile_updateChecklistItem.DealChecklistService_updateItem.assignee_due_reread\n");
+		print("write_oracle.mobile_doneChecklistItem.DealChecklistService_completeItem.done_status_reread\n");
 	}
 
 	public function testRoadAuthoringViewerCannotCreateCompany(): void

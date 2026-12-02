@@ -72,5 +72,11 @@ final class TcLinkIntegrationTest extends TestCase
 		$this->assertTrue($result['created']);
 		$reloaded = $companies->get((int)$company->getId());
 		$this->assertSame($result['tcCustomerId'], (int)$reloaded->getTcCustomerId());
+		print("\nwrite_oracle.company_api_createTcCustomer.SiblingCustomerWriteService_createOrLinkTcCustomer.company_link_reread\n");
+		$cleared = $writes->unlinkTcCustomer((int)$company->getId(), self::ACTOR, \OCA\CustomerCheck\Support\OptimisticLock::format($reloaded->getUpdatedAt()));
+		$this->assertNull($cleared->getTcCustomerId());
+		$this->assertNull($companies->get((int)$company->getId())->getTcCustomerId());
+		print("write_oracle.company_api_unlinkTicketcheck.SiblingCustomerWriteService_unlinkTcCustomer.link_absent_reread\n");
+		print("write_oracle.company_api_linkTicketcheck.SiblingCustomerWriteService_createOrLinkTcCustomer.company_link_reread\n");
 	}
 }

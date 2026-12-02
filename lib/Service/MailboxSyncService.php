@@ -2575,9 +2575,9 @@ class MailboxSyncService
 					isset($msg['resentFrom']) ? (string)$msg['resentFrom'] : null,
 				);
 				$from = (string)($msg['from'] ?? '');
-				$to = (string)($msg['to'] ?? '');
-				$cc = (string)($msg['cc'] ?? '');
-				if (MailForwardLogic::shouldProbeBody(
+				$to = isset($msg['to']) && is_array($msg['to']) ? array_values(array_map('strval', $msg['to'])) : [];
+				$cc = isset($msg['cc']) && is_array($msg['cc']) ? array_values(array_map('strval', $msg['cc'])) : [];
+				if (MailForwardLogic::needsBodyProbe(
 					$from,
 					$to,
 					$cc,
