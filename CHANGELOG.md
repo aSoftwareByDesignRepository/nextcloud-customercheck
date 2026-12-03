@@ -5,6 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.7.0 - 2026-12-03
+
+### Added
+
+- AI agent access administration: scoped per-user agent tokens, token-holder
+  visibility, non-destructive disable behavior, and audit handling that does not
+  mask the original failure
+- webhook endpoint management in settings, including create/test flows, delivery
+  rate limiting, owner-scoped fan-out, and shared-lock delivery jobs
+- metered agent read access with an atomic 600 requests/minute budget; token
+  scope storage was widened and oversized mint requests now fail validation with
+  422 instead of corrupting the scope set
+- shared family license page, including a dedicated License entry in the settings
+  sidebar and the shared apply/remove result contract
+- ExpenseCheck claim-count chip on the company glance density surface when the
+  sibling integration is available
+- Russian localization catalog
+
+### Fixed
+
+- API error envelopes are localized at the wire boundary instead of exposing
+  untranslated English literals
+- generated app and platform URLs are normalized for shared-hosting deployments
+- the agent access door is evaluated for the armed principal rather than only the
+  interactive session; closed agent dialogs remain hidden against Nextcloud core
+  shim styles
+- webhook delivery is scoped to the acting owner, and webhook create/test routes
+  are rate-limited
+- responsive table cards keep content readable: action cells stay usable on dense
+  desktop tables, card rows wrap correctly at 1024 px and below, and vertical card
+  labels no longer inherit horizontal flex basis
+- license-page synchronization repairs the shared template, realigns localized
+  JavaScript mirrors, removes dead pre-pack settings wiring, and returns the
+  result shape expected by the shared pack
+- agreement-form "today" resolution uses the canonical timezone-aware date helper
+- config-transfer synchronization declares agent keys/tables in the manifest and
+  carries the hardened donor fixes forward
+- broad localization repair across shipped catalogs: corrupted JavaScript mirrors
+  rebuilt, lazy plural hacks replaced by the real plural API, wrong-sense and
+  self-contradictory cells healed, agent-auth translations completed, and brand
+  compounds/register drift corrected
+- check-shell color-scheme pins and dead token references restored after the
+  shared token sync
+- settings support surface emits its admin page class end-to-end
+
+### Changed
+
+- App Store description and screenshots refreshed
+- full AGPL-3.0 license text shipped explicitly
+
 ## 1.6.193 - 2026-11-13
 
 ### Fixed
@@ -41,16 +91,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - l10n: complete translations across the app language set
 - translations + parity scripts + coverage test
 - repair v1.6.192 section
-
-## Unreleased
-
-### Added
-
-- compact companion-widget snapshot endpoint (`GET /api/widget-snapshot`) — one cached command-board document per widget sync (60 s, user + workspace scoped) with `serverNow` for device-clock correction
-
-### Fixed
-
-- the release archive build excludes the e2e spec tree and audits the packed member list so dev artifacts cannot reach the App Store tarball
 
 ## 1.6.192 - 2026-11-05
 
