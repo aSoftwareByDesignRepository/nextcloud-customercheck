@@ -669,7 +669,12 @@ final class WriteOracleIntegrationTest extends TestCase
 		$fq->select($fq->func()->count('*', 'c'))->from('crm_deal_cl_file')
 			->where($fq->expr()->eq('id', $fq->createNamedParameter($fileRowId)));
 		self::assertSame(0, (int)$fq->executeQuery()->fetchOne());
-		$done = $service->completeItem($itemId, ['evidenceNote' => 'oracle done'], $this->admin, (string)($updated['updatedAt'] ?? ''));
+		$beforeComplete = $service->listForDeal((int)$deal->getId());
+		$currentRows = array_values(array_filter((array)($beforeComplete['items'] ?? $beforeComplete), static fn(array $row): bool => (int)$row['id'] === $itemId));
+		self::assertNotEmpty($currentRows, 'checklist item must reread after file-link mutations');
+		$currentUpdatedAt = (string)($currentRows[0]['updatedAt'] ?? '');
+		self::assertNotSame('', $currentUpdatedAt, 'reread checklist item must expose the current CAS precondition');
+		$done = $service->completeItem($itemId, ['evidenceNote' => 'oracle done'], $this->admin, $currentUpdatedAt);
 		self::assertSame('done', (string)$done['status']);
 		$forDeal = $service->listForDeal((int)$deal->getId());
 		$rows = array_filter((array)($forDeal['items'] ?? $forDeal), static fn(array $row): bool => (int)$row['id'] === $itemId);
