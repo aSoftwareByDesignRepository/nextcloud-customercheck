@@ -115,7 +115,7 @@ final class ReviewInboxUxContractTest extends TestCase
 		$this->assertStringContainsString('.crm-review-pick-company__body', $css);
 		$pagePatterns = (string)file_get_contents(dirname(__DIR__, 2) . '/css/common/page-patterns.css');
 		$this->assertStringContainsString('td.crm-table-actions-col', $pagePatterns);
-		$this->assertStringContainsString(':not(.crm-review-table)', $pagePatterns);
+		$this->assertStringContainsString("#app-content.crm-app .table.crm-review-table {\n\tmin-width: 0;", $pagePatterns);
 	}
 
 	public function testReviewDiscardAndBulkMultiselectWired(): void
