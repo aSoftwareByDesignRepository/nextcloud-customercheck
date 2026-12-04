@@ -17,8 +17,8 @@ final class MobileAppLinksTest extends TestCase
 			$links->playStoreUrl(),
 		);
 		self::assertSame('de.softwarebydesign.customercheck', $links->playStorePackageId());
-		self::assertFalse($links->playListed());
-		self::assertFalse(MobileAppLinks::PLAY_LISTED);
+		self::assertTrue($links->playListed());
+		self::assertTrue(MobileAppLinks::PLAY_LISTED);
 	}
 
 	public function testProductAndPrivacyUrlsAreHttpsOnVendorOrigin(): void

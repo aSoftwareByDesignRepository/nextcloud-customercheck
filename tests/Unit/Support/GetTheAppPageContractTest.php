@@ -55,7 +55,7 @@ final class GetTheAppPageContractTest extends TestCase
 		self::assertStringContainsString('crm-btn crm-btn--primary crm-get-app__play', $tpl);
 		self::assertStringContainsString('Not yet publicly listed on Google Play', $tpl);
 		self::assertStringContainsString('rel="noopener noreferrer"', $tpl);
-		self::assertFalse(MobileAppLinks::PLAY_LISTED);
+		self::assertTrue(MobileAppLinks::PLAY_LISTED);
 	}
 
 	public function testCssSeparatesStaticFeaturesFromActionButtons(): void

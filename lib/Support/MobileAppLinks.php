@@ -22,7 +22,7 @@ final class MobileAppLinks
 	public const PRODUCT_PAGE_PATH_DE = '/de/apps/customercheck.html';
 	public const PRIVACY_PAGE_PATH = '/en/privacy-customercheck-mobile.html';
 	public const PRIVACY_PAGE_PATH_DE = '/de/datenschutz-customercheck-mobile.html';
-	public const PLAY_LISTED = false;
+	public const PLAY_LISTED = true;
 
 	public function playStoreUrl(): string
 	{
