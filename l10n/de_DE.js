@@ -3274,6 +3274,6 @@ OC.L10N.register(
 		"Authentication required" : "Authentifizierung erforderlich",
 		"Conflict" : "Konflikt",
 		"Revoke webhook endpoint?" : "Webhook-Endpunkt widerrufen?",
-		"Rotate token?" : "Token rotieren?"
+		"Rotate token?" : "Token erneuern?"
 	}
 );
