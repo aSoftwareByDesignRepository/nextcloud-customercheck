@@ -3272,6 +3272,8 @@ OC.L10N.register(
 		"Personal mailbox not found" : "Nie znaleziono osobistej skrzynki pocztowej",
 		"App administrator access required." : "Wymagany dostęp administratora aplikacji.",
 		"Authentication required" : "Wymagane uwierzytelnienie",
-		"Conflict" : "Konflikt"
+		"Conflict" : "Konflikt",
+		"Revoke webhook endpoint?" : "Unieważnić punkt końcowy webhooka?",
+		"Rotate token?" : "Odnowić token?"
 	}
 );

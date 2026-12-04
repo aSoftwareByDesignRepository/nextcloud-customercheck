@@ -3272,6 +3272,8 @@ OC.L10N.register(
 		"Personal mailbox not found" : "未找到个人邮箱",
 		"App administrator access required." : "需要应用管理员访问权限。",
 		"Authentication required" : "需要身份验证",
-		"Conflict" : "冲突"
+		"Conflict" : "冲突",
+		"Revoke webhook endpoint?" : "撤销 Webhook 端点？",
+		"Rotate token?" : "轮换令牌？"
 	}
 );

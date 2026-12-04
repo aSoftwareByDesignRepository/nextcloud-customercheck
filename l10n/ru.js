@@ -3272,6 +3272,8 @@ OC.L10N.register(
 		"Personal mailbox not found" : "Личный почтовый ящик не найден",
 		"App administrator access required." : "Требуется доступ администратора приложения.",
 		"Authentication required" : "Требуется аутентификация",
-		"Conflict" : "Конфликт"
+		"Conflict" : "Конфликт",
+		"Revoke webhook endpoint?" : "Отозвать конечную точку вебхука?",
+		"Rotate token?" : "Сменить токен?"
 	}
 );

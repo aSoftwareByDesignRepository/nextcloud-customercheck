@@ -3272,6 +3272,8 @@ OC.L10N.register(
 		"Personal mailbox not found" : "Casella personale non trovata",
 		"App administrator access required." : "È richiesto l’accesso di amministratore dell’app.",
 		"Authentication required" : "Autenticazione richiesta",
-		"Conflict" : "Conflitto"
+		"Conflict" : "Conflitto",
+		"Revoke webhook endpoint?" : "Revocare l'endpoint webhook?",
+		"Rotate token?" : "Rigenerare il token?"
 	}
 );

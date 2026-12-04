@@ -3272,6 +3272,8 @@ OC.L10N.register(
 		"Personal mailbox not found" : "Boîte mail personnelle introuvable",
 		"App administrator access required." : "Accès administrateur de l’app requis.",
 		"Authentication required" : "Authentification requise",
-		"Conflict" : "Conflit"
+		"Conflict" : "Conflit",
+		"Revoke webhook endpoint?" : "Révoquer le point de terminaison webhook ?",
+		"Rotate token?" : "Renouveler le jeton ?"
 	}
 );

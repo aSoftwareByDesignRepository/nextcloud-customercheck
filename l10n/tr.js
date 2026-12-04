@@ -3272,6 +3272,8 @@ OC.L10N.register(
 		"Personal mailbox not found" : "Kişisel posta kutusu bulunamadı",
 		"App administrator access required." : "Uygulama yöneticisi erişimi gerekli.",
 		"Authentication required" : "Kimlik doğrulama gerekli",
-		"Conflict" : "Çakışma"
+		"Conflict" : "Çakışma",
+		"Revoke webhook endpoint?" : "Webhook uç noktası iptal edilsin mi?",
+		"Rotate token?" : "Token yenilensin mi?"
 	}
 );

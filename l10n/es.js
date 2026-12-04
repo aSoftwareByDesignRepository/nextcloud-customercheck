@@ -3272,6 +3272,8 @@ OC.L10N.register(
 		"Personal mailbox not found" : "Buzón personal no encontrado",
 		"App administrator access required." : "Se requiere acceso de administrador de la app.",
 		"Authentication required" : "Autenticación requerida",
-		"Conflict" : "Conflicto"
+		"Conflict" : "Conflicto",
+		"Revoke webhook endpoint?" : "¿Revocar endpoint de webhook?",
+		"Rotate token?" : "¿Renovar token?"
 	}
 );

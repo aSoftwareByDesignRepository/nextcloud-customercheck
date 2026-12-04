@@ -3272,6 +3272,8 @@ OC.L10N.register(
 		"Personal mailbox not found" : "Personlig brevlåda hittades inte",
 		"App administrator access required." : "App-administratörsåtkomst krävs.",
 		"Authentication required" : "Autentisering krävs",
-		"Conflict" : "Konflikt"
+		"Conflict" : "Konflikt",
+		"Revoke webhook endpoint?" : "Återkalla webhook-slutpunkt?",
+		"Rotate token?" : "Förnya token?"
 	}
 );
