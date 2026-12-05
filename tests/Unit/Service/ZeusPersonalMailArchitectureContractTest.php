@@ -39,10 +39,19 @@ final class ZeusPersonalMailArchitectureContractTest extends TestCase
 		$this->assertStringContainsString('outboundExistsForIdempotency', $send);
 		$this->assertStringContainsString('markSmtpAcked', $send);
 		// SMTP ACK must land before CRM index so crash replay never fakes success.
-		$this->assertMatchesRegularExpression(
-			'/markSmtpAcked\(\$claimId\);[\s\S]{0,500}indexOutboundMessage\(/',
-			$send,
-		);
+		// Ordering is the invariant — not distance (post-ack staging cleanup
+		// legitimately sits between the two).
+		$ackPos = strpos($send, 'markSmtpAcked($claimId)');
+		$indexPos = strpos($send, '$this->indexOutboundMessage(');
+		$this->assertNotFalse($ackPos);
+		$this->assertNotFalse($indexPos);
+		$this->assertGreaterThan($ackPos, $indexPos, 'SMTP ack must land before CRM index');
+		// Staged device-upload copies are deleted only after the durable ack —
+		// never before dispatch (a failed send keeps the bytes for draft retry).
+		$cleanupPos = strpos($send, 'cleanupStagedOutboundAttachments($actor, $attachments)');
+		$this->assertNotFalse($cleanupPos);
+		$this->assertGreaterThan($ackPos, $cleanupPos, 'staged cleanup must run after the durable SMTP ack');
+		$this->assertGreaterThan($cleanupPos, $indexPos, 'CRM index must follow the staged cleanup so attachmentCount reflects the send');
 		$this->assertMatchesRegularExpression(
 			'/function findByIdempotency[\s\S]{0,2000}releaseFailedDraftClaim/',
 			$send,

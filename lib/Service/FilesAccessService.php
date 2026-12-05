@@ -182,6 +182,7 @@ class FilesAccessService
 
 		$out = [];
 		$total = 0;
+		$stagingPrefix = $this->outboundStagingPrefix($userId);
 		foreach ($ids as $id) {
 			$file = $this->resolveReadableFile(
 				$userId,
@@ -213,10 +214,65 @@ class FilesAccessService
 				'mime' => strtolower(trim((string)$file->getMimetype())) ?: 'application/octet-stream',
 				'data' => $data,
 				'size' => $size,
+				// True only for app-created device-upload copies under
+				// CustomerCheck/Mail Outbound/ — never for user-picked Files
+				// originals, which must survive the send untouched.
+				'stagedOutbound' => $stagingPrefix !== null
+					&& str_starts_with($file->getPath(), $stagingPrefix),
 			];
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Path prefix of the actor's outbound staging folder, null when the
+	 * user folder cannot be resolved (treated as "nothing is staged").
+	 */
+	private function outboundStagingPrefix(string $userId): ?string
+	{
+		try {
+			$base = rtrim($this->rootFolder->getUserFolder(trim($userId))->getPath(), '/');
+
+			return $base . '/CustomerCheck/Mail Outbound/';
+		} catch (\Throwable) {
+			return null;
+		}
+	}
+
+	/**
+	 * Delete an app-created device-upload staging copy after durable send.
+	 *
+	 * Defense in depth: the file is re-resolved actor-scoped and the delete
+	 * is refused unless the path really sits inside CustomerCheck/Mail
+	 * Outbound/ — caller metadata can never turn this into a delete of a
+	 * user-picked Files original. Never throws: missing/denied files and
+	 * storage errors all collapse to false, because a failed cleanup must
+	 * not break a mail that already left the building.
+	 */
+	public function deleteStagedOutboundAttachment(string $userId, int $fileId): bool
+	{
+		$userId = trim($userId);
+		if ($userId === '' || $fileId <= 0) {
+			return false;
+		}
+		try {
+			$userFolder = $this->rootFolder->getUserFolder($userId);
+			$nodes = $userFolder->getById($fileId);
+			$file = $nodes[0] ?? null;
+			if (!$file instanceof File) {
+				return false;
+			}
+			$prefix = rtrim($userFolder->getPath(), '/') . '/CustomerCheck/Mail Outbound/';
+			if (!str_starts_with($file->getPath(), $prefix)) {
+				return false;
+			}
+			$file->delete();
+
+			return true;
+		} catch (\Throwable) {
+			return false;
+		}
 	}
 
 	/**

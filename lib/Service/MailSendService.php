@@ -509,6 +509,14 @@ class MailSendService
 			$this->markSmtpAcked($claimId);
 		}
 
+		// Staging lifecycle: device-upload copies under CustomerCheck/Mail
+		// Outbound exist only to carry bytes into this send. Once SMTP has
+		// durably accepted the message they are dead weight (unbounded growth
+		// + privacy residue) — delete them best-effort. User-picked Files
+		// originals are never touched (stagedOutbound marker + server-side
+		// path re-validation in FilesAccessService).
+		$this->cleanupStagedOutboundAttachments($actor, $attachments);
+
 		$now = $this->timeFactory->getDateTime();
 		$ccList = $this->normalizeCcList($data['cc'] ?? null);
 		$this->indexOutboundMessage(
@@ -582,6 +590,34 @@ class MailSendService
 				? $this->url->linkToRouteAbsolute('customercheck.page.companyDetail', ['id' => $companyId])
 				: null,
 		];
+	}
+
+	/**
+	 * Best-effort post-send delete of app-created staging copies. Cleanup
+	 * failure must never fail or retry a mail that SMTP already accepted,
+	 * so every error collapses to a warning log without content or paths.
+	 *
+	 * @param list<array<string, mixed>> $attachments
+	 */
+	private function cleanupStagedOutboundAttachments(string $actor, array $attachments): void
+	{
+		foreach ($attachments as $attachment) {
+			if (empty($attachment['stagedOutbound'])) {
+				continue;
+			}
+			$fileId = (int)($attachment['fileId'] ?? 0);
+			if ($fileId <= 0) {
+				continue;
+			}
+			try {
+				$this->filesAccess->deleteStagedOutboundAttachment($actor, $fileId);
+			} catch (\Throwable $e) {
+				$this->logger->warning('personal_mail.staged_cleanup_skip', [
+					'event' => 'personal_mail.staged_cleanup_skip',
+					'error' => $e->getMessage(),
+				]);
+			}
+		}
 	}
 
 	/**

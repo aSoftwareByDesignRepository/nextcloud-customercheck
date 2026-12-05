@@ -176,6 +176,72 @@ final class FilesAccessServiceTest extends TestCase
 		$this->assertSame('%PDF', $out[0]['data']);
 	}
 
+	public function testLoadMailAttachmentsMarksStagedOutboundOnlyInsidePrefix(): void
+	{
+		$staged = $this->createMock(File::class);
+		$staged->method('getType')->willReturn(FileInfo::TYPE_FILE);
+		$staged->method('getMimetype')->willReturn('application/pdf');
+		$staged->method('getSize')->willReturn(4);
+		$staged->method('getName')->willReturn('device.pdf');
+		$staged->method('getContent')->willReturn('%PDF');
+		$staged->method('getPath')->willReturn('/ae/files/CustomerCheck/Mail Outbound/device.pdf');
+
+		$original = $this->createMock(File::class);
+		$original->method('getType')->willReturn(FileInfo::TYPE_FILE);
+		$original->method('getMimetype')->willReturn('application/pdf');
+		$original->method('getSize')->willReturn(4);
+		$original->method('getName')->willReturn('contract.pdf');
+		$original->method('getContent')->willReturn('%PDF');
+		$original->method('getPath')->willReturn('/ae/files/Documents/contract.pdf');
+
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('getPath')->willReturn('/ae/files');
+		$userFolder->method('getById')->willReturnCallback(static function (int $id) use ($staged, $original): array {
+			return match ($id) {
+				55 => [$staged],
+				56 => [$original],
+				default => [],
+			};
+		});
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->with('ae')->willReturn($userFolder);
+
+		$out = $this->service($root)->loadMailAttachments('ae', [55, 56]);
+		$this->assertCount(2, $out);
+		$this->assertTrue($out[0]['stagedOutbound'], 'device-upload copy inside Mail Outbound must be marked');
+		$this->assertFalse($out[1]['stagedOutbound'], 'user-picked Files original must never be marked');
+	}
+
+	public function testDeleteStagedOutboundAttachmentDeletesOnlyInsideStaging(): void
+	{
+		$inside = $this->createMock(File::class);
+		$inside->method('getPath')->willReturn('/ae/files/CustomerCheck/Mail Outbound/device.pdf');
+		$inside->expects($this->once())->method('delete');
+
+		$outside = $this->createMock(File::class);
+		$outside->method('getPath')->willReturn('/ae/files/Documents/contract.pdf');
+		$outside->expects($this->never())->method('delete');
+
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('getPath')->willReturn('/ae/files');
+		$userFolder->method('getById')->willReturnCallback(static function (int $id) use ($inside, $outside): array {
+			return match ($id) {
+				55 => [$inside],
+				56 => [$outside],
+				default => [],
+			};
+		});
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->with('ae')->willReturn($userFolder);
+		$svc = $this->service($root);
+
+		$this->assertTrue($svc->deleteStagedOutboundAttachment('ae', 55));
+		$this->assertFalse($svc->deleteStagedOutboundAttachment('ae', 56), 'user file outside staging must survive even when caller claims it is staged');
+		$this->assertFalse($svc->deleteStagedOutboundAttachment('ae', 99));
+		$this->assertFalse($svc->deleteStagedOutboundAttachment('', 55));
+		$this->assertFalse($svc->deleteStagedOutboundAttachment('ae', 0));
+	}
+
 	public function testAssertFileUnderFolderAcceptsDescendant(): void
 	{
 		$file = $this->createMock(File::class);

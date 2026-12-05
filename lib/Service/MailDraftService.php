@@ -29,6 +29,7 @@ class MailDraftService
 		private readonly ITimeFactory $timeFactory,
 		private readonly IL10N $l10n,
 		private readonly ?LoggerInterface $logger = null,
+		private readonly ?FilesAccessService $filesAccess = null,
 	) {
 	}
 
@@ -105,6 +106,7 @@ class MailDraftService
 		if ($affected !== 1) {
 			throw new NotFoundException($this->l10n->t('This draft no longer exists (or was already sent).'));
 		}
+		$this->cleanupStagedDraftFiles($row);
 	}
 
 	/**
@@ -281,18 +283,19 @@ class MailDraftService
 		// Hollow claims: key present, never SMTP-acked. Successful ledger rows (smtp_acked=1) must stay.
 		try {
 			$hollowQb = $this->db->getQueryBuilder();
-			$hollowQb->select('id')->from('crm_mail_dft')
+			$hollowQb->select('id', 'created_by', 'attachment_file_ids')->from('crm_mail_dft')
 				->where($hollowQb->expr()->isNotNull('idempotency_key'))
 				->andWhere($hollowQb->expr()->eq('smtp_acked', $hollowQb->createNamedParameter(0)))
 				->andWhere($hollowQb->expr()->lt('updated_at', $hollowQb->createNamedParameter($hollowCutoff)))
 				->setMaxResults($batch);
 			$hr = $hollowQb->executeQuery();
-			$ids = [];
+			$hollowRows = [];
 			while ($row = $hr->fetch()) {
-				$ids[] = (int)$row['id'];
+				$hollowRows[] = $row;
 			}
 			$hr->closeCursor();
-			foreach ($ids as $id) {
+			foreach ($hollowRows as $hollowRow) {
+				$id = (int)$hollowRow['id'];
 				if ($id <= 0) {
 					continue;
 				}
@@ -301,6 +304,7 @@ class MailDraftService
 					->where($del->expr()->eq('id', $del->createNamedParameter($id)))
 					->executeStatement();
 				$hollow++;
+				$this->cleanupStagedDraftFiles($hollowRow);
 			}
 		} catch (\Throwable $e) {
 			// best-effort: smtp_acked absent mid-upgrade — skip hollow claim purge
@@ -319,16 +323,17 @@ class MailDraftService
 	private function deleteDraftBatch(callable $constrain, int $batch): int
 	{
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('id')->from('crm_mail_dft')->setMaxResults($batch);
+		$qb->select('id', 'created_by', 'attachment_file_ids')->from('crm_mail_dft')->setMaxResults($batch);
 		$constrain($qb);
 		$r = $qb->executeQuery();
-		$ids = [];
+		$rows = [];
 		while ($row = $r->fetch()) {
-			$ids[] = (int)$row['id'];
+			$rows[] = $row;
 		}
 		$r->closeCursor();
 		$n = 0;
-		foreach ($ids as $id) {
+		foreach ($rows as $row) {
+			$id = (int)$row['id'];
 			if ($id <= 0) {
 				continue;
 			}
@@ -337,8 +342,52 @@ class MailDraftService
 				->where($del->expr()->eq('id', $del->createNamedParameter($id)))
 				->executeStatement();
 			$n++;
+			$this->cleanupStagedDraftFiles($row);
 		}
 
 		return $n;
+	}
+
+	/**
+	 * Best-effort delete of app-created device-upload staging copies when
+	 * the draft row that still needed them goes away (user discard, TTL
+	 * purge, hollow-claim purge). Without this, every abandoned draft
+	 * permanently leaks a private file copy into the actor's Files tree.
+	 * User-picked Files originals are never touched: the delete re-validates
+	 * the staging path server-side inside FilesAccessService.
+	 *
+	 * @param array<string, mixed> $row
+	 */
+	private function cleanupStagedDraftFiles(array $row): void
+	{
+		if ($this->filesAccess === null) {
+			return;
+		}
+		$actor = trim((string)($row['created_by'] ?? ''));
+		$raw = $row['attachment_file_ids'] ?? null;
+		if ($actor === '' || !is_string($raw) || trim($raw) === '') {
+			return;
+		}
+		try {
+			$ids = json_decode($raw, true, 8, JSON_THROW_ON_ERROR);
+		} catch (\Throwable) {
+			return;
+		}
+		if (!is_array($ids)) {
+			return;
+		}
+		foreach ($ids as $id) {
+			$id = (int)$id;
+			if ($id <= 0) {
+				continue;
+			}
+			try {
+				$this->filesAccess->deleteStagedOutboundAttachment($actor, $id);
+			} catch (\Throwable $e) {
+				$this->logger?->warning('CustomerCheck: staged draft attachment cleanup skipped', [
+					'error' => $e->getMessage(),
+				]);
+			}
+		}
 	}
 }
