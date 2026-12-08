@@ -3274,6 +3274,10 @@ OC.L10N.register(
 		"Authentication required" : "Autenticación requerida",
 		"Conflict" : "Conflicto",
 		"Revoke webhook endpoint?" : "¿Revocar endpoint de webhook?",
-		"Rotate token?" : "¿Renovar token?"
+		"Rotate token?" : "¿Renovar token?",
+	"License saved, but it has expired. Please renew your license." : "Licencia guardada, pero ha caducado. Renueve su licencia.",
+	"License signature could not be verified. Please check that you copied the complete, unchanged key." : "No se ha podido verificar la firma de la licencia. Compruebe que ha copiado la clave completa y sin modificaciones.",
+	"The license key format is invalid. Please paste the complete key as a single line." : "El formato de la clave de licencia no es válido. Pegue la clave completa en una sola línea.",
+	"The license key is invalid. Please check the key and try again." : "La clave de licencia no es válida. Compruebe la clave e inténtelo de nuevo."
 	}
 );
