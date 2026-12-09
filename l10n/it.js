@@ -3189,7 +3189,7 @@ OC.L10N.register(
 		"Your email, team mailbox, preferences, checklists, and linked apps." : "La tua e-mail, casella del team, preferenze, checklist e app collegate.",
 		"Your follow-ups, contacts, and tasks. Open a row or mark Done — nothing else required." : "I tuoi follow-up, contatti e compiti. Aprire una riga o contrassegnare Fatto — nient'altro richiesto.",
 		"Your inbox" : "La tua posta in arrivo",
-		"Your license expires within 30 days. Contact your vendor to renew." : "La Sua licenza scade entro 30 giorni. Contatti il fornitore per rinnovare.",
+		"Your license expires within 30 days. Contact your vendor to renew." : "La tua licenza scade entro 30 giorni. Contatta il fornitore per rinnovare.",
 		"Your mail and the team inbox — one place." : "La tua posta e quella del team — in un solo posto.",
 		"Your mail in one place — Personal, Team, and Unassigned." : "La tua mail in un solo posto — Personale, Team e Non assegnato.",
 		"Your mail, team inbox, and items that need a company" : "La tua mail, la posta del team e gli elementi senza azienda",
