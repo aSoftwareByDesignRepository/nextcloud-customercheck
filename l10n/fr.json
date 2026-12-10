@@ -2770,7 +2770,7 @@
 		"The key does not have the expected CUC2.<payload>.<signature> shape.": "La clé n’a pas la forme CUC2.<payload>.<signature> attendue.",
 		"The key payload failed validation for CustomerCheck.": "La validation de la charge utile de la clé pour CustomerCheck a échoué.",
 		"The license key format is invalid. Please paste the complete key as a single line.": "Le format de la clé de licence n'est pas valide. Colle la clé complète sur une seule ligne.",
-		"The license key is invalid. Please check the key and try again.": "La clé de licence n'est pas valide. Vérifie la clé et réessayer.",
+		"The license key is invalid. Please check the key and try again.": "La clé de licence n'est pas valide. Vérifie la clé et réessaie.",
 		"The merge target is archived. Restore it or pick another company.": "La cible de fusion est archivée. Restaurez-le ou choisissez une autre entreprise.",
 		"The message will be removed from this workspace inbox. This cannot be undone.": "Le message sera supprimé de la boîte de réception de cet espace de travail. Cela ne peut pas être annulé.",
 		"The official Android app connects to this Nextcloud. Keep companies and follow-ups with you — records stay on your server.": "L’app Android officielle se connecte à ce Nextcloud. Entreprises et suivis t’accompagnent — les données restent sur le serveur.",
