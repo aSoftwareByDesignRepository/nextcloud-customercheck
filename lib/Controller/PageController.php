@@ -121,6 +121,7 @@ class PageController extends Controller
 		$companyCount = ListWorkspaceGuard::isListable($wsId)
 			? $this->companies->count(['archived' => false, 'workspaceId' => $wsId])
 			: 0;
+		$attention = $uid !== '' ? $this->facades->attentionFromSiblings($uid) : ['chips' => [], 'offline' => [], 'unavailable' => []];
 		return new TemplateResponse('customercheck', 'today', $this->mergeShellPageParams(
 			'today',
 			$this->l10n->t('Today'),
@@ -130,6 +131,7 @@ class PageController extends Controller
 				'commandBoard' => $board,
 				'companyCount' => $companyCount,
 				'workspaceId' => $wsId,
+				'attention' => $attention,
 			],
 		));
 	}

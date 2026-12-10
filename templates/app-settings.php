@@ -65,6 +65,7 @@ include __DIR__ . '/common/page-start.php';
 		'personal-mail' => 'personal-mail.php',
 		'transfer' => 'transfer.php',
 		'agent' => 'agent.php',
+		'connected-apps' => 'connected-apps.php',
 	];
 	$crmRequestedSection = (string) ($_['settingsSection'] ?? '');
 	include __DIR__ . '/parts/app-settings-nav.php';

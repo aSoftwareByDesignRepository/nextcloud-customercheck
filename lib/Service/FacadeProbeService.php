@@ -651,4 +651,125 @@ class FacadeProbeService
 			throw $e;
 		}
 	}
+
+	/**
+	 * Suite conveyor FM-03: aggregate check.attention items from known siblings.
+	 * Probe-driven, class-guarded, sequential; each sibling has a 150ms soft
+	 * budget measured post-return. Failures/missing facades never break the page.
+	 *
+	 * @return array{chips:list<array{appId:string,label:string,total:int,items:list<array{kind:string,count:int,labelKey:string,severity:string,url:string}>}>,offline:list<string>,unavailable:list<string>}
+	 */
+	public function attentionFromSiblings(string $actorUid): array
+	{
+		$actorUid = trim($actorUid);
+		if ($actorUid === '') {
+			return ['chips' => [], 'offline' => [], 'unavailable' => []];
+		}
+		$probes = $this->attentionProbeMap();
+		$chips = [];
+		$offline = [];
+		$unavailable = [];
+		foreach ($probes as $appId => $meta) {
+			$facadeClass = (string)$meta['facade'];
+			$label = (string)$meta['label'];
+			$enabled = $this->appManager->isEnabledForUser($appId);
+			$exists = class_exists($facadeClass);
+			$version = $exists && defined($facadeClass . '::FACADE_VERSION') ? (int)constant($facadeClass . '::FACADE_VERSION') : 0;
+			if (!$enabled || !$exists || $version < 1) {
+				// FM-03: absent/missing/outdated => chip omitted; footer may name offline/unavailable.
+				if ($enabled && (!$exists || $version < 1)) {
+					$unavailable[] = $label;
+				}
+				continue;
+			}
+			$started = microtime(true);
+			try {
+				$facade = \OC::$server->get($facadeClass);
+				$items = method_exists($facade, 'itemsForActor') ? $facade->itemsForActor($actorUid) : [];
+			} catch (\Throwable $e) {
+				$this->warnOnce('attention_' . $appId, 'CustomerCheck attention probe failed for ' . $appId, $e);
+				$unavailable[] = $label;
+				continue;
+			}
+			$elapsedMs = (microtime(true) - $started) * 1000;
+			if ($elapsedMs > 150) {
+				$this->logger->warning('CustomerCheck attention probe exceeded soft budget', ['app' => $appId, 'elapsedMs' => (int)$elapsedMs]);
+				$unavailable[] = $label;
+				continue;
+			}
+			if (!is_array($items) || $items === []) {
+				continue;
+			}
+			$normalized = [];
+			$total = 0;
+			foreach ($items as $item) {
+				if (!is_array($item)) {
+					continue;
+				}
+				$count = max(0, (int)($item['count'] ?? 0));
+				if ($count <= 0) {
+					continue;
+				}
+				$url = $this->resolveAttentionDeepLink((string)($item['deepLink'] ?? ''));
+				if ($url === null) {
+					continue;
+				}
+				$normalized[] = [
+					'kind' => (string)($item['kind'] ?? ''),
+					'count' => $count,
+					'labelKey' => (string)($item['labelKey'] ?? ''),
+					'severity' => (string)($item['severity'] ?? 'info'),
+					'url' => $url,
+				];
+				$total += $count;
+			}
+			if ($total > 0) {
+				$chips[] = [
+					'appId' => $appId,
+					'label' => $label,
+					'total' => $total,
+					'items' => $normalized,
+				];
+			}
+		}
+		return ['chips' => $chips, 'offline' => $offline, 'unavailable' => $unavailable];
+	}
+
+	/**
+	 * Known check.attention facades (class-guarded). Adding a new app requires
+	 * one entry here until a capability-driven discovery is added (FM-07 follow-up).
+	 *
+	 * @return array<string, array{facade:string,label:string}>
+	 */
+	private function attentionProbeMap(): array
+	{
+		return [
+			'arbeitszeitcheck' => ['facade' => 'OCA\\ArbeitszeitCheck\\Public\\AzcAttentionReadFacade', 'label' => 'ArbeitszeitCheck'],
+			'mobilitycheck' => ['facade' => 'OCA\\MobilityCheck\\Public\\McAttentionReadFacade', 'label' => 'MobilityCheck'],
+			'maintenancecheck' => ['facade' => 'OCA\\MaintenanceCheck\\Public\\MnAttentionReadFacade', 'label' => 'MaintenanceCheck'],
+			'inventorycheck' => ['facade' => 'OCA\\InventoryCheck\\Public\\IvAttentionReadFacade', 'label' => 'InventoryCheck'],
+			'expensecheck' => ['facade' => 'OCA\\ExpenseCheck\\Public\\ExpAttentionReadFacade', 'label' => 'ExpenseCheck'],
+			'invoicecheck' => ['facade' => 'OCA\\InvoiceCheck\\Public\\IcAttentionReadFacade', 'label' => 'InvoiceCheck'],
+			'tourcheck' => ['facade' => 'OCA\\TourCheck\\Public\\TcAttentionReadFacade', 'label' => 'TourCheck'],
+			'privacycheck' => ['facade' => 'OCA\\PrivacyCheck\\Public\\PrcAttentionReadFacade', 'label' => 'PrivacyCheck'],
+		];
+	}
+
+	/**
+	 * Resolve logical deepLink (appid.routeName[#fragment]) to same-origin URL.
+	 */
+	private function resolveAttentionDeepLink(string $deepLink): ?string
+	{
+		if ($this->urlGenerator === null) {
+			return null;
+		}
+		if (!preg_match('/^([a-z0-9_]+)\.([A-Za-z0-9_.-]+)(#[A-Za-z0-9_-]+)?$/', $deepLink, $m)) {
+			return null;
+		}
+		try {
+			return $this->urlGenerator->linkToRoute($m[1] . '.' . $m[2]) . ($m[3] ?? '');
+		} catch (\Throwable) {
+			return null;
+		}
+	}
 }

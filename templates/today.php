@@ -165,6 +165,72 @@ $renderTodayTable = static function (array $items, bool $allowDone) use ($l, $ur
 };
 ?>
 <div class="crm-page-stack">
+	<?php
+	$attention = is_array($_['attention'] ?? null) ? $_['attention'] : ['chips' => [], 'offline' => [], 'unavailable' => []];
+	$attentionChips = is_array($attention['chips'] ?? null) ? $attention['chips'] : [];
+	$attentionUnavailable = is_array($attention['unavailable'] ?? null) ? $attention['unavailable'] : [];
+	$attentionTotal = 0;
+	foreach ($attentionChips as $ac) { $attentionTotal += max(0, (int)($ac['total'] ?? 0)); }
+	$attentionLabels = [
+		'attention.stamp_suggestions' => $l->t('Suggested stamps to confirm'),
+		'attention.own_corrections' => $l->t('Time entries awaiting review'),
+		'attention.team_approvals' => $l->t('Team approvals waiting'),
+		'attention.trip_suggestions' => $l->t('Trip suggestions to review'),
+		'attention.import_errors' => $l->t('Import errors to review'),
+		'attention.work_orders_triage' => $l->t('Work orders to triage'),
+	];
+	?>
+	<?php if ($attentionChips !== [] || $attentionUnavailable !== []): ?>
+		<section class="crm-card" id="crm-attention" aria-labelledby="crm-attention-title">
+			<div class="crm-card__header">
+				<div class="crm-card__header-text">
+					<h2 id="crm-attention-title" class="crm-card__title"><?php p($l->t('Needs attention')); ?></h2>
+					<p class="crm-muted"><?php p($l->t('Items from connected apps that need your decision.')); ?></p>
+				</div>
+			</div>
+			<div class="crm-card__body">
+				<?php if ($attentionChips !== []): ?>
+					<div class="crm-attention-chips">
+						<?php foreach ($attentionChips as $chip): ?>
+							<?php
+							$chipLabel = (string)($chip['label'] ?? $chip['appId'] ?? '');
+							$chipTotal = max(0, (int)($chip['total'] ?? 0));
+							$chipItems = is_array($chip['items'] ?? null) ? $chip['items'] : [];
+							?>
+							<details class="crm-attention-chip">
+								<summary class="crm-attention-chip__summary">
+									<span class="crm-attention-chip__name"><?php p($chipLabel); ?></span>
+									<span class="crm-badge crm-badge--warning"><?php p((string)$chipTotal); ?></span>
+								</summary>
+								<ul class="crm-attention-chip__items">
+									<?php foreach ($chipItems as $ait): ?>
+										<?php
+										$aLabelKey = (string)($ait['labelKey'] ?? '');
+										$aLabel = $attentionLabels[$aLabelKey] ?? $l->t($aLabelKey !== '' ? $aLabelKey : 'Review items');
+										$aCount = max(0, (int)($ait['count'] ?? 0));
+										$aUrl = (string)($ait['url'] ?? '');
+										?>
+										<li class="crm-attention-chip__item">
+											<a class="crm-attention-chip__link" href="<?php p($aUrl); ?>">
+												<strong><?php p((string)$aCount); ?></strong>
+												<span><?php p($aLabel); ?></span>
+											</a>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+							</details>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+				<?php if ($attentionUnavailable !== []): ?>
+					<p class="crm-muted crm-attention__offline">
+						<?php p($l->t('Unavailable right now: %s', [implode(', ', $attentionUnavailable)])); ?>
+					</p>
+				<?php endif; ?>
+			</div>
+		</section>
+	<?php endif; ?>
+
 	<?php if ($sections !== [] || $queueItems !== []): ?>
 		<p class="crm-muted crm-today-focus-line" id="crm-today-role-title">
 			<?php if ($roleLabel !== ''): ?><span class="crm-badge crm-badge--info"><?php p($roleLabel); ?></span> <?php endif; ?>

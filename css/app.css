@@ -5954,6 +5954,8 @@ dialog.crm-native-dialog .crm-form--stack .crm-datepicker-host .datepicker-input
 /* tbody.crm-review-list — actions live in the reading pane */
 #app-content.crm-app .crm-review-mail-tools {
 	margin: 0;
+
+    list-style: none;
 }
 #app-content.crm-app .crm-review-mail-tools .crm-btn {
 	min-height: 44px;
@@ -6260,6 +6262,8 @@ dialog.crm-native-dialog label.crm-check {
 #app-content.crm-app .crm-import-errors-list {
 	margin: 0;
 	padding-left: 1.25rem;
+
+	list-style: disc;
 }
 #app-content.crm-app .crm-import-errors-list li {
 	margin: 0.25rem 0;
@@ -6267,6 +6271,8 @@ dialog.crm-native-dialog label.crm-check {
 #app-content.crm-app .crm-import-error-list {
 	margin: 0.35rem 0 0;
 	padding-left: 1.25rem;
+
+	list-style: disc;
 }
 #app-content.crm-app .crm-import-error-list li {
 	margin: 0.25rem 0;
@@ -6862,6 +6868,8 @@ dialog.crm-native-dialog label.crm-check {
 	border-radius: 0 0 var(--crm-radius-md) var(--crm-radius-md);
 	/* Must stay visible: detail reader parks as a sibling <li> under the selected row. */
 	overflow: visible;
+
+    list-style: none;
 }
 #app-content.crm-app .crm-sales-inbox__row {
 	display: grid !important;
@@ -7999,4 +8007,69 @@ dialog.crm-native-dialog label.crm-check {
 .oc-dialog button:not(.primary, .error, .warning, .success, .danger, .button-vue),
 .oc-dialog .button:not(.primary, .error, .warning, .success, .danger) {
 	border-color: var(--crm-form-border, var(--color-border-maxcontrast, var(--color-border)));
+}
+
+#app-content.crm-app .crm-attention-chips {
+	display: flex;
+	flex-direction: column;
+	gap: var(--crm-space-2);
+}
+#app-content.crm-app .crm-attention-chip {
+	margin: 0;
+	padding: var(--crm-space-2) var(--crm-space-3);
+	border: 1px solid var(--crm-border);
+	border-radius: var(--crm-radius-md);
+	background: var(--crm-bg-soft);
+}
+#app-content.crm-app .crm-attention-chip__summary {
+	display: flex;
+	align-items: center;
+	gap: var(--crm-space-2);
+	cursor: pointer;
+	list-style: none;
+	font-weight: 600;
+	font-size: var(--crm-fs-sm);
+	color: var(--crm-text);
+	min-height: 44px;
+}
+#app-content.crm-app .crm-attention-chip__summary::-webkit-details-marker {
+	display: none;
+}
+#app-content.crm-app .crm-attention-chip__summary::before {
+	content: '▸';
+	display: inline-block;
+	color: var(--crm-accent-ink, var(--color-primary-element));
+}
+#app-content.crm-app .crm-attention-chip[open] .crm-attention-chip__summary::before {
+	content: '▾';
+}
+#app-content.crm-app .crm-attention-chip__summary:focus-visible {
+	outline: 3px solid var(--color-primary-element);
+	outline-offset: 2px;
+}
+#app-content.crm-app .crm-attention-chip__name { flex: 1; }
+#app-content.crm-app .crm-attention-chip__items {
+	list-style: none;
+	margin: var(--crm-space-2) 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--crm-space-1);
+}
+#app-content.crm-app .crm-attention-chip__item { margin: 0; }
+#app-content.crm-app .crm-attention-chip__link {
+	display: flex;
+	align-items: center;
+	gap: var(--crm-space-3);
+	padding: var(--crm-space-2) var(--crm-space-3);
+	border-radius: var(--crm-radius-md);
+	text-decoration: none;
+	color: var(--crm-text);
+	background: var(--color-background-hover, var(--crm-bg-card));
+	min-height: 44px;
+}
+#app-content.crm-app .crm-attention-chip__link:hover,
+#app-content.crm-app .crm-attention-chip__link:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
 }
