@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\CustomerCheck\Service;
 
+use OCA\CustomerCheck\Agent\AgentContext;
 use OCA\CustomerCheck\AppInfo\Application;
 use OCA\CustomerCheck\Constants;
 use OCA\CustomerCheck\Exception\AccessDeniedException;
@@ -37,6 +38,7 @@ class AccessControlService
 		private readonly IConfig $config,
 		private readonly IGroupManager $groupManager,
 		private readonly IUserSession $userSession,
+		private readonly ?AgentContext $agentContext = null,
 	) {
 	}
 
@@ -45,6 +47,13 @@ class AccessControlService
 	 */
 	public function currentUserId(): string
 	{
+		// Scoped agent token: AgentAuthMiddleware armed the request-scoped
+		// principal (manifest-declared tool + scope + seat gate already
+		// enforced there — undeclared agent paths never reach dispatch).
+		// Explicit credential wins over any ambient session cookie.
+		if ($this->agentContext !== null && $this->agentContext->isArmed()) {
+			return (string)$this->agentContext->uid();
+		}
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			throw new NotAuthenticatedException();
@@ -53,9 +62,18 @@ class AccessControlService
 		return $user->getUID();
 	}
 
+	/** True when the request runs under an armed agent token (SU-FM-04 fence). */
+	public function isAgentRequest(): bool
+	{
+		return $this->agentContext !== null && $this->agentContext->isArmed();
+	}
+
 	/** Empty string when the request is anonymous — never throws. */
 	public function currentUserIdOrEmpty(): string
 	{
+		if ($this->agentContext !== null && $this->agentContext->isArmed()) {
+			return (string)$this->agentContext->uid();
+		}
 		$user = $this->userSession->getUser();
 
 		return $user === null ? '' : $user->getUID();

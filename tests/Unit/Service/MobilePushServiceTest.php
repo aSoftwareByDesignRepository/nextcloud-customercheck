@@ -52,7 +52,8 @@ final class MobilePushServiceTest extends TestCase
 		self::assertTrue(MobilePushService::isPushSubject(Constants::NOTIFY_DEAL_CHECKLIST));
 		self::assertTrue(MobilePushService::isPushSubject(Constants::NOTIFY_DEAL_ROTTING));
 		self::assertFalse(MobilePushService::isPushSubject(Constants::NOTIFY_LEAD));
-		self::assertFalse(MobilePushService::isPushSubject(Constants::NOTIFY_QUOTA80));
+		// RO-FM-08: the quota-80 expansion moment is pushable.
+		self::assertTrue(MobilePushService::isPushSubject(Constants::NOTIFY_QUOTA80));
 	}
 
 	public function testRegisterRejectsBadPlatform(): void
@@ -156,5 +157,52 @@ final class MobilePushServiceTest extends TestCase
 		self::assertSame(4, $data['workspaceId']);
 		self::assertSame(88, $data['dealId']);
 		self::assertSame(42, $data['checklistItemId']);
+	}
+
+	/** AC-8.1: quota80 fan-out posts an Expo payload typed for the company deep-link. */
+	public function testDispatchQuota80PostsExpoPayloadWithCompanyDeepLink(): void
+	{
+		$this->tokens->method('findTokensForUsers')->willReturn([
+			['uid' => 'alice', 'token' => 'ExponentPushToken[q]', 'platform' => 'ios'],
+		]);
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('post')->with(
+			MobilePushService::EXPO_PUSH_ENDPOINT,
+			$this->callback(static function (array $opts): bool {
+				$msg = $opts['json'][0] ?? [];
+
+				return ($msg['data']['type'] ?? null) === Constants::NOTIFY_QUOTA80
+					&& ($msg['data']['companyId'] ?? null) === 12
+					&& ($msg['title'] ?? '') !== ''
+					&& ($msg['body'] ?? '') !== '';
+			}),
+		);
+		$this->clients->method('newClient')->willReturn($client);
+
+		$user = $this->createMock(\OCP\IUser::class);
+		$userManager = $this->createMock(IUserManager::class);
+		$userManager->method('get')->with('alice')->willReturn($user);
+		$l10nFactory = $this->createMock(IFactory::class);
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args = []): string => $text);
+		$l10nFactory->method('get')->willReturn($l10n);
+		$l10nFactory->method('getUserLanguage')->willReturn('en');
+
+		$svc = new MobilePushService(
+			$this->tokens,
+			$this->clients,
+			$userManager,
+			$l10nFactory,
+			$this->time,
+			$this->createMock(LoggerInterface::class),
+		);
+		// Params mirror QuotaService::maybeFireQuotaAlert (feature-detect, AC-8.1).
+		$svc->dispatch(['alice'], Constants::NOTIFY_QUOTA80, [
+			'agreementId' => 31,
+			'companyId' => 12,
+			'label' => 'Partner Standard',
+			'percent' => 85,
+			'workspaceId' => 7,
+		]);
 	}
 }

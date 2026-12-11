@@ -19,6 +19,38 @@ use OCA\CustomerCheck\Db\PersonMapper;
  */
 class ImportMatcher
 {
+	/** SU-FM-10: variant candidates are review hints only — never auto-link. */
+	public const VARIANT_VIAS = ['email-domain', 'pc-customer-id', 'slug-variant'];
+	public const MAX_VARIANT_CANDIDATES = 3;
+
+	/** @var list<string> Domains too generic to signal one company (FM-10b). */
+	private const FREEMAIL_DOMAINS = [
+		'gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com',
+		'yahoo.com', 'yahoo.de', 'gmx.de', 'gmx.net', 'gmx.com', 'web.de',
+		'freenet.de', 't-online.de', 'icloud.com', 'me.com', 'proton.me',
+		'protonmail.com', 'aol.com', 'mail.com',
+		// RFC 6761/2606 reserved domains can never be a real company domain,
+		// so a shared @example.test (fixture/leftover rows) must not turn an
+		// unrelated import into needs_decision.
+		'example.com', 'example.net', 'example.org', 'localhost',
+	];
+
+	/** @var list<string> Reserved special-use TLD suffixes (RFC 6761). */
+	private const RESERVED_DOMAIN_SUFFIXES = ['.test', '.invalid', '.localhost', '.example'];
+
+	private static function isGenericDomain(string $domain): bool
+	{
+		if (in_array($domain, self::FREEMAIL_DOMAINS, true)) {
+			return true;
+		}
+		foreach (self::RESERVED_DOMAIN_SUFFIXES as $suffix) {
+			if (str_ends_with($domain, $suffix)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public function __construct(
 		private readonly CompanyMapper $companyMapper,
 		private readonly PersonMapper $personMapper,
@@ -54,6 +86,7 @@ class ImportMatcher
 				'suggestedSlug' => $slug !== '' && SlugService::isValid($slug)
 					? $slug
 					: $this->slugService->suggestUnique($name !== '' ? $name : 'company'),
+				'slugVariantsTried' => [],
 			];
 		}
 
@@ -100,6 +133,22 @@ class ImportMatcher
 			: $this->slugService->suggestUnique($name !== '' ? $name : ($slug !== '' ? $slug : 'company'));
 
 		if ($candidates === []) {
+			// SU-FM-10: exact signals missed — deterministic review candidates
+			// (email-domain > pc-customer-id > slug-variant, capped at 3).
+			// Variant hits NEVER auto-link/auto-merge: needs_decision only.
+			$slugVariantsTried = self::slugVariants($name);
+			$variantCandidates = $this->variantCandidates($row, $ws, $email, $slugVariantsTried);
+			if ($variantCandidates !== []) {
+				return [
+					'action' => 'needs_decision',
+					'companyId' => null,
+					'companyName' => null,
+					'companySlug' => null,
+					'candidates' => $variantCandidates,
+					'suggestedSlug' => $suggestedSlug,
+					'slugVariantsTried' => $slugVariantsTried,
+				];
+			}
 			return [
 				'action' => 'create',
 				'companyId' => null,
@@ -107,6 +156,7 @@ class ImportMatcher
 				'companySlug' => null,
 				'candidates' => [],
 				'suggestedSlug' => $suggestedSlug,
+				'slugVariantsTried' => $slugVariantsTried,
 			];
 		}
 
@@ -118,6 +168,7 @@ class ImportMatcher
 				'companySlug' => $candidates[0]['slug'],
 				'candidates' => $candidates,
 				'suggestedSlug' => $suggestedSlug,
+				'slugVariantsTried' => [],
 			];
 		}
 
@@ -128,7 +179,97 @@ class ImportMatcher
 			'companySlug' => null,
 			'candidates' => $candidates,
 			'suggestedSlug' => $suggestedSlug,
+			'slugVariantsTried' => [],
 		];
+	}
+
+	/**
+	 * SU-FM-10a: slug spellings tried for a name — canonical ae-expanded
+	 * form plus the plain-strip form (ä→a) other systems produce.
+	 *
+	 * @return list<string>
+	 */
+	public static function slugVariants(string $name): array
+	{
+		$name = trim($name);
+		if ($name === '') {
+			return [];
+		}
+		$plain = strtr($name, ['ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'Ä' => 'a', 'Ö' => 'o', 'Ü' => 'u', 'ß' => 'ss', 'ẞ' => 'ss']);
+		$variants = [];
+		foreach ([SlugService::slugify($name), SlugService::slugify($plain)] as $variant) {
+			if ($variant !== '' && !in_array($variant, $variants, true)) {
+				$variants[] = $variant;
+			}
+		}
+		return $variants;
+	}
+
+	/**
+	 * SU-FM-10 variant pools in signal-strength order: email-domain,
+	 * then pc-customer-id, then slug-variant. Read-only — a matcher call
+	 * never creates companies, so concurrent scans cannot duplicate rows.
+	 *
+	 * @param list<string> $slugVariantsTried
+	 * @return list<array{id:int,slug:string,name:string,via:string}>
+	 */
+	private function variantCandidates(array $row, int $ws, string $email, array $slugVariantsTried): array
+	{
+		$pools = [[], [], []];
+		$seen = [];
+
+		// (b) shared email domain with an existing non-freemail company.
+		$domain = '';
+		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+			$at = strrpos($email, '@');
+			$domain = $at !== false ? mb_strtolower(trim(substr($email, $at + 1))) : '';
+		}
+		if ($domain !== '' && !self::isGenericDomain($domain)) {
+			$persons = $this->personMapper->search(['search' => '@' . $domain, 'workspaceId' => $ws], 20, 0) ?: [];
+			foreach ($persons as $person) {
+				$personEmail = mb_strtolower(trim((string)$person->getEmail()));
+				$pAt = strrpos($personEmail, '@');
+				if ($pAt === false || substr($personEmail, $pAt + 1) !== $domain) {
+					continue;
+				}
+				try {
+					$company = $this->companyMapper->findById((int)$person->getCompanyId());
+				} catch (\Throwable) {
+					continue;
+				}
+				if ((int)($company->getWorkspaceId() ?? 0) === $ws) {
+					$this->addCandidate($pools[0], $seen, $company, 'email-domain');
+				}
+			}
+		}
+
+		// (c) same pc_customer_id where the row carries one.
+		$pcId = (int)($row['pcCustomerId'] ?? $row['pc_customer_id'] ?? 0);
+		if ($pcId > 0) {
+			$company = $this->companyMapper->findByPcCustomerId($pcId);
+			if ($company !== null && (int)($company->getWorkspaceId() ?? 0) === $ws) {
+				$this->addCandidate($pools[1], $seen, $company, 'pc-customer-id');
+			}
+		}
+
+		// (a) ae-expanded / plain-strip slug spellings of the incoming name.
+		foreach ($slugVariantsTried as $variant) {
+			$company = $this->companyMapper->findBySlug($variant);
+			if ($company !== null && (int)($company->getWorkspaceId() ?? 0) === $ws) {
+				$this->addCandidate($pools[2], $seen, $company, 'slug-variant');
+			}
+		}
+
+		$merged = [];
+		foreach ($pools as $pool) {
+			foreach ($pool as $candidate) {
+				$merged[] = $candidate;
+				if (count($merged) >= self::MAX_VARIANT_CANDIDATES) {
+					return $merged;
+				}
+			}
+		}
+		return $merged;
 	}
 
 	/**

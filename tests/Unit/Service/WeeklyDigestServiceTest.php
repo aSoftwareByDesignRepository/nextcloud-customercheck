@@ -33,6 +33,9 @@ class WeeklyDigestServiceTest extends TestCase
 		int $quota80 = 0,
 		array $workspaces = [],
 		?array $members = null,
+		?array $revenueTotals = null,
+		bool $revenueThrows = false,
+		?array &$capturedBodies = null,
 	): WeeklyDigestService {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getAppValue')->willReturnCallback(
@@ -53,6 +56,17 @@ class WeeklyDigestServiceTest extends TestCase
 			'items' => array_fill(0, $unpaid, ['invoiceStatus' => 'sent']),
 			'meta' => ['total' => $unpaid],
 		]);
+		if ($revenueThrows) {
+			$money->method('revenueSummary')->willThrowException(new \RuntimeException('revenue down'));
+		} else {
+			$money->method('revenueSummary')->willReturn([
+				'totals' => $revenueTotals ?? [
+					'expiredNotRenewed90dCents' => 0,
+					'expiredNotRenewed90dCount' => 0,
+				],
+				'products' => [], 'expiring90' => [], 'expiredNotRenewed' => [], 'meta' => [],
+			]);
+		}
 
 		$quota = $this->createMock(QuotaService::class);
 		$quotaRows = [];
@@ -71,6 +85,13 @@ class WeeklyDigestServiceTest extends TestCase
 		}
 
 		$notifications = $this->createMock(NotificationService::class);
+		$notifications->method('notifyUser')->willReturnCallback(
+			static function (string $uid, string $subject, string $objectType, string $objectId, array $params) use (&$capturedBodies): bool {
+				$capturedBodies[] = (string)($params['body'] ?? '');
+
+				return true;
+			}
+		);
 		$time = $this->createMock(ITimeFactory::class);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $s, array $a = []) => $s);
@@ -218,5 +239,42 @@ class WeeklyDigestServiceTest extends TestCase
 		$counts = $s->collectCounts(new \DateTimeImmutable('2026-07-20'), null);
 		$this->assertSame(3, $counts['unpaid']);
 		$this->assertSame(0, $counts['quota80']);
+	}
+
+	// ── RO-FM-08 digest leak line ───────────────────────────────────────
+
+	public function testDigestOmitsLeakLineWhenZeroLeak(): void
+	{
+		$bodies = null;
+		$s = $this->make(true, 1, 7, [], true, 0, 0, [$this->sampleWorkspace()], null, null, false, $bodies);
+		$result = $s->run(new \DateTimeImmutable('2026-07-20 07:00:00'));
+		$this->assertSame(1, $result['sent']);
+		// AC-8.2: zero leak keeps the pre-FM-08 body (no leak text anywhere).
+		$this->assertCount(1, $bodies);
+		$this->assertStringNotContainsString('Expired, not renewed', $bodies[0]);
+		$this->assertStringContainsString('Open This week.', $bodies[0]);
+	}
+
+	public function testDigestAddsLeakLineWhenLeakPositive(): void
+	{
+		$bodies = null;
+		$s = $this->make(
+			true, 1, 7, [], true, 0, 0, [$this->sampleWorkspace()], null,
+			['expiredNotRenewed90dCents' => 25000, 'expiredNotRenewed90dCount' => 3],
+			false, $bodies,
+		);
+		$result = $s->run(new \DateTimeImmutable('2026-07-20 07:00:00'));
+		$this->assertSame(1, $result['sent']);
+		$this->assertStringContainsString('Expired, not renewed (90 days):', $bodies[0]);
+	}
+
+	public function testDigestStillSendsWhenRevenueSummaryThrows(): void
+	{
+		$bodies = null;
+		$s = $this->make(true, 1, 7, [], true, 0, 0, [$this->sampleWorkspace()], null, null, true, $bodies);
+		// AC-8.3: failure omits the line, digest still sends.
+		$result = $s->run(new \DateTimeImmutable('2026-07-20 07:00:00'));
+		$this->assertSame(1, $result['sent']);
+		$this->assertStringNotContainsString('Expired, not renewed', $bodies[0]);
 	}
 }

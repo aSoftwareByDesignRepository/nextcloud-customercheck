@@ -300,4 +300,169 @@ final class MoneyServiceTest extends TestCase
 		$this->assertSame(11900, $row['amountCents']);
 		$this->assertSame(11900, $row['remainingCents']);
 	}
+
+	// ── RO-FM-02/03 revenueSummary ──────────────────────────────────────
+
+	private function revAgreement(
+		int $id,
+		int $companyId,
+		int $amountCents,
+		string $startsAt,
+		string $validUntil,
+		string $status = 'active',
+		string $kind = 'license',
+		string $code = 'cp-std',
+	): Agreement {
+		$a = new Agreement();
+		$a->setId($id);
+		$a->setCompanyId($companyId);
+		$a->setKind($kind);
+		$a->setProductCode($code);
+		$a->setLabel('Package ' . $id);
+		$a->setAmountCents($amountCents);
+		$a->setStatus($status);
+		$a->setStartsAt(new \DateTime($startsAt));
+		$a->setValidUntil(new \DateTime($validUntil));
+		$a->setCreatedAt(new \DateTime($startsAt));
+
+		return $a;
+	}
+
+	/** @param list<Agreement> $rows */
+	private function revenueService(array $rows, ?array &$captured = null): MoneyService
+	{
+		$agreements = $this->createMock(AgreementMapper::class);
+		$agreements->method('search')->willReturnCallback(
+			static function (array $filters, int $limit) use ($rows, &$captured): array {
+				$captured = ['filters' => $filters, 'limit' => $limit];
+
+				return $rows;
+			}
+		);
+		$company = new Company();
+		$company->setId(9);
+		$company->setName('Acme');
+		$company->setWorkspaceId(1);
+		$companies = $this->createMock(CompanyMapper::class);
+		$companies->method('search')->with(['workspaceId' => 1], 5000)->willReturn([$company]);
+		$companies->method('findById')->willReturn($company);
+		$facades = $this->createMock(FacadeProbeService::class);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new \DateTime('2026-07-25'));
+		$registry = $this->createMock(\OCA\CustomerCheck\Service\ProductCodeRegistry::class);
+		$registry->method('listAll')->willReturn([
+			['code' => 'cp-std', 'label' => 'Standard package', 'kind' => 'license', 'active' => true, 'builtin' => true],
+		]);
+
+		return new MoneyService($agreements, $companies, $facades, $time, $registry);
+	}
+
+	public function testRevenueSummaryFailsClosedWithoutWorkspace(): void
+	{
+		$agreements = $this->createMock(AgreementMapper::class);
+		$agreements->expects($this->never())->method('search');
+		$companies = $this->createMock(CompanyMapper::class);
+		$companies->expects($this->never())->method('search');
+		$facades = $this->createMock(FacadeProbeService::class);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new \DateTime('2026-07-25'));
+
+		$svc = new MoneyService($agreements, $companies, $facades, $time);
+		$out = $svc->revenueSummary(0);
+		$this->assertSame(0, $out['totals']['arrCents']);
+		$this->assertSame([], $out['products']);
+		$this->assertFalse($out['meta']['truncated']);
+		$this->assertSame(0, $out['meta']['agreementCount']);
+	}
+
+	public function testRevenueSummaryMatchesLogicAndAttachesRegistryLabel(): void
+	{
+		$row = $this->revAgreement(1, 9, 120000, '2026-06-25', '2027-06-24');
+		$svc = $this->revenueService([$row], $captured);
+		$out = $svc->revenueSummary(1, new \DateTimeImmutable('2026-07-25'));
+
+		// AC-2.4: fetch is company-scoped to the workspace book, cap 5,000.
+		$this->assertSame([9], $captured['filters']['companyIds'] ?? null);
+		$this->assertSame(5000, $captured['limit']);
+		// AC-2.1: totals/products equal RevenueLogic over the same rows.
+		$direct = \OCA\CustomerCheck\Service\RevenueLogic::summarize([[
+			'kind' => 'license', 'status' => 'active', 'productCode' => 'cp-std',
+			'amountCents' => 120000, 'startsAt' => new \DateTime('2026-06-25'),
+			'validUntil' => new \DateTime('2027-06-24'), 'companyId' => 9,
+			'supersededBy' => null, 'label' => 'Package 1', 'notes' => null,
+			'createdAt' => new \DateTime('2026-06-25'),
+		]], new \DateTimeImmutable('2026-07-25'));
+		$this->assertSame($direct['totals'], $out['totals']);
+		$this->assertSame(120000, $out['totals']['arrCents']);
+		$this->assertSame('Standard package', $out['products'][0]['productLabel']);
+		$this->assertSame(120000, $out['products'][0]['arrCents']);
+		$this->assertFalse($out['meta']['truncated']);
+	}
+
+	public function testRevenueSummaryTruncatedFlagAtCap(): void
+	{
+		$rows = [];
+		for ($i = 1; $i <= 5000; $i++) {
+			$rows[] = $this->revAgreement($i, 9, 0, '2026-06-25', '2027-06-24');
+		}
+		$svc = $this->revenueService($rows);
+		$out = $svc->revenueSummary(1, new \DateTimeImmutable('2026-07-25'));
+		$this->assertTrue($out['meta']['truncated']);
+		$this->assertSame(5000, $out['meta']['agreementCount']);
+	}
+
+	public function testRevenueSummaryTruncatedWhenCompanyScopeHitsCap(): void
+	{
+		// NN-04: the 5,000-company scope fetch is also a cap. With only one
+		// agreement returned the agreements cap never fires, but the book may
+		// still be partial — truncated must be true.
+		$companiesList = [];
+		for ($i = 1; $i <= 5000; $i++) {
+			$c = new Company();
+			$c->setId($i);
+			$c->setName('Co ' . $i);
+			$c->setWorkspaceId(1);
+			$companiesList[] = $c;
+		}
+		$companies = $this->createMock(CompanyMapper::class);
+		$companies->method('search')->willReturn($companiesList);
+		$companies->method('findById')->willReturn($companiesList[8]);
+		$agreements = $this->createMock(AgreementMapper::class);
+		$agreements->method('search')->willReturn([
+			$this->revAgreement(1, 9, 120000, '2026-06-25', '2027-06-24'),
+		]);
+		$facades = $this->createMock(FacadeProbeService::class);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new \DateTime('2026-07-25'));
+
+		$svc = new MoneyService($agreements, $companies, $facades, $time);
+		$out = $svc->revenueSummary(1, new \DateTimeImmutable('2026-07-25'));
+
+		$this->assertTrue($out['meta']['truncated']);
+		$this->assertSame(1, $out['meta']['agreementCount']);
+		$this->assertSame(120000, $out['totals']['arrCents']);
+	}
+
+	public function testRevenueSummaryDrilldownCapsRowsTotalsComplete(): void
+	{
+		$rows = [];
+		for ($i = 1; $i <= 40; $i++) {
+			$rows[] = $this->revAgreement($i, 9, 10000, '2025-08-24', '2026-08-23');
+		}
+		$rows[] = $this->revAgreement(99, 9, 5000, '2025-07-26', '2026-07-24', 'expired');
+		$svc = $this->revenueService($rows);
+		$out = $svc->revenueSummary(1, new \DateTimeImmutable('2026-07-25'));
+
+		// AC-3.1: 15 rendered rows, header count/total over all 40.
+		$this->assertCount(15, $out['expiring90']);
+		$this->assertSame(40, $out['meta']['expiring90Count']);
+		$this->assertSame(40, $out['meta']['renewals90Count']);
+		$this->assertSame(400000, $out['totals']['renewals90dCents']);
+		$this->assertSame('Acme', $out['expiring90'][0]['companyName']);
+		// Expired-not-renewed drilldown mirrors the same rule.
+		$this->assertCount(1, $out['expiredNotRenewed']);
+		$this->assertSame(99, $out['expiredNotRenewed'][0]['agreementId']);
+		$this->assertSame(-1, $out['expiredNotRenewed'][0]['daysUntil']);
+		$this->assertSame(5000, $out['totals']['expiredNotRenewed90dCents']);
+	}
 }

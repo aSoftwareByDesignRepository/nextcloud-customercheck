@@ -38,6 +38,9 @@ final class SiblingFacadeContracts
 	public const TICKET_CHECK_WRITE_FACADE = 'OCA\\Ticketcheck\\Public\\CrmHelpdeskWriteFacade';
 	public const TICKET_CHECK_WRITE_REQUEST = 'OCA\\Ticketcheck\\Public\\CrmHelpdeskWriteRequest';
 	public const TICKET_CHECK_WRITE_MIN_VERSION = 1;
+	/** SU-FM-03: ticket-create request DTO (facade v2). */
+	public const TICKET_CHECK_TICKET_REQUEST = 'OCA\\Ticketcheck\\Public\\CrmHelpdeskTicketCreateRequest';
+	public const TICKET_CHECK_TICKET_MIN_VERSION = 2;
 
 	/** MaintenanceCheck soft-link identity facade (W3). */
 	public const MAINTENANCE_CHECK_APP = 'maintenancecheck';

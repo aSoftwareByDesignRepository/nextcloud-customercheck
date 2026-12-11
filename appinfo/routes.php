@@ -45,7 +45,7 @@ return [
 		// Keep the requirement literal (route files load without the app autoloader).
 		// tests/Unit/Controller/AppSettingsPagesContractTest pins it to AppSettingsSectionCatalog::routeRequirement().
 		['name' => 'page#appSettingsSection', 'url' => '/app-settings/{section}', 'verb' => 'GET',
-			'requirements' => ['section' => 'access|jobs|tokens|license|product-codes|personal-mail|transfer|agent']],
+			'requirements' => ['section' => 'access|jobs|tokens|license|product-codes|personal-mail|transfer|agent|connected-apps']],
 		['name' => 'page#supportUs', 'url' => '/support-us', 'verb' => 'GET'],
 		['name' => 'page#getTheApp', 'url' => '/get-the-app', 'verb' => 'GET'],
 
@@ -157,10 +157,15 @@ return [
 		['name' => 'persona_api#workspaceSettings', 'url' => '/api/v1/workspaces/{workspaceId}/settings', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'persona_api#updateWorkspaceSettings', 'url' => '/api/v1/workspaces/{workspaceId}/settings', 'verb' => 'PUT', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'persona_api#pulse', 'url' => '/api/v1/workspaces/{workspaceId}/pulse', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
+		['name' => 'persona_api#revenueSummary', 'url' => '/api/v1/workspaces/{workspaceId}/revenue-summary', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
+		['name' => 'persona_api#cashSummary', 'url' => '/api/v1/workspaces/{workspaceId}/cash-summary', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
+		['name' => 'persona_api#usageSignals', 'url' => '/api/v1/workspaces/{workspaceId}/usage-signals', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'persona_api#brief', 'url' => '/api/v1/workspaces/{workspaceId}/brief', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'persona_api#confirmCommitment', 'url' => '/api/v1/workspaces/{workspaceId}/brief/confirm', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'persona_api#verifyCommitment', 'url' => '/api/v1/workspaces/{workspaceId}/brief/{id}/verify', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
 		['name' => 'persona_api#chase', 'url' => '/api/v1/workspaces/{workspaceId}/chase', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
+		['name' => 'persona_api#parkDeal', 'url' => '/api/v1/workspaces/{workspaceId}/deals/{id}/park', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
+		['name' => 'persona_api#followupOutcomes', 'url' => '/api/v1/workspaces/{workspaceId}/pulse/outcomes', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'persona_api#myAccounts', 'url' => '/api/v1/workspaces/{workspaceId}/my-accounts', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'persona_api#team', 'url' => '/api/v1/workspaces/{workspaceId}/team', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'persona_api#setOoo', 'url' => '/api/v1/workspaces/{workspaceId}/ooo', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+']],
@@ -193,10 +198,13 @@ return [
 		['name' => 'persona_api#deleteMail', 'url' => '/api/v1/workspaces/{workspaceId}/mail/{id}/delete', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
 		['name' => 'persona_api#markSpamMail', 'url' => '/api/v1/workspaces/{workspaceId}/mail/{id}/mark-spam', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
 		['name' => 'review_api#listItems', 'url' => '/api/v1/workspaces/{workspaceId}/review/items', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
-		// Literal bulk paths before /items/{id}/… so Symfony never treats "discard-bulk" / "mark-spam-bulk" as ids.
+		['name' => 'review_api#groups', 'url' => '/api/v1/workspaces/{workspaceId}/review/groups', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
+		// Literal bulk paths before /items/{id}/… so Symfony never treats "discard-bulk" / "mark-spam-bulk" / "assign-bulk" as ids.
+		['name' => 'review_api#assignBulk', 'url' => '/api/v1/workspaces/{workspaceId}/review/items/assign-bulk', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'review_api#discardBulk', 'url' => '/api/v1/workspaces/{workspaceId}/review/items/discard-bulk', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'review_api#markSpamBulk', 'url' => '/api/v1/workspaces/{workspaceId}/review/items/mark-spam-bulk', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'review_api#assign', 'url' => '/api/v1/workspaces/{workspaceId}/review/items/{id}/assign', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
+		['name' => 'review_api#reassign', 'url' => '/api/v1/workspaces/{workspaceId}/review/items/{id}/reassign', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
 		['name' => 'review_api#snooze', 'url' => '/api/v1/workspaces/{workspaceId}/review/items/{id}/snooze', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
 		['name' => 'review_api#noRelation', 'url' => '/api/v1/workspaces/{workspaceId}/review/items/{id}/no-relation', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
 		['name' => 'review_api#discard', 'url' => '/api/v1/workspaces/{workspaceId}/review/items/{id}/discard', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
@@ -297,6 +305,7 @@ return [
 		['name' => 'mobile#deals', 'url' => '/api/mobile/v1/workspaces/{workspaceId}/deals', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'mobile#dealStage', 'url' => '/api/mobile/v1/workspaces/{workspaceId}/deals/{id}/stage', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+', 'id' => '\d+']],
 		['name' => 'mobile#agreements', 'url' => '/api/mobile/v1/workspaces/{workspaceId}/agreements', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
+		['name' => 'mobile#revenueGlance', 'url' => '/api/mobile/v1/workspaces/{workspaceId}/revenue-glance', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'mobile#registerPush', 'url' => '/api/mobile/v1/push', 'verb' => 'POST'],
 		['name' => 'mobile#unregisterPush', 'url' => '/api/mobile/v1/push', 'verb' => 'DELETE'],
 		['name' => 'mobile_mail#inbox', 'url' => '/api/mobile/v1/workspaces/{workspaceId}/mail/inbox', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
@@ -335,6 +344,7 @@ return [
 		['name' => 'feed#workspaceRenewals', 'url' => '/feed/w/{workspaceId}/{token}/renewals.ics', 'verb' => 'GET', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'settings_api#rotateWorkspaceIcs', 'url' => '/api/v1/workspaces/{workspaceId}/ics-token/rotate', 'verb' => 'POST', 'requirements' => ['workspaceId' => '\d+']],
 		['name' => 'lead_webhook#receive', 'url' => '/hooks/lead/{token}', 'verb' => 'POST'],
+		['name' => 'support_webhook#receive', 'url' => '/hooks/support/{token}', 'verb' => 'POST'],
 		['name' => 'website_order_webhook#receive', 'url' => '/hooks/order/{token}', 'verb' => 'POST'],
 	],
 ];

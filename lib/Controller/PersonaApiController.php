@@ -12,6 +12,7 @@ use OCA\CustomerCheck\Service\PromisesRollCallService;
 use OCA\CustomerCheck\Service\CoachingService;
 use OCA\CustomerCheck\Service\CompanyService;
 use OCA\CustomerCheck\Service\CoverageService;
+use OCA\CustomerCheck\Service\DealService;
 use OCA\CustomerCheck\Service\DirectoryOptionsService;
 use OCA\CustomerCheck\Service\EscalationService;
 use OCA\CustomerCheck\Service\MailboxService;
@@ -19,6 +20,7 @@ use OCA\CustomerCheck\Service\MailboxSyncService;
 use OCA\CustomerCheck\Service\MailAclLogic;
 use OCA\CustomerCheck\Service\MailDraftService;
 use OCA\CustomerCheck\Service\MailSendService;
+use OCA\CustomerCheck\Service\MoneyService;
 use OCA\CustomerCheck\Service\PersonalMailService;
 use OCA\CustomerCheck\Service\PersonalMailOAuthService;
 use OCA\CustomerCheck\Service\PromiseService;
@@ -32,6 +34,7 @@ use OCA\CustomerCheck\Constants;
 use OCA\CustomerCheck\Exception\ValidationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -68,6 +71,8 @@ class PersonaApiController extends Controller
 		private readonly PersonalMailOAuthService $personalMailOAuth,
 		private readonly \OCA\CustomerCheck\Service\RateLimitService $rateLimit,
 		private readonly IL10N $l10n,
+		private readonly ?MoneyService $money = null,
+		private readonly ?DealService $deals = null,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -292,6 +297,7 @@ class PersonaApiController extends Controller
 	}
 
 	#[NoAdminRequired]
+	#[PublicPage]
 	public function pulse(int $workspaceId): JSONResponse
 	{
 		try {
@@ -303,7 +309,148 @@ class PersonaApiController extends Controller
 		}
 	}
 
+	/**
+	 * RO-FM-05 — aggregates-only revenue summary for the agent door.
+	 * Explicit whitelist (NN-02): totals + per-product aggregates only.
+	 * No company names, no drilldown rows, no agreement-level detail.
+	 */
 	#[NoAdminRequired]
+	#[PublicPage]
+	public function revenueSummary(int $workspaceId): JSONResponse
+	{
+		try {
+			$uid = $this->access->currentUserId();
+			$this->workspaces->assertCapability($uid, $workspaceId, 'read');
+			if ($this->money === null) {
+				throw new \RuntimeException('Revenue summary unavailable.');
+			}
+			$summary = $this->money->revenueSummary($workspaceId);
+			$totals = is_array($summary['totals'] ?? null) ? $summary['totals'] : [];
+			$products = array_map(static fn (array $p): array => [
+				'productCode' => (string)($p['productCode'] ?? ''),
+				'productLabel' => (string)($p['productLabel'] ?? $p['productCode'] ?? ''),
+				'arrCents' => (int)($p['arrCents'] ?? 0),
+				'sharePercent' => (float)($p['sharePercent'] ?? 0.0),
+				'activeAgreements' => (int)($p['activeAgreements'] ?? 0),
+				'customers' => (int)($p['customers'] ?? 0),
+				'arpuCents' => (int)($p['arpuCents'] ?? 0),
+				'started12mCents' => (int)($p['started12mCents'] ?? 0),
+				'started12mOnetimeCents' => (int)($p['started12mOnetimeCents'] ?? 0),
+				'renewals90dCents' => (int)($p['renewals90dCents'] ?? 0),
+				'expiredNotRenewed90dCents' => (int)($p['expiredNotRenewed90dCents'] ?? 0),
+				'expiredNotRenewed90dCount' => (int)($p['expiredNotRenewed90dCount'] ?? 0),
+			], is_array($summary['products'] ?? null) ? $summary['products'] : []);
+
+			return $this->ok([
+				'workspaceId' => $workspaceId,
+				'arrCents' => (int)($totals['arrCents'] ?? 0),
+				'started12mCents' => (int)($totals['started12mCents'] ?? 0),
+				'started12mRecurringCents' => (int)($totals['started12mRecurringCents'] ?? 0),
+				'started12mOnetimeCents' => (int)($totals['started12mOnetimeCents'] ?? 0),
+				'renewals30dCents' => (int)($totals['renewals30dCents'] ?? 0),
+				'renewals90dCents' => (int)($totals['renewals90dCents'] ?? 0),
+				'renewals365dCents' => (int)($totals['renewals365dCents'] ?? 0),
+				'expiredNotRenewed90dCents' => (int)($totals['expiredNotRenewed90dCents'] ?? 0),
+				'expiredNotRenewed90dCount' => (int)($totals['expiredNotRenewed90dCount'] ?? 0),
+				'activeCustomers' => (int)($totals['activeCustomers'] ?? 0),
+				'demoCount' => (int)($totals['demoCount'] ?? 0),
+				'futureStartsCount' => (int)($totals['futureStartsCount'] ?? 0),
+				'products' => $products,
+				'meta' => [
+					'truncated' => (bool)(($summary['meta'] ?? [])['truncated'] ?? false),
+					'annualisationAssumedCount' => (int)(($summary['meta'] ?? [])['annualisationAssumedCount'] ?? 0),
+				],
+			]);
+		} catch (\Throwable $e) {
+			return $this->fromThrowable($e);
+		}
+	}
+
+	/**
+	 * SU-FM-08: Cash summary from InvoiceCheck v4 aggregates.
+	 * Returns {available:false} when IC v4 absent (never zeros, NN-02).
+	 */
+	#[NoAdminRequired]
+	#[PublicPage]
+	public function cashSummary(int $workspaceId): JSONResponse
+	{
+		try {
+			$uid = $this->access->currentUserId();
+			$this->workspaces->assertCapability($uid, $workspaceId, 'read');
+
+			// Probe IC v4 availability via FacadeProbeService
+			$probe = \OC::$server->get(\OCA\CustomerCheck\Service\FacadeProbeService::class);
+			if (!$probe->invoicecheckCashV4()) {
+				return $this->ok(['available' => false]);
+			}
+
+			// Get IC facade via server container (feature-detected)
+			$facadeClass = \OCA\CustomerCheck\Integration\SiblingFacadeContracts::INVOICE_CHECK_FACADE;
+			if (!class_exists($facadeClass)) {
+				return $this->ok(['available' => false]);
+			}
+
+			$facade = \OC::$server->get($facadeClass);
+			$to = new \DateTimeImmutable('today');
+			$from = $to->modify('-12 months');
+			$paid = $facade->summarizePaidByPeriod($from, $to);
+			$aging = $facade->summarizeOverdueAging($to);
+
+			return $this->ok([
+				'available' => true,
+				'paid12mCents' => (int)($paid['paidCents'] ?? 0),
+				'partiallyPaidCents' => (int)($paid['partiallyPaidCents'] ?? 0),
+				'invoiceCount' => (int)($paid['invoiceCount'] ?? 0),
+				'currency' => (string)($paid['currency'] ?? 'EUR'),
+				'aging' => $aging['buckets'] ?? [],
+				'overdueTotalCents' => (int)($aging['totalCents'] ?? 0),
+				'overdueTotalCount' => (int)($aging['totalCount'] ?? 0),
+			]);
+		} catch (\Throwable $e) {
+			return $this->fromThrowable($e);
+		}
+	}
+
+	/**
+	 * SU-FM-08: Usage signals from check.usage facades (FM-06 pilots).
+	 * Returns empty list when no pilots available (muted, not error).
+	 */
+	#[NoAdminRequired]
+	#[PublicPage]
+	public function usageSignals(int $workspaceId): JSONResponse
+	{
+		try {
+			$uid = $this->access->currentUserId();
+			$this->workspaces->assertCapability($uid, $workspaceId, 'read');
+
+			// SU-FM-06 pilots (AZC + DeskCheck): counts only, product codes
+			// only — null/muted per product when the sibling cannot answer.
+			$probe = \OC::$server->get(\OCA\CustomerCheck\Service\FacadeProbeService::class);
+			$signals = [];
+			foreach (['azc', 'deskcheck'] as $code) {
+				$usage = $probe->usageSummaryFor($code);
+				if ($usage === null) {
+					continue;
+				}
+				$signals[] = [
+					'productCode' => $code,
+					'activeActors30d' => (int)$usage['activeActors30d'],
+					'entitiesCreated30d' => (int)$usage['entitiesCreated30d'],
+					'seatsLicensed' => $usage['seatsLicensed'],
+					'seatsAssigned' => $usage['seatsAssigned'],
+				];
+			}
+			return $this->ok([
+				'available' => $signals !== [],
+				'signals' => $signals,
+			]);
+		} catch (\Throwable $e) {
+			return $this->fromThrowable($e);
+		}
+	}
+
+	#[NoAdminRequired]
+	#[PublicPage]
 	public function brief(int $workspaceId): JSONResponse
 	{
 		try {
@@ -358,14 +505,109 @@ class PersonaApiController extends Controller
 	}
 
 	#[NoAdminRequired]
+	#[PublicPage]
 	public function chase(int $workspaceId): JSONResponse
 	{
 		try {
 			$uid = $this->access->currentUserId();
 			$this->workspaces->assertCapability($uid, $workspaceId, 'read');
-			return $this->ok(['items' => $this->chase->myChase($uid, $workspaceId)]);
+			// scope=all (workspace-wide operator view) is manager territory —
+			// same rule as the Team board seeing every owner's rows. Callers
+			// without the role silently get their own queue; effectiveScope
+			// says so (no existence oracle, no surprise empty list).
+			$requestedScope = strtolower(trim((string)$this->request->getParam('scope', '')));
+			$effectiveScope = 'mine';
+			if ($requestedScope === 'all') {
+				$ctx = $this->workspaces->resolveForUser($uid, $workspaceId);
+				if (WorkspaceCapability::teamSeesAllRows((string)($ctx['role'] ?? ''), (bool)($ctx['isAppAdmin'] ?? false))) {
+					$effectiveScope = 'all';
+				}
+			}
+			$items = $effectiveScope === 'all'
+				? $this->chase->workspaceChase($workspaceId)
+				: $this->chase->myChase($uid, $workspaceId);
+
+			return $this->ok([
+				'items' => $items,
+				'scope' => $effectiveScope,
+				// Spec-literal key (FM-01 AC-1.2/NN-05): the downgrade
+				// all→mine must be visible under this name; `scope` stays
+				// as the additive-compat alias (MH-07).
+				'effectiveScope' => $effectiveScope,
+				'requestedScope' => $requestedScope === 'all' ? 'all' : 'mine',
+			]);
 		} catch (\Throwable $e) {
 			return $this->fromThrowable($e);
+		}
+	}
+
+	/**
+	 * FM-02 operator park: snooze one deal's chase visibility for up to
+	 * 7 days. Foreign-workspace deal ids collapse to the uniform 404;
+	 * invalid dates are a 422 on field `skipUntil` (spec error shape).
+	 */
+	#[NoAdminRequired]
+	#[PublicPage]
+	public function parkDeal(int $workspaceId, int $id): JSONResponse
+	{
+		try {
+			$uid = $this->access->currentUserId();
+			$this->workspaces->assertCapability($uid, $workspaceId, 'write');
+			$body = $this->requestBody();
+			$deals = $this->deals();
+			if ($deals === null) {
+				throw new \RuntimeException('Deal service unavailable.');
+			}
+			$deal = $deals->parkFollowUp($id, trim((string)($body['skipUntil'] ?? '')), $uid, $workspaceId);
+
+			return $this->ok($deals->toArray($deal));
+		} catch (ValidationException $e) {
+			// Spec FM-02 error shape: 422 + field `skipUntil` (the trait-wide
+			// validation mapping stays 400; this endpoint is spec-literal).
+			if ($e->getErrorCode() === Constants::ERR_NOT_FOUND) {
+				return $this->notFound();
+			}
+			return $this->fail(
+				$e->getErrorCode(),
+				$this->apiText($e->getMessage()),
+				$this->apiFields($e->getFields()),
+				\OCP\AppFramework\Http::STATUS_UNPROCESSABLE_ENTITY,
+			);
+		} catch (\Throwable $e) {
+			return $this->fromThrowable($e);
+		}
+	}
+
+	/**
+	 * FM-06 follow-up outcome aggregates (counts only — no company,
+	 * person or email field in the payload, NN-03).
+	 */
+	#[NoAdminRequired]
+	#[PublicPage]
+	public function followupOutcomes(int $workspaceId): JSONResponse
+	{
+		try {
+			$uid = $this->access->currentUserId();
+			$this->workspaces->assertCapability($uid, $workspaceId, 'read');
+			$days = (int)$this->request->getParam('days', 28);
+
+			return $this->ok($this->pulse->followupOutcomes($workspaceId, $days));
+		} catch (\Throwable $e) {
+			return $this->fromThrowable($e);
+		}
+	}
+
+	private function deals(): ?DealService
+	{
+		if ($this->deals !== null) {
+			return $this->deals;
+		}
+		try {
+			return class_exists(\OC::class) && isset(\OC::$server)
+				? \OC::$server->get(DealService::class)
+				: null;
+		} catch (\Throwable) {
+			return null;
 		}
 	}
 
@@ -1185,6 +1427,7 @@ class PersonaApiController extends Controller
 	 * Does not return HTML or attachments — full bodies stay on the IMAP server.
 	 */
 	#[NoAdminRequired]
+	#[PublicPage]
 	public function previewMail(int $workspaceId, int $id): JSONResponse
 	{
 		try {

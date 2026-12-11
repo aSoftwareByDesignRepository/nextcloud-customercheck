@@ -45,6 +45,7 @@ class DealService
 		private readonly ?EditConflictService $editConflicts = null,
 		private readonly ?EntityRevisionService $entityRevisions = null,
 		private readonly ?NotificationService $notifications = null,
+		private readonly ?DealFulfilmentService $fulfilment = null,
 	) {
 	}
 
@@ -116,6 +117,10 @@ class DealService
 		$deal->setUpdatedAt($now);
 
 		$deal = $this->dealMapper->insert($deal);
+		if ($stage === 'won' && $this->fulfilment !== null) {
+			// SU-FM-04: created directly as won also fulfils (idempotent).
+			$this->fulfilment->createForWonDeal($deal);
+		}
 		$fired = $this->stageSequences->fireForStage($deal, $stage, $actor);
 		$this->timelineService->append($companyId, 'deal.stage', $actor, [
 			'dealId' => (int)$deal->getId(),
@@ -411,6 +416,10 @@ class DealService
 				// Same as changeStage — conflict resolve must not leave open handoffs alive (AC-F-07).
 				$this->cancelOpenDealChecklistItems((int)$stored->getId());
 			}
+			if ($stageFired === 'won' && $this->fulfilment !== null) {
+				// SU-FM-04: same fulfilment creation as changeStage (idempotent).
+				$this->fulfilment->createForWonDeal($stored);
+			}
 			$fired = $this->stageSequences->fireForStage($stored, $stageFired, $actor);
 			$this->timelineService->append((int)$stored->getCompanyId(), 'deal.stage', $actor, [
 				'dealId' => (int)$stored->getId(),
@@ -634,6 +643,83 @@ class DealService
 	}
 
 	/**
+	 * Operator park (AI Revenue Operator FM-02): snooze chase visibility for
+	 * up to 7 days by setting `nextActionSkipUntil`. Distinct from dismissing
+	 * sequence follow-ups — no activity is touched here. Re-parking with the
+	 * same date is a no-op success (natural idempotency). Row-locked write,
+	 * so a concurrent editor cannot lose the park to a stale read.
+	 *
+	 * @throws ValidationException field `skipUntil` (spec FM-02 error shape)
+	 * @throws NotFoundException
+	 */
+	public function parkFollowUp(int $id, string $skipUntilYmd, string $actor, ?int $workspaceId = null): Deal
+	{
+		$today = $this->timeFactory->getDateTime();
+		$skip = DateMath::parseStrictDate(trim($skipUntilYmd));
+		if ($skip === null || $skip->format('Y-m-d') < $today->format('Y-m-d')) {
+			throw ValidationException::field(
+				Constants::ERR_VALIDATION,
+				'skipUntil',
+				$this->l10n->t('Pick a day from today to 7 days ahead.'),
+			);
+		}
+		if (!ChaseLogic::isSkipAllowed($skip, $today)) {
+			throw ValidationException::field(
+				Constants::ERR_VALIDATION,
+				'skipUntil',
+				$this->l10n->t('Skip date cannot be more than 7 days ahead.'),
+			);
+		}
+
+		$stored = null;
+		$ownsTxn = DbTransaction::begin($this->db);
+		try {
+			if (!$this->dealMapper->lockRow($id)) {
+				throw new NotFoundException($this->l10n->t('This deal no longer exists.'));
+			}
+			$deal = $this->dealMapper->findById($id);
+			if ($workspaceId !== null && $workspaceId > 0) {
+				// Uniform-404: a deal whose company lives in another
+				// workspace is indistinguishable from a nonexistent id.
+				$company = $this->companyService->get((int)$deal->getCompanyId());
+				if ((int)($company->getWorkspaceId() ?? 0) !== $workspaceId) {
+					throw new NotFoundException($this->l10n->t('This deal no longer exists.'));
+				}
+			}
+			$current = $deal->getNextActionSkipUntil()?->format('Y-m-d');
+			if ($current === $skip->format('Y-m-d')) {
+				DbTransaction::commit($this->db, $ownsTxn);
+				return $deal;
+			}
+			$deal->setNextActionSkipUntil(new \DateTime($skip->format('Y-m-d')));
+			$deal->setUpdatedAt($this->timeFactory->getDateTime());
+			$stored = $this->dealMapper->update($deal);
+			DbTransaction::commit($this->db, $ownsTxn);
+		} catch (\Throwable $e) {
+			DbTransaction::rollBack($this->db, $ownsTxn);
+			throw $e;
+		}
+
+		$this->timelineService->append((int)$stored->getCompanyId(), 'deal.parked', $actor, [
+			'dealId' => $id,
+			'skipUntil' => $skip->format('Y-m-d'),
+		]);
+		if ($this->entityRevisions !== null) {
+			$company = $this->companyService->get((int)$stored->getCompanyId());
+			$this->entityRevisions->append(
+				(int)($company->getWorkspaceId() ?? 0),
+				'deal',
+				$id,
+				$stored->getUpdatedAt() ?? $this->timeFactory->getDateTime(),
+				$actor,
+				$this->dealConflictSnapshot($stored) + ['_actor' => $actor],
+			);
+		}
+
+		return $stored;
+	}
+
+	/**
 	 * @param array<string, mixed> $extra lostReasonCode, wonReasonCode, lostReason detail
 	 * @return array{deal: Deal, sequencesFired: list<string>}
 	 */
@@ -747,6 +833,12 @@ class DealService
 		if ($stage === 'lost') {
 			// Raw QB avoids circular DI with DealChecklistService → CompanyService → …
 			$this->cancelOpenDealChecklistItems($id);
+		}
+		if ($stage === 'won' && $this->fulfilment !== null) {
+			// SU-FM-04: licence + invoice fulfilment items (humanOnly fence).
+			// Failures propagate — a won deal without its checklist is visible
+			// loudly here rather than silently lost (idempotent on replay).
+			$this->fulfilment->createForWonDeal($deal);
 		}
 		$fired = $this->stageSequences->fireForStage($deal, $stage, $actor);
 		$this->timelineService->append((int)$deal->getCompanyId(), 'deal.stage', $actor, [

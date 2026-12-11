@@ -497,7 +497,7 @@ class ReviewService
 	/**
 	 * @return list<array<string, mixed>>
 	 */
-	public function listItems(int $workspaceId, ?string $status = null, ?string $kind = null, string $q = '', int $limit = 100, bool $includeArchived = false): array
+	public function listItems(int $workspaceId, ?string $status = null, ?string $kind = null, string $q = '', int $limit = 100, bool $includeArchived = false, int $offset = 0): array
 	{
 		if (!$this->db->tableExists('crm_review_item')) {
 			return [];
@@ -509,6 +509,7 @@ class ReviewService
 		}
 
 		$limit = max(1, min(100, $limit));
+		$offset = max(0, $offset);
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from('crm_review_item')
 			->where($qb->expr()->eq('workspace_id', $qb->createNamedParameter($workspaceId, IQueryBuilder::PARAM_INT)));
@@ -546,6 +547,12 @@ class ReviewService
 		// sort still fill the page; date-only queries need an even wider window.
 		$fetchLimit = ReviewSharedMailTriage::fetchWindow($limit, $dateOnlyQuery);
 		$qb->orderBy('id', 'DESC')->setMaxResults($fetchLimit);
+		if ($offset > 0) {
+			// Offset over the stable id-DESC index order (agent/API paging);
+			// post-processing drops may still shorten a page — callers use
+			// senderDomainGroups() for exact bulk id sets.
+			$qb->setFirstResult($offset);
+		}
 		$r = $qb->executeQuery();
 		$catalog = $this->suggestionCatalog($workspaceId, $includeArchived);
 		$rows = [];
@@ -705,38 +712,7 @@ class ReviewService
 	public function assign(int $workspaceId, int $id, int $companyId, ?int $dealId, string $actor): array
 	{
 		$row = $this->requireOpenable($workspaceId, $id);
-		if ($companyId <= 0) {
-			throw ValidationException::field(Constants::ERR_VALIDATION, 'companyId', $this->l10n->t('Pick a company in this workspace.'));
-		}
-		try {
-			$company = $this->companies->get($companyId);
-		} catch (\Throwable) {
-			throw new NotFoundException($this->l10n->t('This company is not in the current workspace.'));
-		}
-		if ((int)$company->getWorkspaceId() !== $workspaceId) {
-			throw new NotFoundException($this->l10n->t('This company is not in the current workspace.'));
-		}
-		$overhead = 1;
-		if ($dealId !== null && $dealId > 0) {
-			$dq = $this->db->getQueryBuilder();
-			$dq->select('id')->from('crm_deal')
-				->where($dq->expr()->eq('id', $dq->createNamedParameter($dealId, IQueryBuilder::PARAM_INT)))
-				->andWhere($dq->expr()->eq('company_id', $dq->createNamedParameter($companyId, IQueryBuilder::PARAM_INT)))
-				->setMaxResults(1);
-			$dr = $dq->executeQuery();
-			$ok = $dr->fetch() !== false;
-			$dr->closeCursor();
-			if (!$ok) {
-				throw ValidationException::field(
-					Constants::ERR_DEAL_NOT_IN_COMPANY,
-					'dealId',
-					$this->l10n->t('Pick a deal that belongs to this company.'),
-				);
-			}
-			$overhead = 0;
-		} else {
-			$dealId = null;
-		}
+		['dealId' => $dealId, 'overhead' => $overhead] = $this->validateAssignTarget($workspaceId, $companyId, $dealId);
 
 		$now = $this->timeFactory->getDateTime()->format('Y-m-d H:i:s');
 		$qb = $this->db->getQueryBuilder();
@@ -786,6 +762,208 @@ class ReviewService
 		$fresh = $this->requireRow($workspaceId, $id);
 
 		return $this->serialize($fresh);
+	}
+
+	/**
+	 * Shared assign-target validation (single assign, bulk assign, reassign):
+	 * company must exist in the workspace; a dealId, when given, must belong
+	 * to that company. Returns the normalized dealId (null when overhead)
+	 * and the overhead flag (1 without a deal, 0 with one).
+	 *
+	 * @return array{dealId: ?int, overhead: int}
+	 */
+	private function validateAssignTarget(int $workspaceId, int $companyId, ?int $dealId): array
+	{
+		if ($companyId <= 0) {
+			throw ValidationException::field(Constants::ERR_VALIDATION, 'companyId', $this->l10n->t('Pick a company in this workspace.'));
+		}
+		try {
+			$company = $this->companies->get($companyId);
+		} catch (\Throwable) {
+			throw new NotFoundException($this->l10n->t('This company is not in the current workspace.'));
+		}
+		if ((int)$company->getWorkspaceId() !== $workspaceId) {
+			throw new NotFoundException($this->l10n->t('This company is not in the current workspace.'));
+		}
+		if ($dealId !== null && $dealId > 0) {
+			$dq = $this->db->getQueryBuilder();
+			$dq->select('id')->from('crm_deal')
+				->where($dq->expr()->eq('id', $dq->createNamedParameter($dealId, IQueryBuilder::PARAM_INT)))
+				->andWhere($dq->expr()->eq('company_id', $dq->createNamedParameter($companyId, IQueryBuilder::PARAM_INT)))
+				->setMaxResults(1);
+			$dr = $dq->executeQuery();
+			$ok = $dr->fetch() !== false;
+			$dr->closeCursor();
+			if (!$ok) {
+				throw ValidationException::field(
+					Constants::ERR_DEAL_NOT_IN_COMPANY,
+					'dealId',
+					$this->l10n->t('Pick a deal that belongs to this company.'),
+				);
+			}
+
+			return ['dealId' => $dealId, 'overhead' => 0];
+		}
+
+		return ['dealId' => null, 'overhead' => 1];
+	}
+
+	/**
+	 * Assign many open Assign items to one company in a single request
+	 * (agent/API bulk triage — mirrors discardBulk semantics: per-item
+	 * results, race-closed items skipped, validation failures reported).
+	 * The company target is validated once up front so a bad target fails
+	 * before any item is touched. Partial success is possible and reported
+	 * via assigned/skipped/failed counters.
+	 *
+	 * @param list<mixed> $ids
+	 * @return array{
+	 *   assigned: int,
+	 *   skipped: int,
+	 *   failed: int,
+	 *   ids: list<int>,
+	 *   errors: list<array{id: int, message: string}>
+	 * }
+	 */
+	public function assignBulk(int $workspaceId, array $ids, int $companyId, string $actor): array
+	{
+		$normalized = self::normalizeDiscardBulkIds($ids);
+		if ($normalized === []) {
+			throw ValidationException::field(
+				Constants::ERR_VALIDATION,
+				'ids',
+				$this->l10n->t('Select at least one item to assign.'),
+			);
+		}
+		if (count($normalized) > Constants::REVIEW_ASSIGN_BULK_MAX) {
+			throw ValidationException::field(
+				Constants::ERR_BULK_TOO_LARGE,
+				'ids',
+				$this->l10n->t('Select 1–%s items to assign.', [(string)Constants::REVIEW_ASSIGN_BULK_MAX]),
+			);
+		}
+		$this->validateAssignTarget($workspaceId, $companyId, null);
+
+		$assigned = 0;
+		$skipped = 0;
+		$failed = 0;
+		$done = [];
+		$errors = [];
+		foreach ($normalized as $id) {
+			try {
+				$this->assign($workspaceId, $id, $companyId, null, $actor);
+				$assigned++;
+				$done[] = $id;
+			} catch (NotFoundException | ConflictException) {
+				$skipped++;
+			} catch (ValidationException $e) {
+				$failed++;
+				if (count($errors) < 5) {
+					$errors[] = [
+						'id' => $id,
+						'message' => $e->getMessage(),
+					];
+				}
+			}
+		}
+
+		if ($assigned < 1 && $failed > 0) {
+			$first = $errors[0]['message'] ?? $this->l10n->t('Could not assign the selected items.');
+			throw new ValidationException(Constants::ERR_VALIDATION, $first);
+		}
+
+		return [
+			'assigned' => $assigned,
+			'skipped' => $skipped,
+			'failed' => $failed,
+			'ids' => $done,
+			'errors' => $errors,
+		];
+	}
+
+	/**
+	 * Move an already-assigned Assign item to another company (correcting a
+	 * mis-file — e.g. vendor invoice that belongs to the end customer).
+	 * Item + underlying mail index row move atomically: the mail is first
+	 * un-matched from the old company, then triaged onto the new one; any
+	 * failure rolls the whole move back.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function reassign(int $workspaceId, int $id, int $companyId, ?int $dealId, string $actor): array
+	{
+		$row = $this->requireRow($workspaceId, $id);
+		if ((string)$row['status'] !== 'assigned') {
+			throw ValidationException::field(
+				Constants::ERR_VALIDATION,
+				'status',
+				$this->l10n->t('Only assigned review items can be reassigned.'),
+			);
+		}
+		['dealId' => $dealId, 'overhead' => $overhead] = $this->validateAssignTarget($workspaceId, $companyId, $dealId);
+		$previousCompanyId = (int)($row['company_id'] ?? 0);
+
+		$mailId = 0;
+		if (self::isMailSourceKind((string)$row['source_kind'])) {
+			$ref = json_decode((string)$row['source_ref'], true);
+			$mailId = (int)(is_array($ref) ? ($ref['mailMsgId'] ?? 0) : 0);
+		}
+
+		$now = $this->timeFactory->getDateTime()->format('Y-m-d H:i:s');
+		$this->db->beginTransaction();
+		try {
+			if ($mailId > 0) {
+				$this->mailbox->triageReopenMatched($mailId, $workspaceId);
+			}
+			$qb = $this->db->getQueryBuilder();
+			$affected = $qb->update('crm_review_item')
+				->set('company_id', $qb->createNamedParameter($companyId, IQueryBuilder::PARAM_INT))
+				->set('deal_id', $dealId !== null
+					? $qb->createNamedParameter($dealId, IQueryBuilder::PARAM_INT)
+					: $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
+				->set('overhead', $qb->createNamedParameter($overhead, IQueryBuilder::PARAM_INT))
+				->set('assigned_by', $qb->createNamedParameter($actor))
+				->set('assigned_at', $qb->createNamedParameter($now))
+				->set('updated_at', $qb->createNamedParameter($now))
+				->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+				->andWhere($qb->expr()->eq('workspace_id', $qb->createNamedParameter($workspaceId, IQueryBuilder::PARAM_INT)))
+				->andWhere($qb->expr()->eq('status', $qb->createNamedParameter('assigned')))
+				->executeStatement();
+			if ($affected < 1) {
+				throw new ConflictException($this->l10n->t('Someone else changed this review item. Reload and try again.'));
+			}
+			if ($mailId > 0) {
+				$this->mailbox->triageAssign($mailId, $workspaceId, $companyId);
+			}
+			$this->db->commit();
+		} catch (\Throwable $e) {
+			if ($this->db->inTransaction()) {
+				$this->db->rollBack();
+			}
+			throw $e;
+		}
+
+		if ($this->timeline !== null) {
+			try {
+				$this->timeline->append($companyId, 'review.reassigned', $actor, [
+					'reviewItemId' => $id,
+					'previousCompanyId' => $previousCompanyId,
+					'dealId' => $dealId,
+					'overhead' => $overhead === 1,
+					'sourceKind' => (string)$row['source_kind'],
+				]);
+			} catch (\Throwable) {
+				// Move already committed; never fail the response on audit write.
+			}
+		}
+
+		$this->ensurePersonStubFromAssign($row, $companyId, $actor);
+
+		$fresh = $this->requireRow($workspaceId, $id);
+		$out = $this->serialize($fresh);
+		$out['_reassignedFrom'] = $previousCompanyId;
+
+		return $out;
 	}
 
 	/**
@@ -1198,6 +1376,106 @@ class ReviewService
 	}
 
 	/**
+	 * Extract the sender email domain from a mail source ref (envelope
+	 * `from` is the field the sync writes; bare addresses and
+	 * "Name <addr@domain>" display forms both occur). Null when the ref
+	 * carries no sender address (non-mail kinds, header-less rows).
+	 *
+	 * @param array<string, mixed> $ref
+	 */
+	public static function extractSenderDomain(array $ref): ?string
+	{
+		foreach (['from', 'fromAddr', 'from_addr', 'sender'] as $key) {
+			$raw = $ref[$key] ?? null;
+			if (!is_string($raw) || trim($raw) === '') {
+				continue;
+			}
+			if (preg_match('/@([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/i', $raw, $m) === 1) {
+				return strtolower($m[1]);
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Group open Assign items by sender domain (agent/API bulk triage:
+	 * one call yields every domain, its count and its item ids, so a
+	 * whole domain can be company-created + assign-bulked at once).
+	 * Lightweight by design — no suggestion catalog, no mailbox sync
+	 * repair; internal forwards without a sender domain land in the
+	 * null-domain bucket. Scan is capped; `truncated` flags overflow.
+	 *
+	 * @return array{
+	 *   groups: list<array{domain: ?string, count: int, ids: list<int>, idsTruncated: bool}>,
+	 *   total: int,
+	 *   truncated: bool
+	 * }
+	 */
+	public function senderDomainGroups(int $workspaceId, ?string $kind = null, ?string $status = null): array
+	{
+		if (!$this->db->tableExists('crm_review_item')) {
+			return ['groups' => [], 'total' => 0, 'truncated' => false];
+		}
+		$this->wakeSnoozed($workspaceId);
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id', 'source_kind', 'source_ref')
+			->from('crm_review_item')
+			->where($qb->expr()->eq('workspace_id', $qb->createNamedParameter($workspaceId, IQueryBuilder::PARAM_INT)));
+		if ($status !== null && $status !== '') {
+			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
+		} else {
+			$qb->andWhere($qb->expr()->in('status', $qb->createNamedParameter(
+				['open', 'follow_up', 'snoozed'],
+				IQueryBuilder::PARAM_STR_ARRAY,
+			)));
+		}
+		$kindFilter = self::resolveKindFilter($kind);
+		if ($kindFilter !== null && count($kindFilter) === 1) {
+			$qb->andWhere($qb->expr()->eq('source_kind', $qb->createNamedParameter($kindFilter[0])));
+		} elseif ($kindFilter !== null && $kindFilter !== []) {
+			$qb->andWhere($qb->expr()->in(
+				'source_kind',
+				$qb->createNamedParameter($kindFilter, IQueryBuilder::PARAM_STR_ARRAY),
+			));
+		}
+		$qb->orderBy('id', 'DESC')->setMaxResults(5001);
+		$r = $qb->executeQuery();
+
+		$groups = [];
+		$total = 0;
+		while ($row = $r->fetch()) {
+			$total++;
+			$ref = json_decode((string)$row['source_ref'], true);
+			$domain = self::extractSenderDomain(is_array($ref) ? $ref : []);
+			$key = $domain ?? '';
+			if (!isset($groups[$key])) {
+				$groups[$key] = ['domain' => $domain, 'count' => 0, 'ids' => [], 'idsTruncated' => false];
+			}
+			$groups[$key]['count']++;
+			if (count($groups[$key]['ids']) < 500) {
+				$groups[$key]['ids'][] = (int)$row['id'];
+			} else {
+				$groups[$key]['idsTruncated'] = true;
+			}
+		}
+		$r->closeCursor();
+
+		$list = array_values($groups);
+		usort($list, static function (array $a, array $b): int {
+			$cmp = $b['count'] <=> $a['count'];
+			if ($cmp !== 0) {
+				return $cmp;
+			}
+
+			return strcmp((string)($a['domain'] ?? ''), (string)($b['domain'] ?? ''));
+		});
+
+		return ['groups' => $list, 'total' => $total, 'truncated' => $total > 5000];
+	}
+
+	/**
 	 * Manager force-reopen of a terminal Assign item (GNQ §5.3).
 	 *
 	 * @return array<string, mixed>
@@ -1247,6 +1525,13 @@ class ReviewService
 		}
 
 		if ($mailId > 0) {
+			if ((string)$row['status'] === 'assigned') {
+				// Un-file the mail from its company so Assign can triage it
+				// again (restoreDiscardedMessage only covers discarded rows;
+				// without this the mail stays matched to the old company and
+				// triageAssign would refuse the next assign).
+				$this->mailbox->triageReopenMatched($mailId, $workspaceId);
+			}
 			$this->mailbox->restoreDiscardedMessage($workspaceId, $mailId);
 		}
 

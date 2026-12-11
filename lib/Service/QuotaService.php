@@ -37,6 +37,54 @@ use OCP\IL10N;
 // unique-conflict:ok — the flagged writes run through hoursMapper on a non-unique-indexed table; company/remlog mapper references are reads.
 class QuotaService
 {
+	/** SU-FM-09 locked partner capacity caps (advisory meter only). */
+	public const PARTNER_HOURS_CAP = 120;
+	public const PARTNER_PREMIUM_CAP = 3;
+	/** Premium marker in productCode/label/notes (codes like CP-PREM-Y1). */
+	public const PARTNER_PREMIUM_MARKER = 'CP-PREM';
+
+	/**
+	 * SU-FM-09 partner capacity meter (pure).
+	 *
+	 * Sold hours = Σ annualised quotaMinutes/60 over the given active
+	 * partner agreements (annualisation reuses the RO-FM-01 rule:
+	 * terms >400d scale to a 365d year). Premium slots = agreements whose
+	 * productCode, label or notes carry the CP-PREM marker. The meter is
+	 * advisory — `overCap` only drives the warning line, never a block.
+	 *
+	 * @param list<array{quotaMinutes:int, productCode?:string, label?:string, notes?:?string, startsYmd?:?string, validYmd?:?string}> $entries
+	 * @return array{soldHours:float, premiumCount:int, overCap:bool, hoursCap:int, premiumCap:int}
+	 */
+	public static function partnerCapacityMeter(array $entries): array
+	{
+		$totalMinutes = 0;
+		$premiumCount = 0;
+		foreach ($entries as $entry) {
+			$minutes = max(0, (int)($entry['quotaMinutes'] ?? 0));
+			if ($minutes > 0) {
+				[$annualised] = RevenueLogic::annualisedCents(
+					$minutes,
+					isset($entry['startsYmd']) && is_string($entry['startsYmd']) ? $entry['startsYmd'] : null,
+					isset($entry['validYmd']) && is_string($entry['validYmd']) ? $entry['validYmd'] : null,
+				);
+				$totalMinutes += $annualised;
+			}
+			$haystack = (string)($entry['productCode'] ?? '') . "\n"
+				. (string)($entry['label'] ?? '') . "\n"
+				. (string)($entry['notes'] ?? '');
+			if (stripos($haystack, self::PARTNER_PREMIUM_MARKER) !== false) {
+				$premiumCount++;
+			}
+		}
+		$soldHours = round($totalMinutes / 60.0, 1);
+		return [
+			'soldHours' => $soldHours,
+			'premiumCount' => $premiumCount,
+			'overCap' => $soldHours > self::PARTNER_HOURS_CAP || $premiumCount > self::PARTNER_PREMIUM_CAP,
+			'hoursCap' => self::PARTNER_HOURS_CAP,
+			'premiumCap' => self::PARTNER_PREMIUM_CAP,
+		];
+	}
 	public function __construct(
 		private readonly HoursMapper $hoursMapper,
 		private readonly AgreementMapper $agreementMapper,
@@ -381,6 +429,29 @@ class QuotaService
 		}
 
 		return true;
+	}
+
+	/**
+	 * Money-page partner-panel state (RO-FM-09) — pure mapping over one
+	 * quota row. Keys are locale-invariant; the template translates.
+	 * `percent >= 80` mirrors the existing quota-alert threshold semantics.
+	 *
+	 * @return 'upgrade'|'renewal_risk'|'on_track'
+	 */
+	public static function partnerPanelState(float $percent, ?\DateTimeInterface $validUntil, \DateTimeInterface $today): string
+	{
+		if ($percent >= 80.0) {
+			return 'upgrade';
+		}
+		if ($percent <= 50.0 && $validUntil !== null) {
+			$horizon = \DateTimeImmutable::createFromFormat('!Y-m-d', $today->format('Y-m-d'));
+			$valid = \DateTimeImmutable::createFromFormat('!Y-m-d', $validUntil->format('Y-m-d'));
+			if ($horizon !== false && $valid !== false && $valid <= $horizon->modify('+90 days')) {
+				return 'renewal_risk';
+			}
+		}
+
+		return 'on_track';
 	}
 
 	/**

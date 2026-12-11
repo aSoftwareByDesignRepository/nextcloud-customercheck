@@ -62,6 +62,9 @@ if (!$crmListFragment) {
 	</section>
 	</div>
 <?php endif; ?>
+	<?php if (!$crmListFragment): ?>
+		<?php include __DIR__ . '/common/money-revenue.php'; ?>
+	<?php endif; ?>
 	<div data-crm-filter-swap="main" id="crm-money-results" data-crm-filter-empty="<?php p($l->t('Nothing in this group')); ?>" data-crm-filter-done="<?php p($l->t('List updated.')); ?>" data-crm-filter-failed="<?php p($l->t('Could not update the list. Try again.')); ?>">
 	<?php
 	$sections = [

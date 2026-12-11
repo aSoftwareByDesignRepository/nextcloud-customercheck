@@ -22,6 +22,7 @@ use OCA\CustomerCheck\Service\MailRelatedService;
 use OCA\CustomerCheck\Service\MoneyService;
 use OCA\CustomerCheck\Service\PersonService;
 use OCA\CustomerCheck\Service\ProductCodeRegistry;
+use OCA\CustomerCheck\Service\PulseService;
 use OCA\CustomerCheck\Service\QuotaService;
 use OCA\CustomerCheck\Service\SettingsService;
 use OCA\CustomerCheck\Service\TimelineService;
@@ -87,6 +88,7 @@ class PageController extends Controller
 		private readonly IL10N $l10n,
 		private readonly IFactory $l10nFactory,
 		private readonly ITimeFactory $timeFactory,
+		private readonly ?PulseService $pulse = null,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -1026,11 +1028,23 @@ class PageController extends Controller
 		$state = trim((string)$this->request->getParam('state', ''));
 		$wsId = $this->resolvedWorkspaceId();
 		// Workspace scope is mandatory — never blend foreign-book € (§3.3 / §15.3 / §20).
+		$listable = ListWorkspaceGuard::isListable($wsId);
 		$overview = $this->money->overview(
 			200,
 			$state !== '' ? $state : null,
 			ListWorkspaceGuard::isListable($wsId) ? $wsId : 0,
 		);
+		// RO-FM-02/06/09: revenue strip + funnel + partner panel above the
+		// existing invoice buckets (IA order §11). All fail-closed on ws ≤ 0.
+		$revenue = $this->money->revenueSummary($listable ? $wsId : 0);
+		$funnel = ($listable && $this->pulse !== null) ? $this->pulse->funnel($wsId) : null;
+		$partnerPanel = $listable ? $this->partnerPanelRows($wsId) : ['rows' => [], 'total' => 0, 'capacity' => ['soldHours' => 0.0, 'premiumCount' => 0, 'overCap' => false]];
+		// SU-FM-05 cash tile (IC v4 only — absent entirely otherwise, NN-02)
+		// and SU-FM-06 usage panel (below the partner panel, spec order).
+		$cash = $listable ? $this->cashPanelData() : null;
+		$usagePanel = $listable
+			? $this->usagePanelRows($wsId)
+			: ['rows' => [], 'withData' => 0, 'totalProducts' => 0, 'muted' => false];
 		return $this->listPageResponse('money', $this->mergeListPageParams(
 			'money',
 			$this->l10n->t('Money'),
@@ -1038,8 +1052,163 @@ class PageController extends Controller
 			[
 				'overview' => $overview,
 				'filterState' => $state,
+				'revenue' => $revenue,
+				'funnel' => $funnel,
+				'partnerRows' => $partnerPanel['rows'],
+				'partnerTotal' => $partnerPanel['total'],
+				'partnerCapacity' => $partnerPanel['capacity'],
+				'cash' => $cash,
+				'usagePanel' => $usagePanel,
 			],
 		));
+	}
+
+	/**
+	 * RO-FM-09 partner-panel rows: quota overview sorted percent-desc,
+	 * capped at 25 rendered rows; `total` stays the full count.
+	 * SU-FM-09: includes capacity meter (sold hours vs 120h cap, premium count vs 3).
+	 *
+	 * @return array{rows: list<array<string, mixed>>, total: int, capacity: array{soldHours: float, premiumCount: int, overCap: bool}}
+	 */
+	private function partnerPanelRows(int $workspaceId): array
+	{
+		$overview = $this->quota->partnerQuotaOverview($workspaceId);
+		usort($overview, static fn (array $a, array $b): int
+			=> ((float)$b['percent']) <=> ((float)$a['percent']));
+		$labels = [];
+		foreach ($this->productCodes->listAll() as $row) {
+			$labels[(string)$row['code']] = (string)$row['label'];
+		}
+		$today = $this->timeFactory->getDateTime();
+		$rows = [];
+		$capacityEntries = [];
+		foreach ($overview as $entry) {
+			$agreement = $entry['agreement'];
+			$code = trim((string)$agreement->getProductCode());
+			$name = '';
+			try {
+				$name = (string)$this->companies->get((int)$agreement->getCompanyId())->getName();
+			} catch (\Throwable) {
+				$name = '';
+			}
+			$validUntil = $agreement->getValidUntil();
+			$rows[] = [
+				'companyId' => (int)$agreement->getCompanyId(),
+				'companyName' => $name,
+				'productCode' => $code !== '' ? $code : 'custom',
+				'productLabel' => $labels[$code] ?? ($code !== '' ? $code : 'custom'),
+				'percent' => (float)$entry['percent'],
+				'validUntilYmd' => $validUntil?->format('Y-m-d'),
+				'state' => QuotaService::partnerPanelState((float)$entry['percent'], $validUntil, $today),
+			];
+			// SU-FM-09: capacity entries (overview already holds active agreements only)
+			$capacityEntries[] = [
+				'quotaMinutes' => (int)$entry['quotaMinutes'],
+				'productCode' => $code,
+				'label' => (string)($agreement->getLabel() ?? ''),
+				'notes' => $agreement->getNotes(),
+				'startsYmd' => $agreement->getStartsAt()?->format('Y-m-d'),
+				'validYmd' => $validUntil?->format('Y-m-d'),
+			];
+		}
+
+		$capacity = QuotaService::partnerCapacityMeter($capacityEntries);
+
+		return ['rows' => array_slice($rows, 0, 25), 'total' => count($rows), 'capacity' => $capacity];
+	}
+
+	/**
+	 * SU-FM-05: cash aggregates from InvoiceCheck v4, or null when IC v4 is
+	 * absent/failing (tile absent entirely — never invented zeros, NN-02).
+	 *
+	 * @return array{paid12mCents:int,partiallyPaidCents:int,invoiceCount:int,currency:string,aging:array<string,mixed>,overdueTotalCents:int,overdueTotalCount:int}|null
+	 */
+	private function cashPanelData(): ?array
+	{
+		if (!$this->facades->invoicecheckCashV4()) {
+			return null;
+		}
+		try {
+			$facadeClass = \OCA\CustomerCheck\Integration\SiblingFacadeContracts::INVOICE_CHECK_FACADE;
+			if (!class_exists($facadeClass)) {
+				return null;
+			}
+			$facade = \OC::$server->get($facadeClass);
+			$to = new \DateTimeImmutable('today');
+			$paid = $facade->summarizePaidByPeriod($to->modify('-12 months'), $to);
+			$aging = $facade->summarizeOverdueAging($to);
+			return [
+				'paid12mCents' => (int)($paid['paidCents'] ?? 0),
+				'partiallyPaidCents' => (int)($paid['partiallyPaidCents'] ?? 0),
+				'invoiceCount' => (int)($paid['invoiceCount'] ?? 0),
+				'currency' => (string)($paid['currency'] ?? 'EUR'),
+				'aging' => is_array($aging['buckets'] ?? null) ? $aging['buckets'] : [],
+				'overdueTotalCents' => (int)($aging['totalCents'] ?? 0),
+				'overdueTotalCount' => (int)($aging['totalCount'] ?? 0),
+			];
+		} catch (\Throwable) {
+			return null;
+		}
+	}
+
+	/**
+	 * SU-FM-06: "Usage & expansion" rows — one per agreement product with a
+	 * `check.usage` signal. Products without a signal are omitted
+	 * (provider-mute) and counted in the footer; when products exist but
+	 * none answered, `muted` renders the unavailable line (AC-6.4).
+	 *
+	 * @return array{rows:list<array<string,mixed>>,withData:int,totalProducts:int,muted:bool}
+	 */
+	private function usagePanelRows(int $workspaceId): array
+	{
+		$empty = ['rows' => [], 'withData' => 0, 'totalProducts' => 0, 'muted' => false];
+		try {
+			$agreements = $this->agreements->search(['workspaceId' => $workspaceId, 'status' => 'active'], 1000);
+		} catch (\Throwable) {
+			return $empty;
+		}
+		$labels = [];
+		foreach ($this->productCodes->listAll() as $row) {
+			$labels[(string)$row['code']] = (string)$row['label'];
+		}
+		$today = $this->timeFactory->getDateTime();
+		$byProduct = [];
+		foreach ($agreements as $a) {
+			$code = mb_strtolower(trim((string)$a->getProductCode()));
+			if ($code === '') {
+				$code = 'custom';
+			}
+			$validUntil = $a->getValidUntil();
+			if (!isset($byProduct[$code]) || ($validUntil !== null && ($byProduct[$code]['validUntil'] === null || $validUntil < $byProduct[$code]['validUntil']))) {
+				$byProduct[$code]['validUntil'] = $validUntil ?? ($byProduct[$code]['validUntil'] ?? null);
+			}
+			$byProduct[$code]['count'] = ($byProduct[$code]['count'] ?? 0) + 1;
+		}
+		$rows = [];
+		foreach ($byProduct as $code => $info) {
+			$usage = $this->facades->usageSummaryFor($code);
+			if ($usage === null) {
+				continue;
+			}
+			$validUntil = $info['validUntil'] ?? null;
+			$rows[] = [
+				'productCode' => $code,
+				'productLabel' => $labels[$code] ?? $code,
+				'activeActors30d' => (int)$usage['activeActors30d'],
+				'entitiesCreated30d' => (int)$usage['entitiesCreated30d'],
+				'seatsLicensed' => $usage['seatsLicensed'],
+				'seatsAssigned' => $usage['seatsAssigned'],
+				'validUntilYmd' => $validUntil?->format('Y-m-d'),
+				'flag' => FacadeProbeService::usageFlag($usage['seatsAssigned'], $usage['seatsLicensed'], (int)$usage['activeActors30d'], $validUntil, $today),
+			];
+		}
+		$total = count($byProduct);
+		return [
+			'rows' => $rows,
+			'withData' => count($rows),
+			'totalProducts' => $total,
+			'muted' => $total > 0 && $rows === [],
+		];
 	}
 
 	#[NoAdminRequired]

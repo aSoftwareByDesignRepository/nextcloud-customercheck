@@ -5,6 +5,85 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.10.0 - 2026-12-11
+
+### Added
+
+- AI Revenue Operator (OP slice): agent tool `crm_park_deal_followup`
+  parks a deal's follow-up visibility for up to 7 days
+  (`customercheck:deals:write`, risk 2, confirm required); completing an
+  activity via the agent may carry a closed-set `outcome` code, stored as
+  the first details line `outcome:<code>` (human completion unchanged)
+- Test licences: sales-log imports marked `isTest` now carry the
+  `Demo · ` label prefix and a `test-license` notes marker, gated to
+  rows with a contact email and outside the operator exclusion list;
+  `occ customercheck:mark-test-licences` backfills already-imported rows
+  (dry-run by default, `--confirm-reviewed` to apply, aborts on an empty
+  facade). Chase queue gains `demo_expiring` / `demo_silent` reasons
+- Agent tool `crm_get_followup_outcomes` (`customercheck:revenue:read`):
+  counts-only follow-up outcome aggregates (by outcome code and deal
+  stage, window clamped to 7–90 days, no personal data)
+- Chase demo rows may carry `usageKnown` / `usageSilent` flags from the
+  suite `check.usage` probe (AZC + DeskCheck pilots) when a sibling
+  facade answers; absence or failure falls back to date-only behaviour
+
+### Fixed
+
+- Website-order import no longer stalls in `needs_decision`: the FM-10
+  email-domain variant pool treated a shared reserved fixture domain
+  (e.g. `@example.test`) as "same company" evidence. RFC 6761 reserved
+  domains can never be a real company domain and are now excluded from
+  variant signalling, so unrelated rows create cleanly again.
+
+## 1.9.0 - 2026-12-11
+
+### Added
+
+- Revenue overview on the Money page: recurring revenue (ARR) from active
+  agreements with per-product breakdown (share, active agreements,
+  customers, per-customer, started in 12 months, renewals in 90 days),
+  agreements started in the last 12 months, renewals due in the next
+  90 days, and an expired-not-renewed warning tile with drilldown lists
+  (capped at 15 rows; totals always cover the full set). A pipeline &
+  losses card (12 months) shows win rate, lost reasons, lead sources and
+  open pipeline by stage, and a partner-packages panel flags quota
+  upgrade and renewal-risk states
+- Additive Pulse metrics: `arrCents`, `renewals90dCents`,
+  `expiredNotRenewed90dCents/Count` and `weightedPipelineCents`
+  (forecast-bucket weighted open pipeline)
+- Agent tool `crm_get_revenue_summary` (`customercheck:revenue:read`):
+  aggregates-only revenue summary — totals and per-product rows, no
+  company names or agreement-level rows
+- Companion endpoints and signals: `GET revenue-glance` feeds the Today
+  revenue strip (ARR + renewals in 30 days, amounts only inside the
+  unlocked app — the home-screen widget stays counts-only); the quota-80
+  partner alert now pushes to enrolled devices, and the weekly digest
+  gains an expired-not-renewed leak line when (and only when) value leaked
+
+## 1.8.0 - 2026-12-10
+
+### Added
+
+- Agent/API mail-triage surface: review tools in the MCP manifest
+  (list review items with limit/offset paging, sender-domain groups,
+  assign, bulk assign, reassign, reopen/unassign, mail body preview)
+  under new `customercheck:review:read|write` scopes; the web review
+  and preview endpoints now resolve scoped agent tokens
+- `GET review/groups` endpoint grouping open Assign items by sender
+  domain with counts and item ids for bulk triage
+- bulk assign endpoint (max 100 items, per-item partial-success report)
+- agent revenue-read tools under new `customercheck:revenue:read` scope:
+  reason-coded chase queue (incl. manager-gated workspace-wide `scope=all`),
+  weekly brief (commitments + honest cash calendar) and revenue pulse —
+  the read side of the AI follow-up operator loop (demo/quote/lead chases
+  prepared as activities, sent by a human, outcomes coded on completion)
+
+### Fixed
+
+- reopening an assigned mail item now un-matches the underlying message
+  from its company, so Assign can triage it again (previously the mail
+  stayed matched and the next assign was refused)
+
 ## 1.7.0 - 2026-12-03
 
 ### Added

@@ -117,6 +117,8 @@
       close_overdue: t('Close date overdue'),
       no_next_action: t('No next action'),
       quote_followup_due: t('Quote follow-up due'),
+      demo_expiring: t('Demo expiring soon'),
+      demo_silent: t('Demo gone quiet'),
       close_this_week: t('Closing this week'),
       stale_stage: t('Stage went stale'),
       unowned: t('No owner'),

@@ -69,7 +69,7 @@ final class ReviewMailSecurityHardeningContractTest extends TestCase
 		$svc = (string)file_get_contents(dirname(__DIR__, 2) . '/lib/Service/ReviewService.php');
 		$start = strpos($svc, 'public function reopen(int $workspaceId, int $id, string $actor)');
 		$this->assertNotFalse($start);
-		$chunk = substr($svc, (int)$start, 2200);
+		$chunk = substr($svc, (int)$start, 3000);
 		$remotePos = strpos($chunk, 'isRemoteDeleted');
 		$updatePos = strpos($chunk, "->update('crm_review_item')");
 		$this->assertNotFalse($remotePos);
@@ -81,6 +81,9 @@ final class ReviewMailSecurityHardeningContractTest extends TestCase
 		);
 		$this->assertStringContainsString('cannot be reopened', $chunk);
 		$this->assertStringContainsString('restoreDiscardedMessage', $chunk);
+		// Reopen doubles as unassign: assigned mail must be un-matched from
+		// its company so Assign can triage it again.
+		$this->assertStringContainsString('triageReopenMatched', $chunk);
 	}
 
 	public function testMarkRemoteDeletedClearsMatchAndSkipsAlreadyPurged(): void

@@ -6,8 +6,10 @@ namespace OCA\CustomerCheck\Service;
 
 use OCA\CustomerCheck\Constants;
 use OCA\CustomerCheck\Db\ActivityMapper;
+use OCA\CustomerCheck\Db\AgreementMapper;
 use OCA\CustomerCheck\Db\CompanyMapper;
 use OCA\CustomerCheck\Db\DealMapper;
+use OCA\CustomerCheck\Db\EmailTouchMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 
@@ -25,6 +27,13 @@ class ChaseService
 		private readonly OooCoverService $oooCover,
 		private readonly ITimeFactory $timeFactory,
 		private readonly IL10N $l10n,
+		// FM-04/FM-07 enrichment deps — optional so existing constructions
+		// (unit tests) keep working; NC DI resolves them in production,
+		// and a lazy server lookup covers DI gaps. Absent = no demo
+		// enrichment (safe direction: silence, never false chase).
+		private readonly ?AgreementMapper $agreements = null,
+		private readonly ?FacadeProbeService $facades = null,
+		private readonly ?EmailTouchMapper $emailTouches = null,
 	) {
 	}
 
@@ -57,6 +66,7 @@ class ChaseService
 			$owner = (string)($deal->getOwnerUserId() ?? '');
 			$openDated = $this->hasOpenDatedActivity((int)$deal->getId());
 			$healthy = ChaseLogic::isHealthy($openDated, $deal->getNextActionSkipUntil(), $today);
+			$demo = $this->demoContext((int)$deal->getCompanyId());
 			$payload = [
 				'stage' => (string)$deal->getStage(),
 				'ownerUserId' => $deal->getOwnerUserId(),
@@ -68,6 +78,9 @@ class ChaseService
 				'healthy' => $healthy,
 				'staleDays' => $this->dealService->staleDealDays(),
 				'stuckChaseDays' => $stuckChaseDays,
+				'testLicenseValidUntil' => $demo['validUntil'],
+				'hasPaidAgreementForProduct' => $demo['hasPaid'],
+				'lastTouchAt' => $demo['lastTouchAt'],
 			];
 			$reasons = ChaseLogic::reasons($payload, $today);
 			if ($reasons === []) {
@@ -79,6 +92,23 @@ class ChaseService
 			$row['chaseReasons'] = $reasons;
 			$row['primaryReason'] = $reasons[0];
 			$row['healthy'] = $healthy;
+			// FM-07 usage flags on demo rows only (flags only, no UI, no
+			// timestamps/person fields). Probe failure folds to unknown.
+			if ($demo['validUntil'] !== null
+				&& (in_array('demo_expiring', $reasons, true) || in_array('demo_silent', $reasons, true))
+			) {
+				$summary = null;
+				try {
+					$facades = $this->facades();
+					$summary = $facades !== null ? $facades->usageSummaryFor($demo['productCode']) : null;
+				} catch (\Throwable) {
+					$summary = null;
+				}
+				$row['usageKnown'] = $summary !== null;
+				$row['usageSilent'] = $summary !== null
+					&& (int)$summary['activeActors30d'] === 0
+					&& (int)$summary['entitiesCreated30d'] === 0;
+			}
 			$byOwner[$owner][] = $row;
 		}
 
@@ -122,7 +152,36 @@ class ChaseService
 				$out[] = $row;
 			}
 		}
-		usort($out, static function (array $a, array $b): int {
+		return $this->sortChaseRows($out);
+	}
+
+	/**
+	 * Workspace-wide chase queue, flattened + severity-sorted (AI operator /
+	 * manager view — every owner's follow-ups in one list, unowned included).
+	 * Authorization (who may see all owners' rows) stays in the controller.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	public function workspaceChase(int $workspaceId, ?\DateTimeInterface $today = null): array
+	{
+		$out = [];
+		foreach ($this->chaseByOwnerForWorkspace($workspaceId, $today) as $owner => $rows) {
+			foreach ($rows as $row) {
+				$row['ownerUserId'] = (string)($row['ownerUserId'] ?? $owner);
+				$out[] = $row;
+			}
+		}
+
+		return $this->sortChaseRows($out);
+	}
+
+	/**
+	 * @param list<array<string, mixed>> $rows
+	 * @return list<array<string, mixed>>
+	 */
+	private function sortChaseRows(array $rows): array
+	{
+		usort($rows, static function (array $a, array $b): int {
 			$order = array_flip(ChaseLogic::REASON_SEVERITY);
 			$pa = $order[$a['primaryReason']] ?? 99;
 			$pb = $order[$b['primaryReason']] ?? 99;
@@ -131,7 +190,132 @@ class ChaseService
 			}
 			return strcmp((string)($a['expectedClose'] ?? '9999'), (string)($b['expectedClose'] ?? '9999'));
 		});
-		return $out;
+
+		return $rows;
+	}
+
+	/**
+	 * FM-04 demo context for one company: test-licence agreement (FM-03
+	 * marker semantics via {@see RevenueLogic::isTestRow}), whether a paid
+	 * agreement exists for the same product, and the latest touch
+	 * (email touch or completed activity). Fail-soft: any mapper problem
+	 * yields the empty context (no demo reasons — safe direction).
+	 *
+	 * @return array{validUntil: ?\DateTimeInterface, hasPaid: bool, lastTouchAt: ?\DateTimeInterface, productCode: string}
+	 */
+	private function demoContext(int $companyId): array
+	{
+		$empty = ['validUntil' => null, 'hasPaid' => false, 'lastTouchAt' => null, 'productCode' => ''];
+		$agreements = $this->agreements();
+		if ($agreements === null || $companyId <= 0) {
+			return $empty;
+		}
+		try {
+			$rows = $agreements->findByCompany($companyId);
+		} catch (\Throwable) {
+			return $empty;
+		}
+		$test = null;
+		foreach ($rows as $a) {
+			if (RevenueLogic::isTestRow(['label' => (string)$a->getLabel(), 'notes' => (string)($a->getNotes() ?? '')])) {
+				$until = $a->getValidUntil();
+				if ($test === null || ($until !== null && ($test->getValidUntil() === null || $until < $test->getValidUntil()))) {
+					$test = $a;
+				}
+			}
+		}
+		if ($test === null) {
+			return $empty;
+		}
+		$product = (string)$test->getProductCode();
+		$hasPaid = false;
+		foreach ($rows as $a) {
+			if ((string)$a->getProductCode() !== $product) {
+				continue;
+			}
+			if (RevenueLogic::isTestRow(['label' => (string)$a->getLabel(), 'notes' => (string)($a->getNotes() ?? '')])) {
+				continue;
+			}
+			if (in_array((string)$a->getStatus(), Constants::AGREEMENT_TERMINAL_STATUSES, true)) {
+				continue;
+			}
+			if ((int)$a->getAmountCents() > 0 || (string)$a->getInvoiceStatus() === 'paid') {
+				$hasPaid = true;
+				break;
+			}
+		}
+
+		$lastTouch = null;
+		try {
+			$touches = $this->emailTouches();
+			if ($touches !== null) {
+				foreach ($touches->findByCompany($companyId, 20) as $touch) {
+					$at = $touch->getOccurredAt();
+					if ($at instanceof \DateTimeInterface && ($lastTouch === null || $at > $lastTouch)) {
+						$lastTouch = $at;
+					}
+				}
+			}
+		} catch (\Throwable) {
+		}
+		try {
+			foreach ($this->activityMapper->search(['companyId' => $companyId, 'doneOnly' => true], 50) as $act) {
+				$at = $act->getDoneAt();
+				if ($at instanceof \DateTimeInterface && ($lastTouch === null || $at > $lastTouch)) {
+					$lastTouch = $at;
+				}
+			}
+		} catch (\Throwable) {
+		}
+
+		return [
+			'validUntil' => $test->getValidUntil(),
+			'hasPaid' => $hasPaid,
+			'lastTouchAt' => $lastTouch,
+			'productCode' => $product,
+		];
+	}
+
+	private function agreements(): ?AgreementMapper
+	{
+		if ($this->agreements !== null) {
+			return $this->agreements;
+		}
+		try {
+			return class_exists(\OC::class) && isset(\OC::$server)
+				? \OC::$server->get(AgreementMapper::class)
+				: null;
+		} catch (\Throwable) {
+			return null;
+		}
+	}
+
+	private function facades(): ?FacadeProbeService
+	{
+		if ($this->facades !== null) {
+			return $this->facades;
+		}
+		try {
+			return class_exists(\OC::class) && isset(\OC::$server)
+				? \OC::$server->get(FacadeProbeService::class)
+				: null;
+		} catch (\Throwable) {
+			return null;
+		}
+	}
+
+	private function emailTouches(): ?EmailTouchMapper
+	{
+		if ($this->emailTouches !== null) {
+			return $this->emailTouches;
+		}
+		try {
+			return class_exists(\OC::class) && isset(\OC::$server)
+				? \OC::$server->get(EmailTouchMapper::class)
+				: null;
+		} catch (\Throwable) {
+			return null;
+		}
 	}
 
 	private function hasOpenDatedActivity(int $dealId): bool

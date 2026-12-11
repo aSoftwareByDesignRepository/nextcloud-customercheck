@@ -19,10 +19,19 @@ final class ChaseLogic
 		'close_overdue',
 		'no_next_action',
 		'quote_followup_due',
+		// AI Revenue Operator FM-04 demo reasons sit right after quote follow-up.
+		'demo_expiring',
+		'demo_silent',
 		'close_this_week',
 		'stale_stage',
 		'unowned',
 	];
+
+	/** Days ahead of `validUntil` at which an unconverted demo starts expiring (FM-04). */
+	public const DEMO_EXPIRING_WINDOW_DAYS = 14;
+
+	/** Quiet period after the last touch before a demo counts as silent (FM-04). */
+	public const DEMO_SILENT_TOUCH_DAYS = 14;
 
 	/**
 	 * Open deal is healthy iff ≥1 open dated activity OR skip_until ≥ today.
@@ -72,7 +81,10 @@ final class ChaseLogic
 	 *   stageChangedAt?: ?\DateTimeInterface,
 	 *   healthy: bool,
 	 *   staleDays?: int,
-	 *   stuckChaseDays?: int
+	 *   stuckChaseDays?: int,
+	 *   testLicenseValidUntil?: ?\DateTimeInterface,
+	 *   hasPaidAgreementForProduct?: bool,
+	 *   lastTouchAt?: ?\DateTimeInterface
 	 * } $deal
 	 * @return list<string> reasons in severity order
 	 */
@@ -109,6 +121,27 @@ final class ChaseLogic
 			$age = self::daysBetween($quoteSent, $today);
 			if ($age >= $stuckDays) {
 				$reasons[] = 'quote_followup_due';
+			}
+		}
+
+		// Demo reasons (FM-04): only for test licences (FM-03 notes marker,
+		// computed by ChaseService) with no paid agreement for the product.
+		// `demo_expiring` fires in the 14d window before validUntil;
+		// `demo_silent` additionally needs an aged touch (>14d, and a touch
+		// must exist — a never-touched expiring demo surfaces as expiring
+		// only, per AC-4.1/BQ-OP-4). Past validUntil can still be silent.
+		$testUntil = $deal['testLicenseValidUntil'] ?? null;
+		if ($testUntil instanceof \DateTimeInterface && empty($deal['hasPaidAgreementForProduct'])) {
+			$daysToExpiry = self::daysBetween($today, $testUntil);
+			if ($daysToExpiry >= 0 && $daysToExpiry <= self::DEMO_EXPIRING_WINDOW_DAYS) {
+				$reasons[] = 'demo_expiring';
+			}
+			$lastTouch = $deal['lastTouchAt'] ?? null;
+			if ($daysToExpiry <= self::DEMO_EXPIRING_WINDOW_DAYS
+				&& $lastTouch instanceof \DateTimeInterface
+				&& self::daysBetween($lastTouch, $today) > self::DEMO_SILENT_TOUCH_DAYS
+			) {
+				$reasons[] = 'demo_silent';
 			}
 		}
 

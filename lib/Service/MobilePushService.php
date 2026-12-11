@@ -40,6 +40,7 @@ class MobilePushService
 		Constants::NOTIFY_ACTIVITY_ASSIGNED,
 		Constants::NOTIFY_DEAL_CHECKLIST,
 		Constants::NOTIFY_DEAL_ROTTING,
+		Constants::NOTIFY_QUOTA80,
 	];
 
 	private const REQUEST_TIMEOUT = 10;
@@ -228,6 +229,7 @@ class MobilePushService
 			Constants::NOTIFY_ACTIVITY_ASSIGNED => $l->t('Assigned to you'),
 			Constants::NOTIFY_DEAL_CHECKLIST => $l->t('Deal checklist'),
 			Constants::NOTIFY_DEAL_ROTTING => $l->t('Deal needs follow-up'),
+			Constants::NOTIFY_QUOTA80 => $l->t('Partner package almost full'),
 			default => $l->t('CustomerCheck'),
 		};
 	}
@@ -257,6 +259,7 @@ class MobilePushService
 				: ($title !== '' ? $title : $l->t('Open CustomerCheck.')),
 			Constants::NOTIFY_DEAL_CHECKLIST => $this->dealChecklistBody($l, $company, $dealTitle, $title),
 			Constants::NOTIFY_DEAL_ROTTING => $this->dealRottingBody($l, $company, $title, (int)($p['stageIdleDays'] ?? 0)),
+			Constants::NOTIFY_QUOTA80 => $this->quota80Body($l, $label, (int)($p['percent'] ?? 0)),
 			default => $l->t('Open CustomerCheck.'),
 		};
 	}
@@ -275,6 +278,24 @@ class MobilePushService
 		}
 
 		return $l->t('%1$s (%2$s) needs follow-up. Open Pipeline.', [$what, $where]);
+	}
+
+	private function quota80Body(IL10N $l, string $label, int $percent): string
+	{
+		// Feature-detect only (RO-FM-08): QuotaService::maybeFireQuotaAlert
+		// carries agreementId/companyId/label/percent — never invent a
+		// company name or product the params do not contain.
+		if ($label !== '' && $percent > 0) {
+			return $l->t('%1$s: %2$d percent of the partner quota used — open the company.', [$label, $percent]);
+		}
+		if ($label !== '') {
+			return $l->t('%1$s is almost out of partner quota — open the company.', [$label]);
+		}
+		if ($percent > 0) {
+			return $l->t('A partner package is at %1$d percent — open CustomerCheck.', [$percent]);
+		}
+
+		return $l->t('A partner package is almost full — open CustomerCheck.');
 	}
 
 	private function dealChecklistBody(IL10N $l, string $company, string $dealTitle, string $task): string

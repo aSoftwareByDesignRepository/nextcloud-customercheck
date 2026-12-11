@@ -663,6 +663,36 @@
       }
     },
     {
+      "name": "crm_park_deal_followup",
+      "kind": "write",
+      "riskClass": 2,
+      "confirm": "required",
+      "route": "persona_api#parkDeal",
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspaceId}/deals/{id}/park",
+      "scope": "customercheck:deals:write",
+      "label": "Park deal follow-up",
+      "description": "Park a deal's follow-up visibility until skipUntil (today + up to 7 days): the deal leaves the chase queue while parked, activities stay untouched. Confirm required; re-parking the same date is a no-op.",
+      "idempotency": "natural",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "id": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter (deal id)."
+        },
+        "skipUntil": {
+          "type": "string",
+          "required": true,
+          "description": "YYYY-MM-DD, today through today+7."
+        }
+      }
+    },
+    {
       "name": "crm_create_activity",
       "kind": "write",
       "riskClass": 1,
@@ -801,7 +831,7 @@
       "path": "/api/mobile/v1/workspaces/{workspaceId}/activities/{id}/done",
       "scope": "customercheck:activities:write",
       "label": "Complete activity",
-      "description": "Mark an activity done or reopen it (state transition — confirm required).",
+      "description": "Mark an activity done or reopen it (state transition — confirm required). Optional outcome code on completion records the follow-up result.",
       "idempotency": "natural",
       "params": {
         "workspaceId": {
@@ -823,6 +853,11 @@
           "type": "string",
           "required": false,
           "description": "Optimistic-lock precondition from a previous read."
+        },
+        "outcome": {
+          "type": "string",
+          "required": false,
+          "description": "Optional closed follow-up outcome code, recorded as first details line outcome:<code> on completion: replied_interested, replied_questions, activated_after_nudge, setup_blocker, price_objection, using_competitor, needs_feature, needs_approval, timing_later, no_need, no_reply, wrong_person, quote_adjust_requested, ready_to_buy, renewed_same, renewed_changed, churn_risk, paid_after_nudge, dispute, unsubscribed. Unknown codes are rejected (422)."
         }
       }
     },
@@ -1028,6 +1063,351 @@
         "id": {
           "type": "integer",
           "required": true
+        }
+      }
+    },
+    {
+      "name": "crm_list_review_items",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "review_api#listItems",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/review/items",
+      "scope": "customercheck:review:read",
+      "label": "List review items",
+      "description": "List Universal Review / Sales Inbox items (open by default) with match suggestions. Pages of at most 100; use offset to walk the full queue.",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "status": {
+          "type": "string",
+          "required": false
+        },
+        "kind": {
+          "type": "string",
+          "required": false
+        },
+        "q": {
+          "type": "string",
+          "required": false
+        },
+        "includeArchived": {
+          "type": "string",
+          "required": false
+        },
+        "limit": {
+          "type": "integer",
+          "required": false
+        },
+        "offset": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    {
+      "name": "crm_review_sender_groups",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "review_api#groups",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/review/groups",
+      "scope": "customercheck:review:read",
+      "label": "Review sender-domain groups",
+      "description": "Group open review items by sender domain with counts and item ids — the bulk-triage entry point (create company per domain, then assign in bulk).",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "kind": {
+          "type": "string",
+          "required": false
+        },
+        "status": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    {
+      "name": "crm_file_review_item",
+      "kind": "write",
+      "riskClass": 2,
+      "confirm": "required",
+      "route": "review_api#assign",
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspaceId}/review/items/{id}/assign",
+      "scope": "customercheck:review:write",
+      "label": "Assign review item",
+      "description": "Assign one open review item to a company; mail items are triaged onto the company and a person stub is created from the sender.",
+      "idempotency": "natural",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "id": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "companyId": {
+          "type": "integer",
+          "required": true
+        },
+        "dealId": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    {
+      "name": "crm_file_review_items_bulk",
+      "kind": "write",
+      "riskClass": 2,
+      "confirm": "required",
+      "route": "review_api#assignBulk",
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspaceId}/review/items/assign-bulk",
+      "scope": "customercheck:review:write",
+      "label": "Assign review items in bulk",
+      "description": "Assign many open review items to one company (max 100). Partial success is reported via assigned/skipped/failed counters and per-item errors.",
+      "idempotency": "natural",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "ids": {
+          "type": "array",
+          "required": true
+        },
+        "companyId": {
+          "type": "integer",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "crm_move_review_item",
+      "kind": "write",
+      "riskClass": 2,
+      "confirm": "required",
+      "route": "review_api#reassign",
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspaceId}/review/items/{id}/reassign",
+      "scope": "customercheck:review:write",
+      "label": "Reassign review item",
+      "description": "Move an already-assigned review item to another company (item and underlying mail move atomically; corrects mis-files).",
+      "idempotency": "natural",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "id": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "companyId": {
+          "type": "integer",
+          "required": true
+        },
+        "dealId": {
+          "type": "integer",
+          "required": false
+        }
+      }
+    },
+    {
+      "name": "crm_reopen_review_item",
+      "kind": "write",
+      "riskClass": 2,
+      "confirm": "required",
+      "route": "review_api#reopen",
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspaceId}/review/items/{id}/reopen",
+      "scope": "customercheck:review:write",
+      "label": "Reopen review item",
+      "description": "Unassign a closed review item: reopens it, clears the company link and un-matches the underlying mail so it can be triaged again.",
+      "idempotency": "natural",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "id": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        }
+      }
+    },
+    {
+      "name": "crm_preview_mail_body",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "persona_api#previewMail",
+      "method": "POST",
+      "path": "/api/v1/workspaces/{workspaceId}/mail/{id}/preview",
+      "scope": "customercheck:mail:read",
+      "label": "Preview mail body",
+      "description": "Plain-text body preview of an indexed mail message (cached, or fetched from the mailbox on first read; rate-limited per user).",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "id": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        }
+      }
+    },
+    {
+      "name": "crm_list_chase_queue",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "persona_api#chase",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/chase",
+      "scope": "customercheck:revenue:read",
+      "label": "List chase queue",
+      "description": "Reason-coded follow-up queue: open deals needing action (lead SLA breached, quote follow-up due, no next action, stale stage, unowned), severity-sorted. scope=mine (default) = token owner queue; scope=all = workspace-wide (requires manager/app-admin token owner, otherwise effectiveScope reports mine).",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "scope": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    {
+      "name": "crm_get_followup_outcomes",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "persona_api#followupOutcomes",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/pulse/outcomes",
+      "scope": "customercheck:revenue:read",
+      "label": "Get follow-up outcomes",
+      "description": "Counts-only follow-up outcome aggregates for the last days window (default 28, clamped 7-90): total, byOutcome code counts and byStage counts over completed activities. No company, person or email fields.",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        },
+        "days": {
+          "type": "integer",
+          "required": false,
+          "description": "Window in days (default 28, clamped 7-90)."
+        }
+      }
+    },
+    {
+      "name": "crm_get_weekly_brief",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "persona_api#brief",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/brief",
+      "scope": "customercheck:revenue:read",
+      "label": "Get weekly brief",
+      "description": "Weekly commitments (ar_chase, renewal_act, plan_push, link_debt, unbilled_review) with WIP usage and the honest cash calendar (overdue AR + this/next month renewals; pipeline never counted as cash).",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        }
+      }
+    },
+    {
+      "name": "crm_get_revenue_pulse",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "persona_api#pulse",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/pulse",
+      "scope": "customercheck:revenue:read",
+      "label": "Get revenue pulse",
+      "description": "Business pulse: pipeline value, overdue/open/paid AR, unbilled state, expiring agreements and account-plan signals for the workspace.",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        }
+      }
+    },
+    {
+      "name": "crm_get_revenue_summary",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "persona_api#revenueSummary",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/revenue-summary",
+      "scope": "customercheck:revenue:read",
+      "label": "Get revenue summary",
+      "description": "Aggregates-only revenue overview: ARR and share by product, agreements started in 12 months, renewals due in 30/90/365 days, expired-not-renewed totals, active customers. No company names or agreement-level rows.",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        }
+      }
+    },
+    {
+      "name": "crm_get_cash_summary",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "persona_api#cashSummary",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/cash-summary",
+      "scope": "customercheck:revenue:read",
+      "label": "Get cash summary",
+      "description": "Cash truth aggregates from InvoiceCheck v4: payments collected last 12 months, partially-paid amounts, invoice count, overdue aging buckets (0-30/31-60/61-90/91+ days). Returns {available:false} when InvoiceCheck v4 absent. Aggregates only, no invoice rows or customer names.",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
+        }
+      }
+    },
+    {
+      "name": "crm_get_usage_counts",
+      "kind": "read",
+      "riskClass": 0,
+      "route": "persona_api#usageSignals",
+      "method": "GET",
+      "path": "/api/v1/workspaces/{workspaceId}/usage-signals",
+      "scope": "customercheck:revenue:read",
+      "label": "Get usage counts",
+      "description": "Counts-only usage signals per product from check.usage facades: active actors 30d, entities created 30d, seats licensed/assigned. No user identifiers ever. Returns {available:false} when no pilot facades answer.",
+      "params": {
+        "workspaceId": {
+          "type": "integer",
+          "required": true,
+          "description": "Path parameter."
         }
       }
     }

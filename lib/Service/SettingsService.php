@@ -69,6 +69,12 @@ class SettingsService
 				['token' => (string)$data[Constants::CONFIG_ORDER_TOKEN]],
 			)
 			: null;
+		$data['supportWebhookUrl'] = $canManage
+			? $this->urlGenerator->linkToRouteAbsolute(
+				'customercheck.support_webhook.receive',
+				['token' => (string)$data[Constants::CONFIG_SUPPORT_TOKEN]],
+			)
+			: null;
 
 		return $data;
 	}
@@ -242,7 +248,7 @@ class SettingsService
 			return json_encode($clean, JSON_THROW_ON_ERROR);
 		}
 
-		if (in_array($key, [Constants::CONFIG_ICS_TOKEN, Constants::CONFIG_LEAD_TOKEN, Constants::CONFIG_ORDER_TOKEN], true)) {
+		if (in_array($key, [Constants::CONFIG_ICS_TOKEN, Constants::CONFIG_LEAD_TOKEN, Constants::CONFIG_ORDER_TOKEN, Constants::CONFIG_SUPPORT_TOKEN], true)) {
 			$value = trim($value);
 			if ($value !== '' && preg_match('/^[a-zA-Z0-9]{16,128}$/', $value) !== 1) {
 				throw new \InvalidArgumentException('INVALID_TOKEN');
@@ -359,6 +365,7 @@ class SettingsService
 		$key = match ($which) {
 			'lead' => Constants::CONFIG_LEAD_TOKEN,
 			'order' => Constants::CONFIG_ORDER_TOKEN,
+			'support' => Constants::CONFIG_SUPPORT_TOKEN,
 			default => Constants::CONFIG_ICS_TOKEN,
 		};
 		$token = $this->generateSecretToken();
@@ -368,7 +375,7 @@ class SettingsService
 
 	public function ensureTokensExist(): void
 	{
-		foreach ([Constants::CONFIG_ICS_TOKEN, Constants::CONFIG_LEAD_TOKEN, Constants::CONFIG_ORDER_TOKEN] as $key) {
+		foreach ([Constants::CONFIG_ICS_TOKEN, Constants::CONFIG_LEAD_TOKEN, Constants::CONFIG_ORDER_TOKEN, Constants::CONFIG_SUPPORT_TOKEN] as $key) {
 			$existing = $this->config->getAppValue(Application::APP_ID, $key, '');
 			if ($existing === '') {
 				$this->config->setAppValue(
@@ -399,6 +406,16 @@ class SettingsService
 	{
 		$expected = $this->getToken($key);
 		return $expected !== '' && hash_equals($expected, $candidate);
+	}
+
+	/** SU-FM-03: configured NC uid for TicketCheck ticket creation ('' = unavailable). */
+	public function supportTicketActor(): string
+	{
+		return trim((string)$this->config->getAppValue(
+			Application::APP_ID,
+			Constants::CONFIG_SUPPORT_TICKET_ACTOR,
+			'',
+		));
 	}
 
 	/**

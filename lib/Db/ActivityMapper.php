@@ -22,6 +22,29 @@ class ActivityMapper extends QBMapper
 	}
 
 	/**
+	 * SU-FM-07: count payment-reminder activities for a company (marker in
+	 * details). $doneOnly=true counts completed (coded) reminders — the
+	 * step ladder input; false counts still-open prepared drafts.
+	 */
+	public function countPaymentReminders(int $companyId, bool $doneOnly): int
+	{
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('*', 'cnt'))
+			->from($this->getTableName())
+			->where($qb->expr()->eq('company_id', $qb->createNamedParameter($companyId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->like('details', $qb->createNamedParameter('%[payment-reminder-draft%', IQueryBuilder::PARAM_STR)));
+		if ($doneOnly) {
+			$qb->andWhere($qb->expr()->isNotNull('done_at'));
+		} else {
+			$qb->andWhere($qb->expr()->isNull('done_at'));
+		}
+		$result = $qb->executeQuery();
+		$count = (int)$result->fetchOne();
+		$result->closeCursor();
+		return $count;
+	}
+
+	/**
 	 * @throws DoesNotExistException
 	 */
 	public function findById(int $id): Activity
@@ -208,6 +231,32 @@ class ActivityMapper extends QBMapper
 	}
 
 	/**
+	 * CAS completion that also writes details in the same statement — returns
+	 * 1 when the row still matches expected updated_at (FM-05 outcome path,
+	 * so the outcome line and done_at can never diverge under a race).
+	 */
+	public function updateDoneWithDetailsCas(
+		int $id,
+		\DateTimeInterface $expectedUpdatedAt,
+		\DateTimeInterface $doneAt,
+		\DateTimeInterface $now,
+		string $details,
+	): int {
+		if ($id <= 0) {
+			return 0;
+		}
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('done_at', $qb->createNamedParameter($doneAt->format('Y-m-d H:i:s')))
+			->set('details', $qb->createNamedParameter($details))
+			->set('updated_at', $qb->createNamedParameter($now->format('Y-m-d H:i:s')))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('updated_at', $qb->createNamedParameter($expectedUpdatedAt->format('Y-m-d H:i:s'))));
+
+		return $qb->executeStatement();
+	}
+
+	/**
 	 * CAS claim of todo_uri — returns 1 when the row was still unpushed.
 	 */
 	public function claimTodoUri(int $id, string $todoUri, \DateTimeInterface $now): int
@@ -293,6 +342,28 @@ class ActivityMapper extends QBMapper
 			$qb->andWhere($qb->expr()->isNotNull('due_date'));
 			$qb->andWhere($qb->expr()->lte('due_date', $qb->createNamedParameter($dueBefore->format('Y-m-d'))));
 		}
+	}
+
+	/**
+	 * Completed activities in one workspace with done_at inside [from, to]
+	 * (inclusive dates) — FM-06 outcomes aggregation source. Newest first.
+	 *
+	 * @return Activity[]
+	 */
+	public function findCompletedInWorkspace(\DateTimeInterface $from, \DateTimeInterface $to, int $workspaceId, int $limit = 10000): array
+	{
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->isNotNull('done_at'))
+			->andWhere($qb->expr()->gte('done_at', $qb->createNamedParameter($from->format('Y-m-d') . ' 00:00:00')))
+			->andWhere($qb->expr()->lte('done_at', $qb->createNamedParameter($to->format('Y-m-d') . ' 23:59:59')))
+			->orderBy('done_at', 'DESC')
+			->addOrderBy('id', 'DESC')
+			->setMaxResults(max(1, min(10000, $limit)));
+		$this->restrictToWorkspace($qb, $workspaceId);
+
+		return $this->findEntities($qb);
 	}
 
 	/** Move activities during company merge. */

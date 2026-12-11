@@ -40,6 +40,7 @@ class LeadWebhookService
 		private readonly NotificationService $notificationService,
 		private readonly ITimeFactory $timeFactory,
 		private readonly IL10N $l10n,
+		private readonly ?\OCA\CustomerCheck\Db\CompanyMapper $companyMapper = null,
 	) {
 	}
 
@@ -53,6 +54,12 @@ class LeadWebhookService
 			throw ValidationException::field(Constants::ERR_HOOK_TOKEN_INVALID, 'token', $this->l10n->t('Invalid or revoked lead token.'));
 		}
 		if (!$this->rateLimit->allow('lead:' . $clientIp, Constants::HOOK_RATE_LIMIT, Constants::HOOK_RATE_WINDOW_SECONDS)) {
+			throw ValidationException::field(Constants::ERR_HOOK_RATE_LIMITED, 'rate', $this->l10n->t('Too many requests. Try again later.'));
+		}
+		// SU-FM-02 L-02: Producer budget per workspace (defeats IP rotation floods)
+		$defaultWs = $this->workspaces->findDefault();
+		$workspaceId = $defaultWs !== null ? (int)$defaultWs->getId() : 0;
+		if ($workspaceId > 0 && !$this->rateLimit->allow('lead-ws:' . $workspaceId, Constants::LEAD_PRODUCER_BUDGET, Constants::HOOK_RATE_WINDOW_SECONDS)) {
 			throw ValidationException::field(Constants::ERR_HOOK_RATE_LIMITED, 'rate', $this->l10n->t('Too many requests. Try again later.'));
 		}
 
@@ -81,9 +88,8 @@ class LeadWebhookService
 		}
 
 		$now = $this->timeFactory->getDateTime();
-		$defaultWs = $this->workspaces->findDefault();
-		$workspaceId = $defaultWs !== null ? (int)$defaultWs->getId() : 0;
 		$company = null;
+		$createdNewCompany = false;
 		if ($emailOk) {
 			// Email match only inside the default intake workspace — never attach
 			// a lead to another circle’s book (§3.3 / §18.1).
@@ -110,6 +116,7 @@ class LeadWebhookService
 				$create['workspaceId'] = $workspaceId;
 			}
 			$company = $this->companyService->create($create, 'webhook');
+			$createdNewCompany = true;
 			if ($contactName !== '' || $emailOk || $phoneOk) {
 				$this->personService->create((int)$company->getId(), [
 					'name' => $contactName !== '' ? $contactName : $companyName,
@@ -127,13 +134,23 @@ class LeadWebhookService
 			LeadSource::normalize((string)($payload['source'] ?? 'website'), false) ?? 'website',
 		);
 
+		// SU-FM-02: Parse v2 intake fields (sourceDetail, referrerHost, companySizeBand, currentTool, consent)
+		$intakeFields = self::parseIntakeFields($payload);
+
 		$activity = new Activity();
 		$activity->setCompanyId((int)$company->getId());
 		$activity->setDealId((int)$deal->getId());
 		// Phone-only inquiries become call tasks; otherwise reply-by-email (§8.9 E3).
 		$activity->setType($emailOk ? 'email' : 'call');
 		$activity->setTitle($this->l10n->t('Reply to inquiry'));
-		$activity->setDetails($message !== '' ? mb_substr($message, 0, 4000) : null);
+		$details = $message !== '' ? mb_substr($message, 0, 4000) : null;
+		// SU-FM-02: Append human-readable intake line when ≥1 field present
+		$intakeLine = self::intakeHumanLine($intakeFields);
+		if ($intakeLine !== '') {
+			$details = ($details !== null && $details !== '' ? $details . "\n\n" : '') . $intakeLine;
+			$details = mb_substr($details, 0, 4000);
+		}
+		$activity->setDetails($details);
 		$activity->setDueDate(new \DateTime(DateMath::toUtcMidnight($now)->format('Y-m-d')));
 		$activity->setOrigin('webhook');
 		$activity->setCreatedBy('webhook');
@@ -141,10 +158,39 @@ class LeadWebhookService
 		$activity->setUpdatedAt($now);
 		$this->activityMapper->insert($activity);
 
-		$this->timelineService->append((int)$company->getId(), 'lead.webhook', 'webhook', [
+		$timelinePayload = [
 			'dealId' => (int)$deal->getId(),
 			'source' => (string)($payload['source'] ?? 'website'),
-		]);
+		];
+		// SU-FM-02: Merge normalized intake fields into timeline payload
+		foreach ($intakeFields as $key => $value) {
+			if ($value !== null && $value !== '') {
+				$timelinePayload[$key] = $value;
+			}
+		}
+		// SU-FM-10 (lead seam): a fresh company whose other slug spelling
+		// already exists in this workspace is a review hint for a human —
+		// recorded on the timeline, never auto-merged, intake never blocked.
+		if ($createdNewCompany && $workspaceId > 0) {
+			$variants = ImportMatcher::slugVariants($companyName);
+			$timelinePayload['slugVariantsTried'] = $variants;
+			if ($this->companyMapper !== null) {
+				$candidateIds = [];
+				foreach ($variants as $variant) {
+					$existing = $this->companyMapper->findBySlug($variant);
+					if ($existing !== null
+						&& (int)$existing->getId() !== (int)$company->getId()
+						&& (int)($existing->getWorkspaceId() ?? 0) === $workspaceId
+						&& !$existing->isArchived()) {
+						$candidateIds[] = (int)$existing->getId();
+					}
+				}
+				if ($candidateIds !== []) {
+					$timelinePayload['matchReviewCandidateCompanyIds'] = array_values(array_unique($candidateIds));
+				}
+			}
+		}
+		$this->timelineService->append((int)$company->getId(), 'lead.webhook', 'webhook', $timelinePayload);
 		$notifyWs = (int)($company->getWorkspaceId() ?? 0);
 		$leadParams = ['slug' => (string)$company->getSlug(), 'name' => (string)$company->getName()];
 		if ($notifyWs > 0) {
@@ -214,5 +260,141 @@ class LeadWebhookService
 		$primary = $this->personMapper->findPrimary($companyId);
 
 		return $primary !== null ? (int)$primary->getId() : null;
+	}
+
+	/**
+	 * SU-FM-02: Parse and validate v2 intake fields.
+	 * All fields optional; invalid fields dropped (never request-failed).
+	 * Public/static so the support hook (SU-FM-03) stores intake fields
+	 * under exactly the same rules — one parser, two hooks.
+	 *
+	 * @param array<string, mixed> $payload
+	 * @return array<string, mixed> Normalized fields for timeline payload
+	 */
+	public static function parseIntakeFields(array $payload): array
+	{
+		$fields = [];
+
+		// Consent handling (SU-Q1 default: record-if-present + consentMissing honesty)
+		$consent = $payload['consent'] ?? null;
+		$consentGiven = false;
+		if (is_array($consent) && ($consent['given'] ?? false) === true) {
+			$consentGiven = true;
+			// Store consent record (at, textVersion)
+			$at = trim((string)($consent['at'] ?? ''));
+			$textVersion = trim((string)($consent['textVersion'] ?? ''));
+			if ($at !== '' && mb_strlen($at) <= 32) {
+				$fields['consentAt'] = $at;
+			}
+			if ($textVersion !== '' && mb_strlen($textVersion) <= 32) {
+				$fields['consentTextVersion'] = $textVersion;
+			}
+		} else {
+			// No valid consent → record honesty flag, ignore other fields per AC-2.4
+			$fields['consentMissing'] = true;
+			// Per AC-2.4: when consent.given=false, fields ignored except consentMissing
+			// But for v1 back-compat (AC-2.3), we still process other fields when consent absent entirely.
+			// Distinction: if consent key present but given=false → ignore fields.
+			// If consent key absent (v1 payload) → process fields + consentMissing.
+			if (is_array($consent) && array_key_exists('given', $consent)) {
+				return $fields;
+			}
+		}
+
+		// sourceDetail: {utmSource?, utmMedium?, utmCampaign?} each ≤80 chars [A-Za-z0-9._-]
+		$sourceDetail = $payload['sourceDetail'] ?? null;
+		if (is_array($sourceDetail)) {
+			foreach (['utmSource', 'utmMedium', 'utmCampaign'] as $key) {
+				$value = $sourceDetail[$key] ?? null;
+				if (is_string($value)) {
+					$value = trim($value);
+					if ($value !== '' && mb_strlen($value) <= 80 && preg_match('/^[A-Za-z0-9._-]+$/', $value) === 1) {
+						$fields[$key] = $value;
+					}
+				}
+			}
+		}
+
+		// referrerHost: host-only (scheme+path stripped), ≤120 chars
+		$referrerHost = $payload['referrerHost'] ?? null;
+		if (is_string($referrerHost)) {
+			$referrerHost = trim($referrerHost);
+			if ($referrerHost !== '' && mb_strlen($referrerHost) <= 120) {
+				// Strip scheme if present
+				if (str_contains($referrerHost, '://')) {
+					$parts = parse_url($referrerHost);
+					$referrerHost = $parts['host'] ?? '';
+				}
+				// Strip path/query/fragment
+				$referrerHost = explode('/', $referrerHost)[0];
+				$referrerHost = explode('?', $referrerHost)[0];
+				$referrerHost = explode('#', $referrerHost)[0];
+				// Validate host shape (basic: no spaces, contains dot or localhost)
+				if ($referrerHost !== '' && !str_contains($referrerHost, ' ') && (str_contains($referrerHost, '.') || $referrerHost === 'localhost')) {
+					$fields['referrerHost'] = $referrerHost;
+				}
+			}
+		}
+
+		// companySizeBand: ∈ {1-9,10-49,50-249,250+}
+		$companySizeBand = $payload['companySizeBand'] ?? null;
+		if (is_string($companySizeBand)) {
+			$companySizeBand = trim($companySizeBand);
+			if (in_array($companySizeBand, ['1-9', '10-49', '50-249', '250+'], true)) {
+				$fields['companySizeBand'] = $companySizeBand;
+			}
+		}
+
+		// currentTool: free text ≤80, control-chars stripped
+		$currentTool = $payload['currentTool'] ?? null;
+		if (is_string($currentTool)) {
+			$currentTool = trim($currentTool);
+			// Strip control chars (except tab/newline which become spaces)
+			$currentTool = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $currentTool) ?? '';
+			$currentTool = trim($currentTool);
+			if ($currentTool !== '' && mb_strlen($currentTool) <= 80) {
+				$fields['currentTool'] = $currentTool;
+			}
+		}
+
+		return $fields;
+	}
+
+	/**
+	 * SU-FM-02: Build human-readable intake line for activity details.
+	 * Format: [ intake: src=<utmSource/medium/campaign>, via=<host>, size=<band>, uses=<currentTool> ]
+	 *
+	 * @param array<string, mixed> $fields
+	 */
+	public static function intakeHumanLine(array $fields): string
+	{
+		$parts = [];
+
+		// Source: utmSource/utmMedium/utmCampaign
+		$srcParts = [];
+		foreach (['utmSource', 'utmMedium', 'utmCampaign'] as $key) {
+			if (!empty($fields[$key])) {
+				$srcParts[] = (string)$fields[$key];
+			}
+		}
+		if ($srcParts !== []) {
+			$parts[] = 'src=' . implode('/', $srcParts);
+		}
+
+		if (!empty($fields['referrerHost'])) {
+			$parts[] = 'via=' . (string)$fields['referrerHost'];
+		}
+		if (!empty($fields['companySizeBand'])) {
+			$parts[] = 'size=' . (string)$fields['companySizeBand'];
+		}
+		if (!empty($fields['currentTool'])) {
+			$parts[] = 'uses=' . (string)$fields['currentTool'];
+		}
+
+		if ($parts === []) {
+			return '';
+		}
+
+		return '[ intake: ' . implode(', ', $parts) . ' ]';
 	}
 }

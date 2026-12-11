@@ -29,6 +29,8 @@ final class L10nCoverageContractTest extends TestCase
 		// Brand/product names — kept verbatim in every sibling app catalog.
 		'CustomerCheck Mobile' => true,
 		'Check Partner' => true,
+		// Cognate: "Phase" is spelled identically in German.
+		'Phase: %s' => true,
 	];
 
 	/** @return array{translations: array<string, string>, pluralForm?: string} */

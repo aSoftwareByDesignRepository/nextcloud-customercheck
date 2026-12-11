@@ -28,6 +28,10 @@ final class Constants
 	public const CONFIG_LEAD_TOKEN = 'lead_token';
 	/** Website order intake token (§14.4 order path). */
 	public const CONFIG_ORDER_TOKEN = 'order_token';
+	/** SU-FM-03 website support intake token (secret class, like lead/order). */
+	public const CONFIG_SUPPORT_TOKEN = 'support_token';
+	/** SU-FM-03 NC uid the support webhook acts as when creating TC tickets. Empty = ticket-create unavailable (activity-only fallback). */
+	public const CONFIG_SUPPORT_TICKET_ACTOR = 'support_ticket_actor';
 	public const CONFIG_CADENCE_ENABLED = 'cadence_enabled';
 	public const CONFIG_VTODO_CALENDAR_URI = 'vtodo_calendar_uri';
 	public const CONFIG_MAIL_RELATED_ENABLED = 'mail_related_enabled';
@@ -49,10 +53,13 @@ final class Constants
 		self::CONFIG_ICS_WORKSPACE_TOKENS => '{}',
 		self::CONFIG_LEAD_TOKEN => '',
 		self::CONFIG_ORDER_TOKEN => '',
+		self::CONFIG_SUPPORT_TOKEN => '',
+		self::CONFIG_SUPPORT_TICKET_ACTOR => '',
 		self::CONFIG_CADENCE_ENABLED => '1',
 		self::CONFIG_VTODO_CALENDAR_URI => '',
 		self::CONFIG_MAIL_RELATED_ENABLED => '1',
 		self::CONFIG_IDENTITY_RENAME_PUSH => '1',
+		self::CONFIG_TEST_LICENSE_EXCLUSIONS => '[]',
 	];
 
 	/** Keys whose value is secret and must be redacted for non–app-admins (§10.3). */
@@ -61,6 +68,7 @@ final class Constants
 		self::CONFIG_ICS_WORKSPACE_TOKENS,
 		self::CONFIG_LEAD_TOKEN,
 		self::CONFIG_ORDER_TOKEN,
+		self::CONFIG_SUPPORT_TOKEN,
 	];
 
 	/** User config key for the pipeline view preference (§4.9.3). */
@@ -219,6 +227,33 @@ final class Constants
 		'price', 'competitor', 'timing', 'no_decision', 'requirements', 'technical', 'internal', 'other',
 	];
 
+	/**
+	 * Closed follow-up outcome vocabulary (AI Revenue Operator FM-05).
+	 * Agent completion validates against this set server-side; the code is
+	 * stored as the first details line `outcome:<code>` until the FM-10
+	 * column migration gate fires. Additions after the code-freeze need a
+	 * new vocabulary version — never extend silently.
+	 *
+	 * @var list<string>
+	 */
+	public const FOLLOWUP_OUTCOME_CODES = [
+		'replied_interested', 'replied_questions', 'activated_after_nudge',
+		'setup_blocker', 'price_objection', 'using_competitor', 'needs_feature',
+		'needs_approval', 'timing_later', 'no_need', 'no_reply', 'wrong_person',
+		'quote_adjust_requested', 'ready_to_buy', 'renewed_same',
+		'renewed_changed', 'churn_risk', 'paid_after_nudge', 'dispute',
+		'unsubscribed',
+	];
+
+	/** Notes line marking an agreement as an imported test licence (FM-03 SSoT). */
+	public const TEST_LICENSE_NOTE_MARKER = 'test-license';
+
+	/** Display prefix for test-licence agreements (FM-03). Display only — the notes marker is the SSoT. */
+	public const DEMO_LABEL_PREFIX = 'Demo · ';
+
+	/** AppConfig key: JSON list of operator-supplied test-licence exclusions (FM-03 filter gate, OP-Q4). */
+	public const CONFIG_TEST_LICENSE_EXCLUSIONS = 'test_license_exclusions';
+
 	/** @var list<string> Forecast buckets — win-chance percents 25/50/75/100, never cash (§11.7). */
 	public const FORECAST_BUCKETS = ['pipeline', 'upside', 'commit', 'certain'];
 
@@ -248,6 +283,9 @@ final class Constants
 
 	/** Max Assign inbox items removable in one discard-bulk request. */
 	public const REVIEW_DISCARD_BULK_MAX = 100;
+
+	/** Max Assign inbox items assignable in one assign-bulk request (agent/API triage). */
+	public const REVIEW_ASSIGN_BULK_MAX = 100;
 
 	/** Max open escalations per workspace (§13.3). */
 	public const ESCALATION_MAX_OPEN = 50;
@@ -392,6 +430,10 @@ final class Constants
 	public const HOOK_RATE_LIMIT = 30;
 	public const HOOK_RATE_WINDOW_SECONDS = 600;
 	public const HOOK_DEDUP_WINDOW_SECONDS = 86400;
+	/** Producer budget per workspace (SU-FM-02 L-02): 10× hook cap. */
+	public const LEAD_PRODUCER_BUDGET = 300;
+	/** SU-FM-03: per-workspace producer budget for the support hook (10× HOOK_RATE_LIMIT). */
+	public const SUPPORT_PRODUCER_BUDGET = 300;
 
 	/** Session mutating API rate limit (§15): 120 / user / min. */
 	public const SESSION_RATE_LIMIT = 120;

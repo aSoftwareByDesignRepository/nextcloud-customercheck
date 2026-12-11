@@ -83,11 +83,86 @@ class QuotaServiceTest extends TestCase
 		}
 	}
 
+	// ── RO-FM-09 partner panel state mapping ────────────────────────────
+
+	public function testPartnerPanelStateUpgradeAtEightyPercent(): void
+	{
+		$today = new \DateTimeImmutable('2026-07-25');
+		// AC-9.1
+		$this->assertSame('upgrade', $this->quota->partnerPanelState(85.0, new \DateTimeImmutable('2027-01-01'), $today));
+		$this->assertSame('upgrade', $this->quota->partnerPanelState(80.0, new \DateTimeImmutable('2027-01-01'), $today));
+	}
+
+	public function testPartnerPanelStateRenewalRiskOnlyNearExpiry(): void
+	{
+		$today = new \DateTimeImmutable('2026-07-25');
+		// AC-9.2: 30 % used but 120 days left → on track, not renewal risk.
+		$this->assertSame('on_track', $this->quota->partnerPanelState(30.0, $today->modify('+120 days'), $today));
+		$this->assertSame('renewal_risk', $this->quota->partnerPanelState(30.0, $today->modify('+90 days'), $today));
+		$this->assertSame('on_track', $this->quota->partnerPanelState(30.0, null, $today));
+		$this->assertSame('on_track', $this->quota->partnerPanelState(65.0, $today->modify('+10 days'), $today));
+	}
+
 	public function testHoursEditableWithinSevenDays(): void
 	{
 		$entry = new \OCA\CustomerCheck\Db\HoursEntry();
 		$entry->setCreatedAt(new \DateTime('2026-07-08 12:00:00'));
 		$this->quota->assertEntryEditable($entry, new \DateTime('2026-07-10 12:00:00'));
 		$this->addToAssertionCount(1);
+	}
+
+	// ── SU-FM-09 capacity meter ──────────────────────────────────────────
+
+	public function testCapacityMeter119hNoWarning(): void
+	{
+		$m = QuotaService::partnerCapacityMeter([
+			['quotaMinutes' => 119 * 60, 'productCode' => 'CP-STD-Y1'],
+		]);
+		$this->assertSame(119.0, $m['soldHours']);
+		$this->assertFalse($m['overCap']);
+		$this->assertSame(0, $m['premiumCount']);
+	}
+
+	public function testCapacityMeter121hOverCap(): void
+	{
+		$m = QuotaService::partnerCapacityMeter([
+			['quotaMinutes' => 121 * 60, 'productCode' => 'CP-STD-Y1'],
+		]);
+		$this->assertSame(121.0, $m['soldHours']);
+		$this->assertTrue($m['overCap']);
+	}
+
+	public function testCapacityMeterPremiumCap(): void
+	{
+		$entries = [];
+		for ($i = 0; $i < 4; $i++) {
+			$entries[] = ['quotaMinutes' => 60, 'productCode' => 'CP-PREM-Y1'];
+		}
+		$m = QuotaService::partnerCapacityMeter($entries);
+		$this->assertSame(4, $m['premiumCount']);
+		$this->assertTrue($m['overCap']);
+		// marker in notes also counts; unmarked does not
+		$m2 = QuotaService::partnerCapacityMeter([
+			['quotaMinutes' => 60, 'productCode' => 'custom', 'notes' => 'Deal marked CP-PREM at signing'],
+			['quotaMinutes' => 60, 'productCode' => 'custom', 'label' => 'Partner Standard'],
+		]);
+		$this->assertSame(1, $m2['premiumCount']);
+	}
+
+	public function testCapacityMeterAnnualisesLongTerms(): void
+	{
+		// 80h over a 730-day term → ~40h/year (RO-FM-01 rule, term >400d).
+		$m = QuotaService::partnerCapacityMeter([
+			['quotaMinutes' => 80 * 60, 'productCode' => 'CP-STD-Y2', 'startsYmd' => '2026-01-01', 'validYmd' => '2027-12-31'],
+		]);
+		$this->assertEqualsWithDelta(40.1, $m['soldHours'], 0.2);
+		$this->assertFalse($m['overCap']);
+	}
+
+	public function testCapacityMeterEmpty(): void
+	{
+		$m = QuotaService::partnerCapacityMeter([]);
+		$this->assertSame(0.0, $m['soldHours']);
+		$this->assertFalse($m['overCap']);
 	}
 }

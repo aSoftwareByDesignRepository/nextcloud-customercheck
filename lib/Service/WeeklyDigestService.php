@@ -114,7 +114,7 @@ class WeeklyDigestService
 			}
 
 			$brief = $this->brief->build($wsId, $now);
-			$snippet = $this->buildSnippet($ws->getName(), $brief, $weekKey);
+			$snippet = $this->buildSnippet($ws->getName(), $brief, $weekKey, $wsId);
 			$briefUrl = $this->url->linkToRouteAbsolute('customercheck.page.brief', ['workspaceId' => $wsId]);
 
 			$claim = $this->claimWeek($weekKey, $wsId, [
@@ -224,15 +224,43 @@ class WeeklyDigestService
 	}
 
 	/** @param array<string, mixed> $brief */
-	private function buildSnippet(string $wsName, array $brief, string $weekKey): string
+	private function buildSnippet(string $wsName, array $brief, string $weekKey, ?int $workspaceId = null): string
 	{
 		$wip = (int)($brief['wipUsed'] ?? 0);
 		$limit = (int)($brief['wipLimit'] ?? 5);
 		$cash = (int)(($brief['cash']['expectedInThisMonthCents'] ?? 0));
 		$euros = number_format($cash / 100, 2, '.', '');
-		return $this->l10n->t(
+		$line = $this->l10n->t(
 			'%1$s · %2$s · promises %3$d/%4$d · expected cash €%5$s (deals not counted as cash). Open This week.',
 			[$wsName, $weekKey, $wip, $limit, $euros],
+		);
+
+		// RO-FM-08: one leak line, only when the workspace actually leaks.
+		// Failure omits the line — the digest still sends (AC-8.3), and a
+		// zero leak keeps the snippet byte-identical (AC-8.2).
+		return $line . $this->expiredNotRenewedLine($workspaceId);
+	}
+
+	private function expiredNotRenewedLine(?int $workspaceId): string
+	{
+		if ($workspaceId === null || $workspaceId <= 0) {
+			return '';
+		}
+		try {
+			$revenue = $this->moneyService->revenueSummary($workspaceId);
+		} catch (\Throwable) {
+			return '';
+		}
+		$totals = is_array($revenue) ? ($revenue['totals'] ?? []) : [];
+		$cents = (int)($totals['expiredNotRenewed90dCents'] ?? 0);
+		if ($cents <= 0) {
+			return '';
+		}
+		$count = (int)($totals['expiredNotRenewed90dCount'] ?? 0);
+
+		return ' ' . $this->l10n->t(
+			'Expired, not renewed (90 days): €%1$s across %2$d agreements.',
+			[number_format($cents / 100, 2, '.', ''), $count],
 		);
 	}
 

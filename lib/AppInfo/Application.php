@@ -70,6 +70,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
+use OCA\CustomerCheck\Repair\VerifyDeployedTree;
 
 class Application extends App implements IBootstrap
 {
@@ -82,8 +83,11 @@ class Application extends App implements IBootstrap
 
 	public function register(IRegistrationContext $context): void
 	{
+		$context->registerService(VerifyDeployedTree::class, function ($c): VerifyDeployedTree {
+			return new VerifyDeployedTree();
+		});
 		$context->registerService(AccessControlService::class, function ($c) {
-			return new AccessControlService($c->get(\OCP\IConfig::class), $c->get(\OCP\IGroupManager::class), $c->get(IUserSession::class));
+			return new AccessControlService($c->get(\OCP\IConfig::class), $c->get(\OCP\IGroupManager::class), $c->get(IUserSession::class), $c->get(\OCA\CustomerCheck\Agent\AgentContext::class));
 		});
 		$context->registerService(AppAccessMiddleware::class, function ($c) {
 			return new AppAccessMiddleware($c->get(IUserSession::class), $c->get(AccessControlService::class), $c->get(\OCP\IRequest::class), $c->get(IURLGenerator::class), $c->get(IFactory::class), $c->get(\Psr\Log\LoggerInterface::class));
@@ -414,6 +418,8 @@ class Application extends App implements IBootstrap
 			$c->get(\OCP\AppFramework\Utility\ITimeFactory::class),
 			$c->get(IFactory::class)->get(self::APP_ID),
 			$c->get(\OCA\CustomerCheck\Service\ReviewService::class),
+			$c->get(\OCA\CustomerCheck\Service\ValueMapService::class),
+			$c->get(\OCP\IConfig::class),
 		));
 		$context->registerService(\OCA\CustomerCheck\Service\InvoicePaidSyncService::class, fn ($c) => new \OCA\CustomerCheck\Service\InvoicePaidSyncService(
 			$c->get(\OCA\CustomerCheck\Db\AgreementMapper::class),
@@ -470,7 +476,9 @@ class Application extends App implements IBootstrap
 				$c->get(\Psr\Log\LoggerInterface::class),
 			);
 		});
-		$context->registerService(\OCA\CustomerCheck\ConfigTransfer\TransferPendingStore::class, fn ($c) => new \OCA\CustomerCheck\ConfigTransfer\TransferPendingStore($c->get(IRootFolder::class), $c->get(\OCP\IConfig::class), 'customercheck'));
+		$context->registerService(\OCA\CustomerCheck\ConfigTransfer\TransferPendingStore::class, fn ($c) => new \OCA\CustomerCheck\ConfigTransfer\TransferPendingStore($c->get(IRootFolder::class), $c->get(\OCP\IConfig::class), 'customercheck',
+			$c->get(\Psr\Log\LoggerInterface::class),
+		));
 		$context->registerService(\OCA\CustomerCheck\ConfigTransfer\TransferReceiptStore::class, fn ($c) => new \OCA\CustomerCheck\ConfigTransfer\TransferReceiptStore($c->get(\OCP\IConfig::class), 'customercheck'));
 		$context->registerService(\OCA\CustomerCheck\ConfigTransfer\TransferService::class, function ($c): \OCA\CustomerCheck\ConfigTransfer\TransferService {
 			return new \OCA\CustomerCheck\ConfigTransfer\TransferService(

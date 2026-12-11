@@ -14,6 +14,7 @@ use OCA\CustomerCheck\Exception\ValidationException;
 use OCA\CustomerCheck\Support\DateMath;
 use OCA\CustomerCheck\Support\PostalAddressParser;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IL10N;
 
@@ -56,6 +57,9 @@ class ImportService
 		private readonly IL10N $l10n,
 		private readonly ?ReviewService $review = null,
 		private readonly ?ValueMapService $valueMaps = null,
+		// FM-03 exclusion list (OP-Q4) lives in app config; optional so
+		// existing constructions keep working (empty list = no exclusions).
+		private readonly ?IConfig $config = null,
 	) {
 	}
 
@@ -99,6 +103,23 @@ class ImportService
 			$already = $salesLogId > 0 ? $this->agreementMapper->findBySalesLogId($salesLogId) : null;
 
 			$action = $already !== null ? 'skip' : $match['action'];
+			// FM-03 filter gate: test licences without a contact email, or
+			// matching the operator exclusion list (OP-Q4), must never be
+			// auto-applied — they route to the existing decision/anomaly
+			// flow (NN-07/MH-04). An explicit human decision in apply()
+			// (link/create with company) remains possible.
+			$testGateReason = null;
+			if ($already === null && self::isTestRow($row)) {
+				$contactEmail = trim((string)($row['contactEmail'] ?? $row['email'] ?? ''));
+				if ($contactEmail === '') {
+					$testGateReason = 'test_license_no_contact_email';
+				} elseif ($this->isExcludedTestRow($row)) {
+					$testGateReason = 'test_license_excluded';
+				}
+				if ($testGateReason !== null) {
+					$action = 'needs_decision';
+				}
+			}
 			$companyHint = $match['companyId'] ?? null;
 			$proposals[] = [
 				'index' => $index,
@@ -106,7 +127,7 @@ class ImportService
 				'row' => $row,
 				'match' => $match,
 				'agreementPlan' => $this->planAgreements($row, $source, is_int($companyHint) ? $companyHint : null),
-				'skipReason' => $already !== null ? 'already_linked_sales_log' : null,
+				'skipReason' => $already !== null ? 'already_linked_sales_log' : $testGateReason,
 			];
 		}
 
@@ -156,10 +177,27 @@ class ImportService
 				$name = trim((string)($proposal['row']['companyName'] ?? ''));
 				if ($name !== '' && $this->review !== null && $workspaceId > 0) {
 					try {
-						$this->review->enqueueImportAnomaly($workspaceId, 'company_name', $name, [
+						$ref = [
 							'importIndex' => $index,
 							'source' => (string)($scan['source'] ?? 'csv'),
-						]);
+						];
+						// SU-FM-10: variant-only candidates ride the anomaly item
+						// (the pre-conveyor attention mechanism — deduped by the
+						// existing refKey + apply lock order, never auto-applied).
+						$matchCandidates = $proposal['match']['candidates'] ?? [];
+						$variantIds = [];
+						$variantSignals = [];
+						foreach ((array)$matchCandidates as $candidate) {
+							if (in_array((string)($candidate['via'] ?? ''), ImportMatcher::VARIANT_VIAS, true)) {
+								$variantIds[] = (int)$candidate['id'];
+								$variantSignals[] = (string)$candidate['via'];
+							}
+						}
+						if ($variantIds !== []) {
+							$ref['candidateCompanyIds'] = $variantIds;
+							$ref['signals'] = array_values(array_unique($variantSignals));
+						}
+						$this->review->enqueueImportAnomaly($workspaceId, 'company_name', $name, $ref);
 					} catch (\Throwable) {
 						// Never fail the import apply on Assign enqueue.
 					}
@@ -312,6 +350,8 @@ class ImportService
 				$this->timeline->append($companyId, 'import.linked', $actor, [
 					'source' => $scan['source'],
 					'index' => $index,
+					// SU-FM-10 AC-10.3: zero-candidate creates record tried spellings.
+					'slugVariantsTried' => array_values((array)($proposal['match']['slugVariantsTried'] ?? [])),
 				]);
 				$this->db->commit();
 				foreach ($rowDelta as $counter => $delta) {
@@ -919,6 +959,13 @@ class ImportService
 		if ($label === '') {
 			$label = trim((string)($row['companyName'] ?? 'License')) . ' ' . $product;
 		}
+		// FM-03: test licences are marked at import — display prefix on the
+		// label plus the `test-license` notes marker (the SSoT readers use).
+		$rowNotes = isset($row['notes']) ? (string)$row['notes'] : null;
+		if (self::isTestRow($row)) {
+			$label = self::markTestLabel($label);
+			$rowNotes = self::appendTestMarker($rowNotes);
+		}
 
 		$input = [
 			'kind' => $kind,
@@ -933,7 +980,7 @@ class ImportService
 			'salesLogId' => $salesLogId > 0 ? $salesLogId : null,
 			'keyFingerprint' => $fingerprint !== '' ? mb_substr($fingerprint, 0, 64) : null,
 			'status' => 'active',
-			'notes' => isset($row['notes']) ? (string)$row['notes'] : null,
+			'notes' => $rowNotes,
 			'_chainRole' => $chainRole,
 		];
 
@@ -953,6 +1000,165 @@ class ImportService
 		}
 
 		return [['input' => $input, 'supersedePreviousId' => $supersedePreviousId, 'skip' => false, 'chainRole' => $chainRole]];
+	}
+
+	/** FM-03: facade row carries the LicenseOps test flag. */
+	public static function isTestRow(array $row): bool
+	{
+		return ($row['isTest'] ?? false) === true || ($row['isTest'] ?? null) === 1;
+	}
+
+	/** Idempotent display prefix for test licences (FM-03). */
+	public static function markTestLabel(string $label): string
+	{
+		return str_starts_with($label, Constants::DEMO_LABEL_PREFIX)
+			? $label
+			: Constants::DEMO_LABEL_PREFIX . $label;
+	}
+
+	/** Idempotent `test-license` notes marker (FM-03 SSoT line). */
+	public static function appendTestMarker(?string $notes): string
+	{
+		$marker = Constants::TEST_LICENSE_NOTE_MARKER;
+		$notes = trim((string)$notes);
+		if ($notes === '') {
+			return $marker;
+		}
+		foreach (preg_split('/\r\n|\r|\n/', $notes) ?: [] as $line) {
+			if (trim($line) === $marker) {
+				return $notes;
+			}
+		}
+		return $notes . "\n" . $marker;
+	}
+
+	/**
+	 * Operator exclusion patterns for internal-QA test rows (OP-Q4):
+	 * JSON list in app config `test_license_exclusions`. A row matches when
+	 * an entry equals/prefix-matches customerId, appears in the company
+	 * name, or appears in the contact email (case-insensitive).
+	 *
+	 * @param array<string,mixed> $row
+	 */
+	public function isExcludedTestRow(array $row): bool
+	{
+		foreach ($this->testLicenseExclusions() as $entry) {
+			$customerId = mb_strtolower(trim((string)($row['customerId'] ?? '')));
+			$company = mb_strtolower(trim((string)($row['companyName'] ?? $row['name'] ?? '')));
+			$email = mb_strtolower(trim((string)($row['contactEmail'] ?? $row['email'] ?? '')));
+			if ($customerId !== '' && ($customerId === $entry || str_starts_with($customerId, $entry))) {
+				return true;
+			}
+			if ($company !== '' && str_contains($company, $entry)) {
+				return true;
+			}
+			if ($email !== '' && str_contains($email, $entry)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** @return list<string> */
+	public function testLicenseExclusions(): array
+	{
+		$raw = '[]';
+		if ($this->config !== null) {
+			try {
+				$raw = (string)$this->config->getAppValue('customercheck', Constants::CONFIG_TEST_LICENSE_EXCLUSIONS, '[]');
+			} catch (\Throwable) {
+				$raw = '[]';
+			}
+		}
+		$decoded = json_decode($raw, true);
+		if (!is_array($decoded)) {
+			return [];
+		}
+		$out = [];
+		foreach ($decoded as $entry) {
+			$entry = mb_strtolower(trim((string)$entry));
+			if ($entry !== '') {
+				$out[] = $entry;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * FM-03 backfill: mark already-imported test licences (label prefix +
+	 * notes marker), idempotently, keyed by sales-log id → facade isTest.
+	 * Dry-run (default in the occ command) writes nothing. Aborts when the
+	 * facade returns zero rows — a silent empty would mark nothing and
+	 * look like success (spec failure mode). Rows failing the filter gate
+	 * (no contact email / excluded) are skipped, never marked (NN-07).
+	 *
+	 * @return array{aborted:bool,reason:?string,facadeRows:int,testRows:int,matched:int,wouldMark:int,marked:int,alreadyMarked:int,skipped:int,errors:int}
+	 */
+	public function markTestLicences(bool $apply): array
+	{
+		$counts = [
+			'aborted' => false, 'reason' => null, 'facadeRows' => 0, 'testRows' => 0,
+			'matched' => 0, 'wouldMark' => 0, 'marked' => 0, 'alreadyMarked' => 0,
+			'skipped' => 0, 'errors' => 0,
+		];
+		$rows = $this->facades->listSalesLogRows(2000);
+		$counts['facadeRows'] = count($rows);
+		if ($rows === []) {
+			$counts['aborted'] = true;
+			$counts['reason'] = 'sales_log_facade_returned_0_rows';
+			return $counts;
+		}
+		foreach ($rows as $row) {
+			if (!self::isTestRow($row)) {
+				continue;
+			}
+			$counts['testRows']++;
+			$contactEmail = trim((string)($row['contactEmail'] ?? $row['email'] ?? ''));
+			if ($contactEmail === '' || $this->isExcludedTestRow($row)) {
+				$counts['skipped']++;
+				continue;
+			}
+			$salesLogId = isset($row['salesLogId']) ? (int)$row['salesLogId'] : 0;
+			if ($salesLogId <= 0) {
+				$counts['skipped']++;
+				continue;
+			}
+			try {
+				$agreement = $this->agreementMapper->findBySalesLogId($salesLogId);
+			} catch (\Throwable) {
+				$counts['errors']++;
+				continue;
+			}
+			if ($agreement === null) {
+				$counts['skipped']++;
+				continue;
+			}
+			$counts['matched']++;
+			$newLabel = self::markTestLabel((string)$agreement->getLabel());
+			$newNotes = self::appendTestMarker($agreement->getNotes());
+			$changed = $newLabel !== (string)$agreement->getLabel()
+				|| $newNotes !== trim((string)($agreement->getNotes() ?? ''));
+			if (!$changed) {
+				// Normalise a stored trailing-whitespace-only difference as marked.
+				if ($newNotes === trim((string)($agreement->getNotes() ?? ''))) {
+					$counts['alreadyMarked']++;
+					continue;
+				}
+			}
+			if (!$apply) {
+				$counts['wouldMark']++;
+				continue;
+			}
+			try {
+				$agreement->setLabel($newLabel);
+				$agreement->setNotes($newNotes);
+				$this->agreementMapper->update($agreement);
+				$counts['marked']++;
+			} catch (\Throwable) {
+				$counts['errors']++;
+			}
+		}
+		return $counts;
 	}
 
 	/**

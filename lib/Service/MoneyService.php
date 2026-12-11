@@ -26,6 +26,7 @@ class MoneyService
 		private readonly CompanyMapper $companies,
 		private readonly FacadeProbeService $facades,
 		private readonly ITimeFactory $timeFactory,
+		private readonly ?ProductCodeRegistry $productCodes = null,
 	) {
 	}
 
@@ -103,6 +104,199 @@ class MoneyService
 				'workspaceId' => $workspaceId,
 			],
 		];
+	}
+
+	/**
+	 * Revenue overview summary (RO-FM-02/03) — workspace-scoped, fail-closed.
+	 *
+	 * Definitions live in {@see RevenueLogic} (single writer, MH-01); this
+	 * method owns only the reads: one company-scoped agreement fetch (cap
+	 * 5,000, `meta.truncated` surfaced — never silent), product labels from
+	 * the registry, and the capped drilldown lists. List totals/counts are
+	 * always computed over the full eligible set; only rendered rows cap.
+	 *
+	 * @return array{
+	 *   totals: array<string, int>,
+	 *   products: list<array<string, mixed>>,
+	 *   expiring90: list<array<string, mixed>>,
+	 *   expiredNotRenewed: list<array<string, mixed>>,
+	 *   meta: array<string, mixed>
+	 * }
+	 */
+	public function revenueSummary(int $workspaceId, ?\DateTimeInterface $today = null): array
+	{
+		$today = $today ?? $this->timeFactory->getDateTime();
+		$zero = RevenueLogic::summarize([], $today);
+		$emptyMeta = [
+			'annualisationAssumedCount' => 0,
+			'cancelled12mCents' => 0,
+			'truncated' => false,
+			'workspaceId' => $workspaceId > 0 ? $workspaceId : null,
+			'agreementCount' => 0,
+			'activeAgreements' => 0,
+			'renewals90Count' => 0,
+			'expiring90Count' => 0,
+			'expiredNotRenewedCount' => 0,
+		];
+		// Fail closed: missing / invalid workspace must never mean "all books".
+		if ($workspaceId <= 0) {
+			return [
+				'totals' => $zero['totals'],
+				'products' => [],
+				'expiring90' => [],
+				'expiredNotRenewed' => [],
+				'meta' => $emptyMeta,
+			];
+		}
+
+		$companyIds = $this->companyIdsForWorkspace($workspaceId);
+		if ($companyIds === []) {
+			return [
+				'totals' => $zero['totals'],
+				'products' => [],
+				'expiring90' => [],
+				'expiredNotRenewed' => [],
+				'meta' => $emptyMeta,
+			];
+		}
+
+		$agreements = $this->agreements->search($this->withCompanyScope([], $companyIds), 5000);
+		$summary = RevenueLogic::summarize(array_map(
+			static fn ($a): array => self::revenueRow($a),
+			$agreements,
+		), $today);
+
+		$labels = $this->productLabels();
+		$products = array_map(static function (array $p) use ($labels): array {
+			$code = (string)$p['productCode'];
+
+			return array_merge($p, ['productLabel' => $labels[$code] ?? $code]);
+		}, $summary['products']);
+
+		$todayYmd = $today->format('Y-m-d');
+		$windowEnd = RevenueLogic::renewalWindowEndYmd($today, 90);
+		$expiring = [];
+		$expired = [];
+		foreach ($agreements as $a) {
+			$row = self::revenueRow($a);
+			$validYmd = $row['validUntil'] instanceof \DateTimeInterface
+				? $row['validUntil']->format('Y-m-d')
+				: (is_string($row['validUntil']) ? $row['validUntil'] : '');
+			if ($validYmd === '') {
+				continue;
+			}
+			if (RevenueLogic::isRenewalEligible($row, $today)
+				&& $validYmd > $todayYmd && $validYmd <= $windowEnd) {
+				$expiring[] = $this->drilldownRow($a, $row, $todayYmd, $labels);
+			} elseif (RevenueLogic::isExpiredNotRenewed($row, $today)) {
+				$expired[] = $this->drilldownRow($a, $row, $todayYmd, $labels);
+			}
+		}
+		usort($expiring, static fn (array $x, array $y): int
+			=> [$x['validUntilYmd'], $x['companyId']] <=> [$y['validUntilYmd'], $y['companyId']]);
+		usort($expired, static fn (array $x, array $y): int
+			=> [$y['validUntilYmd'], $y['companyId']] <=> [$x['validUntilYmd'], $x['companyId']]);
+
+		$activeAgreements = 0;
+		foreach ($products as $p) {
+			$activeAgreements += (int)$p['activeAgreements'];
+		}
+
+		return [
+			'totals' => $summary['totals'],
+			'products' => $products,
+			'expiring90' => array_slice($expiring, 0, 15),
+			'expiredNotRenewed' => array_slice($expired, 0, 15),
+			'meta' => array_merge($summary['meta'], [
+				// NN-04: either cap (companies scope fetch or agreements fetch)
+				// hitting its 5,000 ceiling means figures may be partial — the
+				// flag must fire, never silently understate a book.
+				'truncated' => count($agreements) >= 5000 || count($companyIds) >= 5000,
+				'workspaceId' => $workspaceId,
+				'agreementCount' => count($agreements),
+				'activeAgreements' => $activeAgreements,
+				'renewals90Count' => count($expiring),
+				'expiring90Count' => count($expiring),
+				'expiredNotRenewedCount' => count($expired),
+			]),
+		];
+	}
+
+	/**
+	 * @param \OCA\CustomerCheck\Db\Agreement $a
+	 * @return array<string, mixed>
+	 */
+	private static function revenueRow(object $a): array
+	{
+		return [
+			'kind' => (string)$a->getKind(),
+			'status' => (string)$a->getStatus(),
+			'productCode' => (string)$a->getProductCode(),
+			'amountCents' => (int)$a->getAmountCents(),
+			'startsAt' => $a->getStartsAt(),
+			'validUntil' => $a->getValidUntil(),
+			'companyId' => (int)$a->getCompanyId(),
+			'supersededBy' => $a->getSupersededBy(),
+			'label' => (string)$a->getLabel(),
+			'notes' => $a->getNotes(),
+			'createdAt' => $a->getCreatedAt(),
+		];
+	}
+
+	/**
+	 * @param \OCA\CustomerCheck\Db\Agreement $a
+	 * @param array<string, mixed> $row
+	 * @param array<string, string> $labels
+	 * @return array<string, mixed>
+	 */
+	private function drilldownRow(object $a, array $row, string $todayYmd, array $labels): array
+	{
+		$code = trim((string)($row['productCode'] ?? ''));
+		if ($code === '') {
+			$code = 'custom';
+		}
+		$validYmd = $row['validUntil'] instanceof \DateTimeInterface
+			? $row['validUntil']->format('Y-m-d')
+			: '';
+		$name = '';
+		try {
+			$name = (string)$this->companies->findById((int)$a->getCompanyId())->getName();
+		} catch (\Throwable) {
+			$name = '';
+		}
+		$daysUntil = 0;
+		if ($validYmd !== '') {
+			$from = \DateTimeImmutable::createFromFormat('!Y-m-d', $todayYmd);
+			$to = \DateTimeImmutable::createFromFormat('!Y-m-d', $validYmd);
+			if ($from !== false && $to !== false) {
+				$daysUntil = (int)$from->diff($to)->format('%R%a');
+			}
+		}
+
+		return [
+			'agreementId' => (int)$a->getId(),
+			'companyId' => (int)$a->getCompanyId(),
+			'companyName' => $name,
+			'productCode' => $code,
+			'productLabel' => $labels[$code] ?? $code,
+			'amountCents' => max(0, (int)$a->getAmountCents()),
+			'validUntilYmd' => $validYmd,
+			'daysUntil' => $daysUntil,
+		];
+	}
+
+	/** @return array<string, string> code => label (built-in label = code today) */
+	private function productLabels(): array
+	{
+		if ($this->productCodes === null) {
+			return [];
+		}
+		$out = [];
+		foreach ($this->productCodes->listAll() as $row) {
+			$out[(string)$row['code']] = (string)$row['label'];
+		}
+
+		return $out;
 	}
 
 	/**

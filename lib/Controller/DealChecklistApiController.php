@@ -196,7 +196,7 @@ class DealChecklistApiController extends Controller
 			$ctx = $this->gateItem($id, 'write');
 			$b = $this->jsonBody();
 
-			return $this->ok($this->checklists->completeItem($id, $b, $ctx['uid'], $this->updatedAtPrecondition($b)));
+			return $this->ok($this->checklists->completeItem($id, $b, $ctx['uid'], $this->updatedAtPrecondition($b), $this->accessControl->isAgentRequest()));
 		} catch (\Throwable $e) {
 			return $this->fromThrowable($e);
 		}

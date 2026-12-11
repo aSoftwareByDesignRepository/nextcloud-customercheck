@@ -332,4 +332,195 @@ class LeadWebhookServiceTest extends TestCase
 		$this->assertSame(99, $result['companyId']);
 		$this->assertSame('fresh-co', $result['slug']);
 	}
+
+	// ── SU-FM-02: Structured intake fields ──────────────────────────────
+
+	public function testSuFm02ValidV2PayloadStoredInTimeline(): void
+	{
+		$capturedTimeline = null;
+		$svc = $this->serviceWithTimelineCapture($capturedTimeline);
+
+		$svc->handle('tok', '1.2.3.4', [
+			'companyName' => 'Acme GmbH',
+			'email' => 'lead@example.com',
+			'sourceDetail' => [
+				'utmSource' => 'google',
+				'utmMedium' => 'cpc',
+				'utmCampaign' => 'spring2026',
+			],
+			'referrerHost' => 'https://www.example.com/path?query=1',
+			'companySizeBand' => '10-49',
+			'currentTool' => 'Excel',
+			'consent' => [
+				'given' => true,
+				'at' => '2026-12-11T10:00:00Z',
+				'textVersion' => 'v1.2',
+			],
+		]);
+
+		$this->assertNotNull($capturedTimeline);
+		$this->assertSame('google', $capturedTimeline['utmSource']);
+		$this->assertSame('cpc', $capturedTimeline['utmMedium']);
+		$this->assertSame('spring2026', $capturedTimeline['utmCampaign']);
+		$this->assertSame('www.example.com', $capturedTimeline['referrerHost']);
+		$this->assertSame('10-49', $capturedTimeline['companySizeBand']);
+		$this->assertSame('Excel', $capturedTimeline['currentTool']);
+		$this->assertSame('2026-12-11T10:00:00Z', $capturedTimeline['consentAt']);
+		$this->assertSame('v1.2', $capturedTimeline['consentTextVersion']);
+		$this->assertArrayNotHasKey('consentMissing', $capturedTimeline);
+
+		// Activity details should contain intake line
+		$this->assertNotEmpty($this->insertedActivities);
+		$details = $this->insertedActivities[0]->getDetails() ?? '';
+		$this->assertStringContainsString('[ intake: src=google/cpc/spring2026, via=www.example.com, size=10-49, uses=Excel ]', $details);
+	}
+
+	public function testSuFm02InvalidUtmDroppedButRequestSucceeds(): void
+	{
+		$capturedTimeline = null;
+		$svc = $this->serviceWithTimelineCapture($capturedTimeline);
+
+		$result = $svc->handle('tok', '1.2.3.4', [
+			'companyName' => 'Acme GmbH',
+			'email' => 'lead@example.com',
+			'sourceDetail' => [
+				'utmSource' => str_repeat('a', 200) . '<script>alert(1)</script>',
+				'utmMedium' => 'valid-medium',
+			],
+		]);
+
+		$this->assertNotNull($result);
+		$this->assertArrayNotHasKey('utmSource', $capturedTimeline);
+		$this->assertSame('valid-medium', $capturedTimeline['utmMedium']);
+	}
+
+	public function testSuFm02V1PayloadRecordsConsentMissing(): void
+	{
+		$capturedTimeline = null;
+		$svc = $this->serviceWithTimelineCapture($capturedTimeline);
+
+		$svc->handle('tok', '1.2.3.4', [
+			'companyName' => 'Acme GmbH',
+			'email' => 'lead@example.com',
+			'message' => 'Hello',
+		]);
+
+		$this->assertTrue($capturedTimeline['consentMissing'] ?? false);
+	}
+
+	public function testSuFm02ConsentFalseIgnoresFields(): void
+	{
+		$capturedTimeline = null;
+		$svc = $this->serviceWithTimelineCapture($capturedTimeline);
+
+		$svc->handle('tok', '1.2.3.4', [
+			'companyName' => 'Acme GmbH',
+			'email' => 'lead@example.com',
+			'sourceDetail' => ['utmSource' => 'google'],
+			'consent' => ['given' => false],
+		]);
+
+		$this->assertTrue($capturedTimeline['consentMissing'] ?? false);
+		$this->assertArrayNotHasKey('utmSource', $capturedTimeline);
+	}
+
+	public function testSuFm02ProducerBudgetBlocksIpRotation(): void
+	{
+		// Simulate producer budget exhaustion: second bucket check fails
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('tokenMatches')->willReturn(true);
+		$rate = $this->createMock(RateLimitService::class);
+		// First call (per-IP) passes, second call (producer) fails
+		$rate->method('allow')
+			->willReturnCallback(static function (string $bucket): bool {
+				return !str_starts_with($bucket, 'lead-ws:');
+			});
+		$companies = $this->createMock(CompanyService::class);
+		$slug = $this->createMock(SlugService::class);
+		$persons = $this->createMock(PersonMapper::class);
+		$personService = $this->createMock(PersonService::class);
+		$deals = $this->createMock(DealMapper::class);
+		$activities = $this->createMock(ActivityMapper::class);
+		$timeline = $this->createMock(TimelineService::class);
+		$notifications = $this->createMock(NotificationService::class);
+		$workspaces = $this->createMock(WorkspaceService::class);
+		$defaultWs = new \OCA\CustomerCheck\Db\Workspace();
+		$defaultWs->setId(1);
+		$workspaces->method('findDefault')->willReturn($defaultWs);
+		$time = $this->createMock(ITimeFactory::class);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn ($s) => $s);
+
+		$svc = new LeadWebhookService(
+			$settings, $rate, $companies, $workspaces, $slug, $personService,
+			$persons, $deals, $activities, $timeline, $notifications, $time, $l10n
+		);
+
+		$this->expectException(ValidationException::class);
+		$svc->handle('tok', '1.2.3.4', [
+			'companyName' => 'Acme GmbH',
+			'email' => 'lead@example.com',
+		]);
+	}
+
+	private function serviceWithTimelineCapture(&$capturedTimeline): LeadWebhookService
+	{
+		$this->insertedActivities = [];
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('tokenMatches')->willReturn(true);
+		$rate = $this->createMock(RateLimitService::class);
+		$rate->method('allow')->willReturn(true);
+		$companies = $this->createMock(CompanyService::class);
+		$created = new Company();
+		$created->setId(99);
+		$created->setName('Acme GmbH');
+		$created->setSlug('acme-gmbh');
+		$created->setWorkspaceId(1);
+		$created->setArchivedAt(null);
+		$companies->method('create')->willReturn($created);
+		$companies->method('get')->willReturn($created);
+		$slug = $this->createMock(SlugService::class);
+		$slug->method('suggestUnique')->willReturn('acme-gmbh');
+		$persons = $this->createMock(PersonMapper::class);
+		$persons->method('findByEmail')->willReturn([]);
+		$persons->method('findPrimary')->willReturn(null);
+		$personService = $this->createMock(PersonService::class);
+		$personService->method('create')->willReturnCallback(static function (int $companyId, array $input) {
+			$p = new Person();
+			$p->setId(9);
+			return $p;
+		});
+		$deals = $this->createMock(DealMapper::class);
+		$deals->method('findOpenByCompany')->willReturn([]);
+		$deals->method('insert')->willReturnCallback(static function ($d) {
+			$d->setId(55);
+			return $d;
+		});
+		$activities = $this->createMock(ActivityMapper::class);
+		$activities->method('insert')->willReturnCallback(function ($a) {
+			$a->setId(77);
+			$this->insertedActivities[] = $a;
+			return $a;
+		});
+		$timeline = $this->createMock(TimelineService::class);
+		$timeline->method('append')->willReturnCallback(function ($companyId, $type, $actor, $payload) use (&$capturedTimeline) {
+			$capturedTimeline = $payload;
+			return new \OCA\CustomerCheck\Db\TimelineEvent();
+		});
+		$notifications = $this->createMock(NotificationService::class);
+		$workspaces = $this->createMock(WorkspaceService::class);
+		$defaultWs = new \OCA\CustomerCheck\Db\Workspace();
+		$defaultWs->setId(1);
+		$workspaces->method('findDefault')->willReturn($defaultWs);
+		$workspaces->method('getSettings')->willReturn(['leadSlaHours' => 24]);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new \DateTime('2026-12-11 12:00:00'));
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn ($s) => $s);
+
+		return new LeadWebhookService(
+			$settings, $rate, $companies, $workspaces, $slug, $personService,
+			$persons, $deals, $activities, $timeline, $notifications, $time, $l10n
+		);
+	}
 }

@@ -26,6 +26,7 @@ use OCA\CustomerCheck\Service\MobileApiService;
 use OCA\CustomerCheck\Service\MobileGateService;
 use OCA\CustomerCheck\Service\MobileIdempotencyService;
 use OCA\CustomerCheck\Service\MobilePushService;
+use OCA\CustomerCheck\Service\MoneyService;
 use OCA\CustomerCheck\Service\PersonService;
 use OCA\CustomerCheck\Service\WorkspaceAccessService;
 use OCA\CustomerCheck\Service\WorkspaceCapability;
@@ -86,6 +87,7 @@ class MobileController extends Controller
 		private readonly IL10N $l10n,
 		private readonly \OCA\CustomerCheck\Agent\AgentContext $agentContext,
 		private readonly ?DealChecklistService $dealChecklists = null,
+		private readonly ?MoneyService $money = null,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -715,6 +717,22 @@ class MobileController extends Controller
 			$this->activities->requireMobileAccess($id, $uid);
 			$body = $this->jsonBody();
 
+			// FM-05: optional coded outcome on the agent completion path.
+			// Absent/empty = plain completion (web + companion unchanged).
+			$outcome = trim((string)($body['outcome'] ?? ''));
+			if ($outcome !== '' && ($body['done'] ?? true) === false) {
+				throw \OCA\CustomerCheck\Exception\ValidationException::field(
+					\OCA\CustomerCheck\Constants::ERR_VALIDATION,
+					'outcome',
+					$this->l10n->t('Record the outcome when you complete the activity, not when you reopen it.'),
+				);
+			}
+			if ($outcome !== '') {
+				return $this->success(MobileApiService::serialiseActivity(
+					$this->activities->completeWithOutcome($id, $outcome, $uid, $this->preconditionFrom($body)),
+				));
+			}
+
 			return $this->success(MobileApiService::serialiseActivity(
 				$this->activities->setDone($id, ($body['done'] ?? true) !== false, $uid, $this->preconditionFrom($body)),
 			));
@@ -744,6 +762,8 @@ class MobileController extends Controller
 				$body,
 				$uid,
 				$this->preconditionFrom($body),
+				// SU-FM-04 AC-4.5: agent-token callers may not tick humanOnly items.
+				$this->agentContext->isArmed(),
 			));
 		});
 	}
@@ -801,6 +821,47 @@ class MobileController extends Controller
 	}
 
 	// ── Agreements ──────────────────────────────────────────────────────
+
+	/**
+	 * RO-FM-07 revenue glance — totals only, server cents verbatim.
+	 * ARR/renewals come from the single RevenueLogic definition via
+	 * MoneyService::revenueSummary(); overdue/open reuse the existing
+	 * overview(200) groups Pulse ships with web (accepted cap caveat).
+	 * Viewer role is allowed (read-only workspace gate, mobile ladder).
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	#[PublicPage]
+	public function revenueGlance(int $workspaceId): JSONResponse
+	{
+		return $this->guard(function () use ($workspaceId): JSONResponse {
+			$uid = $this->requireGatedUid();
+			$wsId = $this->requireMobileWorkspace($uid, $workspaceId);
+			if ($this->money === null) {
+				throw new \RuntimeException('Revenue glance unavailable.');
+			}
+			$revenue = $this->money->revenueSummary($wsId);
+			$totals = is_array($revenue['totals'] ?? null) ? $revenue['totals'] : [];
+			$overview = $this->money->overview(200, null, $wsId);
+			$sumGroup = static function (string $key) use ($overview): int {
+				$sum = 0;
+				foreach (($overview['groups'][$key] ?? []) as $row) {
+					$sum += max(0, (int)($row['amountCents'] ?? 0));
+				}
+
+				return $sum;
+			};
+
+			return $this->success([
+				'arrCents' => (int)($totals['arrCents'] ?? 0),
+				'renewals30dCents' => (int)($totals['renewals30dCents'] ?? 0),
+				'expiredNotRenewed90dCents' => (int)($totals['expiredNotRenewed90dCents'] ?? 0),
+				'overdueCents' => $sumGroup('overdue'),
+				'openCents' => $sumGroup('sent'),
+				'asOf' => (new \DateTimeImmutable())->format(DATE_ATOM),
+			]);
+		});
+	}
 
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

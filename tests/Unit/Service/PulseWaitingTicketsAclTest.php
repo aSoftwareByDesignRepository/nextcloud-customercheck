@@ -48,6 +48,13 @@ final class PulseWaitingTicketsAclTest extends TestCase
 		]);
 		$money = $this->createMock(MoneyService::class);
 		$money->method('overview')->willReturn(['groups' => ['overdue' => [], 'sent' => []]]);
+		$money->method('revenueSummary')->willReturn([
+			'totals' => [
+				'arrCents' => 0, 'renewals90dCents' => 0,
+				'expiredNotRenewed90dCents' => 0, 'expiredNotRenewed90dCount' => 0,
+			],
+			'products' => [], 'expiring90' => [], 'expiredNotRenewed' => [], 'meta' => [],
+		]);
 		$status = $this->createMock(AgreementStatusService::class);
 		$plans = $this->createMock(AccountPlanService::class);
 		$plans->method('listForWorkspace')->willReturn([]);

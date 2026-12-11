@@ -30,6 +30,8 @@ use OCP\DB\Types;
  * @method void setDoneBy(?string $doneBy)
  * @method \DateTime|null getDoneAt()
  * @method void setDoneAt(?\DateTime $doneAt)
+ * @method int getHumanOnly()
+ * @method void setHumanOnly(int $humanOnly)
  * @method string|null getCreatedBy()
  * @method void setCreatedBy(?string $createdBy)
  * @method \DateTime getCreatedAt()
@@ -54,6 +56,7 @@ class DealChecklistItem extends Entity
 	protected $evidenceNote = null;
 	protected $doneBy = null;
 	protected $doneAt = null;
+	protected $humanOnly = 0;
 	protected $createdBy = null;
 	protected $createdAt = null;
 	protected $updatedAt = null;
@@ -65,6 +68,7 @@ class DealChecklistItem extends Entity
 		$this->addType('dealId', Types::BIGINT);
 		$this->addType('companyId', Types::BIGINT);
 		$this->addType('sortOrder', Types::INTEGER);
+		$this->addType('humanOnly', Types::SMALLINT);
 		$this->addType('dueOn', Types::DATE);
 		$this->addType('doneAt', Types::DATETIME);
 		$this->addType('createdAt', Types::DATETIME);

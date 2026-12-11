@@ -88,6 +88,8 @@ final class DisplayLabelService
 			'close_overdue' => $this->l10n->t('Close date overdue'),
 			'no_next_action' => $this->l10n->t('No next action'),
 			'quote_followup_due' => $this->l10n->t('Quote follow-up due'),
+			'demo_expiring' => $this->l10n->t('Demo expiring soon'),
+			'demo_silent' => $this->l10n->t('Demo gone quiet'),
 			'close_this_week' => $this->l10n->t('Closing this week'),
 			'stale_stage' => $this->l10n->t('Stage went stale'),
 			'unowned' => $this->l10n->t('No owner'),

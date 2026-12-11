@@ -21,6 +21,7 @@ use OCA\CustomerCheck\Service\WorkspaceCapability;
 use OCA\CustomerCheck\Service\WorkspaceService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IDBConnection;
 use OCP\IRequest;
@@ -50,6 +51,7 @@ class ReviewApiController extends Controller
 	}
 
 	#[NoAdminRequired]
+	#[PublicPage]
 	public function listItems(int $workspaceId): JSONResponse
 	{
 		try {
@@ -63,6 +65,10 @@ class ReviewApiController extends Controller
 				['1', 'true', 'yes'],
 				true,
 			);
+			$limitRaw = trim((string)$this->request->getParam('limit', '100'));
+			$limit = preg_match('/^\d+$/', $limitRaw) === 1 ? max(1, min(100, (int)$limitRaw)) : 100;
+			$offsetRaw = trim((string)$this->request->getParam('offset', '0'));
+			$offset = preg_match('/^\d+$/', $offsetRaw) === 1 ? (int)$offsetRaw : 0;
 
 			$ctx = $this->workspaces->resolveForUser($uid, $workspaceId);
 			$role = (string)($ctx['role'] ?? 'viewer');
@@ -81,9 +87,12 @@ class ReviewApiController extends Controller
 					$status !== '' ? $status : null,
 					$kindParam,
 					$q,
-					100,
+					$limit,
 					$includeArchived,
+					$offset,
 				),
+				'limit' => $limit,
+				'offset' => $offset,
 				'openCount' => $this->review->countOpen($workspaceId, $kindParam),
 				'sources' => $this->workspaceService->getReviewSources($workspaceId),
 				'includeArchived' => $includeArchived,
@@ -98,7 +107,32 @@ class ReviewApiController extends Controller
 		}
 	}
 
+	/**
+	 * Open Assign items grouped by sender domain (bulk triage entry point
+	 * for API/agent clients: counts + item ids per domain).
+	 */
 	#[NoAdminRequired]
+	#[PublicPage]
+	public function groups(int $workspaceId): JSONResponse
+	{
+		try {
+			$uid = $this->access->currentUserId();
+			$this->workspaces->assertCapability($uid, $workspaceId, 'review.read');
+			$kind = trim((string)$this->request->getParam('kind', ''));
+			$status = trim((string)$this->request->getParam('status', ''));
+
+			return $this->ok($this->review->senderDomainGroups(
+				$workspaceId,
+				$kind !== '' ? $kind : null,
+				$status !== '' ? $status : null,
+			));
+		} catch (\Throwable $e) {
+			return $this->fromThrowable($e);
+		}
+	}
+
+	#[NoAdminRequired]
+	#[PublicPage]
 	public function assign(int $workspaceId, int $id): JSONResponse
 	{
 		try {
@@ -149,6 +183,60 @@ class ReviewApiController extends Controller
 				$workspaceId,
 				$id,
 				(string)($body['note'] ?? ''),
+				$uid,
+			));
+		} catch (\Throwable $e) {
+			return $this->fromThrowable($e);
+		}
+	}
+
+	/**
+	 * Assign many open Assign items to one company (bulk triage for
+	 * API/agent clients; per-item results, partial success reported).
+	 */
+	#[NoAdminRequired]
+	#[PublicPage]
+	public function assignBulk(int $workspaceId): JSONResponse
+	{
+		try {
+			$uid = $this->access->currentUserId();
+			$this->assertReviewWrite($uid, $workspaceId);
+			$body = $this->requestBody();
+			$ids = is_array($body['ids'] ?? null) ? $body['ids'] : [];
+
+			return $this->ok($this->review->assignBulk(
+				$workspaceId,
+				$ids,
+				(int)($body['companyId'] ?? 0),
+				$uid,
+			));
+		} catch (\Throwable $e) {
+			return $this->fromThrowable($e);
+		}
+	}
+
+	/**
+	 * Move an already-assigned Assign item to another company (corrects a
+	 * mis-file; item + underlying mail move atomically).
+	 */
+	#[NoAdminRequired]
+	#[PublicPage]
+	public function reassign(int $workspaceId, int $id): JSONResponse
+	{
+		try {
+			$uid = $this->access->currentUserId();
+			$this->assertReviewWrite($uid, $workspaceId);
+			$body = $this->requestBody();
+			$dealId = array_key_exists('dealId', $body) ? (int)$body['dealId'] : null;
+			if ($dealId !== null && $dealId <= 0) {
+				$dealId = null;
+			}
+
+			return $this->ok($this->review->reassign(
+				$workspaceId,
+				$id,
+				(int)($body['companyId'] ?? 0),
+				$dealId,
 				$uid,
 			));
 		} catch (\Throwable $e) {
@@ -239,6 +327,7 @@ class ReviewApiController extends Controller
 	}
 
 	#[NoAdminRequired]
+	#[PublicPage]
 	public function reopen(int $workspaceId, int $id): JSONResponse
 	{
 		try {

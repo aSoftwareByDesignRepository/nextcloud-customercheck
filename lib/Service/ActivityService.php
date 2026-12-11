@@ -214,6 +214,63 @@ class ActivityService
 	}
 
 	/**
+	 * Agent-path completion with a coded follow-up outcome (FM-05).
+	 *
+	 * Validates the closed vocabulary server-side, then writes completion
+	 * and the `outcome:<code>` first details line in one CAS statement.
+	 * An already-completed activity is a 409 — a recorded outcome must never
+	 * be rewritten after the fact (DEV-OP-3). Human web/mobile completion
+	 * (`setDone`) is unchanged and writes no outcome line.
+	 *
+	 * @throws ValidationException field `outcome` for unknown codes / full notes
+	 * @throws \OCA\CustomerCheck\Exception\ConflictException
+	 */
+	public function completeWithOutcome(int $id, string $outcome, string $actor, ?string $updatedAtPrecondition): Activity
+	{
+		$outcome = trim($outcome);
+		if (!FollowupOutcomeLogic::isValidCode($outcome)) {
+			throw ValidationException::field(
+				Constants::ERR_VALIDATION,
+				'outcome',
+				$this->l10n->t('Pick a follow-up outcome from the list.'),
+			);
+		}
+
+		$activity = $this->get($id);
+		OptimisticLock::assertFresh($activity->getUpdatedAt(), $updatedAtPrecondition);
+		if ($activity->getDoneAt() !== null) {
+			throw new \OCA\CustomerCheck\Exception\ConflictException(
+				$this->l10n->t('This activity is already completed. Reload and try again.'),
+			);
+		}
+		$expectedUpdatedAt = $activity->getUpdatedAt();
+		if ($expectedUpdatedAt === null) {
+			throw new \OCA\CustomerCheck\Exception\ConflictException(
+				$this->l10n->t('This activity changed. Reload and try again.'),
+			);
+		}
+
+		$newDetails = FollowupOutcomeLogic::prepend($outcome, $activity->getDetails());
+		if (mb_strlen($newDetails) > 4000) {
+			throw ValidationException::field(
+				Constants::ERR_VALIDATION,
+				'outcome',
+				$this->l10n->t('These notes are full. Shorten them, then record the outcome.'),
+			);
+		}
+
+		$now = $this->timeFactory->getDateTime();
+		$affected = $this->activityMapper->updateDoneWithDetailsCas($id, $expectedUpdatedAt, $now, $now, $newDetails);
+		if ($affected !== 1) {
+			throw new \OCA\CustomerCheck\Exception\ConflictException(
+				$this->l10n->t('Someone else just updated this activity. Reload and try again.'),
+			);
+		}
+
+		return $this->get($id);
+	}
+
+	/**
 	 * App admins may act on every activity. Regular mobile users may act on
 	 * activities they created or are assigned to.
 	 *

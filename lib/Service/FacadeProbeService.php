@@ -79,6 +79,22 @@ class FacadeProbeService
 		)['usable'];
 	}
 
+	/**
+	 * SU-FM-05: Check if InvoiceCheck v4 cash aggregates are available.
+	 * Requires FACADE_VERSION ≥ 4 and summarizePaidByPeriod method.
+	 */
+	public function invoicecheckCashV4(?string $facadeClass = null): bool
+	{
+		$class = $facadeClass ?? SiblingFacadeContracts::INVOICE_CHECK_FACADE;
+		if (!class_exists($class)) {
+			return false;
+		}
+		if (!defined($class . '::FACADE_VERSION') || (int)constant($class . '::FACADE_VERSION') < 4) {
+			return false;
+		}
+		return method_exists($class, 'summarizePaidByPeriod') && method_exists($class, 'summarizeOverdueAging');
+	}
+
 	public function projectcheckAvailable(): bool
 	{
 		return $this->probeApp(
@@ -649,6 +665,84 @@ class FacadeProbeService
 		} catch (\Throwable $e) {
 			$this->warnOnce('mn_create', 'CustomerCheck MaintenanceCheck createFromHub failed', $e);
 			throw $e;
+		}
+	}
+
+	/**
+	 * SU-FM-06 rule labels (AC-6.3), pure so the panel and tests share one
+	 * definition. Seat-limit wins over unused-before-renewal.
+	 *
+	 * @return 'seat_limit'|'unused_before_renewal'|null
+	 */
+	public static function usageFlag(?int $seatsAssigned, ?int $seatsLicensed, int $activeActors30d, ?\DateTimeInterface $validUntil, \DateTimeInterface $today): ?string
+	{
+		if ($seatsAssigned !== null && $seatsLicensed !== null && $seatsLicensed > 0 && $seatsAssigned >= $seatsLicensed) {
+			return 'seat_limit';
+		}
+		if ($activeActors30d === 0 && $validUntil !== null) {
+			$due = \DateTimeImmutable::createFromInterface($today)->setTime(0, 0, 0)->modify('+60 days');
+			if (\DateTimeImmutable::createFromInterface($validUntil) <= $due) {
+				return 'unused_before_renewal';
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Suite FM-06 `check.usage` consumption (AI Revenue Operator FM-07):
+	 * counts-only usage summary for one product code, or null when the
+	 * sibling cannot answer (app disabled, facade absent/too old, throws,
+	 * or shape mismatch). Never throws into the caller — the chase queue
+	 * must survive a broken sibling probe (warnOnce pattern).
+	 *
+	 * Pilot products are AZC + DeskCheck (suite Q4, decided once). The
+	 * per-app facade name follows the suite contract
+	 * (`UsageSummaryReadFacade::summary(scopeRef, now)`); scopeRef is
+	 * passed empty (instance-wide) until the SU lane confirms semantics
+	 * (BQ-OP-3) — a null return there simply reads as "unknown" here.
+	 *
+	 * @return array{activeActors30d:int,entitiesCreated30d:int,seatsLicensed:?int,seatsAssigned:?int}|null
+	 */
+	public function usageSummaryFor(string $productCode): ?array
+	{
+		$map = [
+			'azc' => ['arbeitszeitcheck', 'OCA\\ArbeitszeitCheck\\Public\\UsageSummaryReadFacade'],
+			'deskcheck' => ['deskcheck', 'OCA\\DeskCheck\\Public\\UsageSummaryReadFacade'],
+		];
+		$productCode = mb_strtolower(trim($productCode));
+		if (!isset($map[$productCode])) {
+			return null;
+		}
+		[$appId, $facadeClass] = $map[$productCode];
+		if (!$this->appManager->isEnabledForUser($appId) || !class_exists($facadeClass)) {
+			return null;
+		}
+		try {
+			if (defined($facadeClass . '::FACADE_VERSION') && (int)constant($facadeClass . '::FACADE_VERSION') < 1) {
+				return null;
+			}
+			$facade = \OC::$server->get($facadeClass);
+			if (!is_object($facade) || !method_exists($facade, 'summary')) {
+				return null;
+			}
+			$result = $facade->summary('', new \DateTimeImmutable());
+			if (!is_array($result)
+				|| !isset($result['activeActors30d'], $result['entitiesCreated30d'])
+				|| !is_numeric($result['activeActors30d'])
+				|| !is_numeric($result['entitiesCreated30d'])
+			) {
+				return null;
+			}
+			$seat = static fn (mixed $v): ?int => is_numeric($v) ? max(0, (int)$v) : null;
+			return [
+				'activeActors30d' => max(0, (int)$result['activeActors30d']),
+				'entitiesCreated30d' => max(0, (int)$result['entitiesCreated30d']),
+				'seatsLicensed' => $seat($result['seatsLicensed'] ?? null),
+				'seatsAssigned' => $seat($result['seatsAssigned'] ?? null),
+			];
+		} catch (\Throwable $e) {
+			$this->warnOnce('usage_summary_' . $productCode, 'CustomerCheck usage summary probe failed for ' . $productCode, $e);
+			return null;
 		}
 	}
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\CustomerCheck\Tests\Unit\Service;
 
+use OCA\CustomerCheck\Agent\AgentContext;
+use OCA\CustomerCheck\Exception\NotAuthenticatedException;
 use OCA\CustomerCheck\Service\AccessControlService;
 use OCP\IConfig;
 use OCP\IGroup;
@@ -225,6 +227,58 @@ class AccessControlServiceTest extends TestCase
 		$this->assertSame(['ok-user'], $service->getAllowedUserIds());
 		$this->assertTrue($service->canUseApp('ok-user'));
 		$this->assertFalse($service->canUseApp('nested'));
+	}
+
+	public function testArmedAgentContextWinsOverSessionUser(): void
+	{
+		$service = $this->makeAgentAwareService(sessionUid: 'session-user', armedUid: 'agent-user');
+		$this->assertSame('agent-user', $service->currentUserId());
+		$this->assertSame('agent-user', $service->currentUserIdOrEmpty());
+	}
+
+	public function testUnarmedAgentContextFallsBackToSessionUser(): void
+	{
+		$service = $this->makeAgentAwareService(sessionUid: 'session-user', armedUid: null);
+		$this->assertSame('session-user', $service->currentUserId());
+		$this->assertSame('session-user', $service->currentUserIdOrEmpty());
+	}
+
+	public function testArmedAgentContextResolvesWithoutSession(): void
+	{
+		$service = $this->makeAgentAwareService(sessionUid: null, armedUid: 'agent-user');
+		$this->assertSame('agent-user', $service->currentUserId());
+	}
+
+	public function testAnonymousWithoutAgentContextStillThrows(): void
+	{
+		$service = $this->makeAgentAwareService(sessionUid: null, armedUid: null);
+		$this->assertSame('', $service->currentUserIdOrEmpty());
+		$this->expectException(NotAuthenticatedException::class);
+		$service->currentUserId();
+	}
+
+	private function makeAgentAwareService(?string $sessionUid, ?string $armedUid): AccessControlService
+	{
+		$session = $this->createMock(IUserSession::class);
+		if ($sessionUid === null) {
+			$session->method('getUser')->willReturn(null);
+		} else {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($sessionUid);
+			$session->method('getUser')->willReturn($user);
+		}
+
+		$context = new AgentContext();
+		if ($armedUid !== null) {
+			$context->arm($armedUid, 1, ['customercheck:review:read']);
+		}
+
+		return new AccessControlService(
+			$this->createMock(IConfig::class),
+			$this->createMock(IGroupManager::class),
+			$session,
+			$context,
+		);
 	}
 
 	/**

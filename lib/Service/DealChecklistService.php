@@ -13,6 +13,7 @@ use OCA\CustomerCheck\Db\DealChecklistItem;
 use OCA\CustomerCheck\Db\DealChecklistItemMapper;
 use OCA\CustomerCheck\Db\DealMapper;
 use OCA\CustomerCheck\Db\WorkspaceMemberMapper;
+use OCA\CustomerCheck\Exception\AccessDeniedException;
 use OCA\CustomerCheck\Exception\NotFoundException;
 use OCA\CustomerCheck\Exception\ValidationException;
 use OCA\CustomerCheck\Support\DbTransaction;
@@ -587,7 +588,23 @@ class DealChecklistService
 	 * @param array<string, mixed> $data evidenceNote?, updatedAt
 	 * @return array<string, mixed>
 	 */
-	public function completeItem(int $itemId, array $data, string $actor, ?string $updatedAt): array
+	/**
+	 * SU-FM-04 AC-4.5 fence: an armed agent principal must never tick a
+	 * humanOnly fulfilment item (the tick is the audit record of a human
+	 * click in LicenseOps/InvoiceCheck/Mail). Web/companion sessions pass.
+	 *
+	 * @throws AccessDeniedException (403-family at every controller guard)
+	 */
+	public static function assertAgentMayCompleteItem(DealChecklistItem $item, bool $agentRequest, ?IL10N $l10n = null): void
+	{
+		if ($agentRequest && (int)$item->getHumanOnly() === 1) {
+			throw new AccessDeniedException($l10n !== null
+				? $l10n->t('This fulfilment step must be completed by a person in the linked app.')
+				: 'human_only_item');
+		}
+	}
+
+	public function completeItem(int $itemId, array $data, string $actor, ?string $updatedAt, bool $agentRequest = false): array
 	{
 		$idempotentDone = false;
 		$ownsTxn = DbTransaction::begin($this->db);
@@ -596,6 +613,10 @@ class DealChecklistService
 				throw new NotFoundException($this->l10n->t('Checklist item not found.'), Constants::ERR_NOT_FOUND);
 			}
 			$item = $this->requireItem($itemId);
+			// SU-FM-04 AC-4.5: fulfilment items assert a human sibling-UI click
+			// (licence issue / invoice draft / customer send). An agent token
+			// ticking one would fake that audit record — refuse for agents.
+			self::assertAgentMayCompleteItem($item, $agentRequest, $this->l10n);
 			// Idempotent Done: successful mobile retries must not 422 after the first commit.
 			if ($item->getStatus() === DealChecklistItem::STATUS_DONE) {
 				DbTransaction::commit($this->db, $ownsTxn);
@@ -1184,6 +1205,7 @@ class DealChecklistService
 				default => $this->l10n->t('Open'),
 			},
 			'assigneeUserId' => $item->getAssigneeUserId(),
+			'humanOnly' => (int)$item->getHumanOnly() === 1,
 			'dueOn' => $item->getDueOn()?->format('Y-m-d'),
 			'evidenceNote' => $item->getEvidenceNote(),
 			'doneBy' => $item->getDoneBy(),
