@@ -1173,6 +1173,7 @@
 		"Field customer created in MaintenanceCheck.": "已在 MaintenanceCheck 中创建现场客户。",
 		"Field register": "现场台账",
 		"Figures based on first 5,000 agreements.": "Figures based on first 5,000 agreements.",
+		"Win/loss figures based on the first 5,000 deals.": "赢单/输单数据基于前 5,000 个商机。",
 		"File %s": "文件 %s",
 		"File attached.": "文件已附加。",
 		"File is too large": "文件过大",

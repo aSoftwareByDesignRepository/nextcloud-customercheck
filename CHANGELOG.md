@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Revenue funnel no longer silently understates win/loss figures past
+  5,000 deals: the funnel payload now carries a `truncated` flag
+  (mirroring the agreements cap signalling) and the Money page shows a
+  note when the scan cap was hit.
 - Website-order import no longer stalls in `needs_decision`: the FM-10
   email-domain variant pool treated a shared reserved fixture domain
   (e.g. `@example.test`) as "same company" evidence. RFC 6761 reserved

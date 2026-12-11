@@ -49,6 +49,57 @@ final class FacadeProbeServiceCapabilityTest extends TestCase
 		$this->assertFalse($matrix['ticketcheckWrite']);
 	}
 
+	public function testCapabilityMatrixDegradesWhenAppManagerThrows(): void
+	{
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('isEnabledForUser')->willReturnCallback(
+			static function (string $appId): bool {
+				if ($appId === 'ticketcheck') {
+					throw new \RuntimeException('app-manager probe exploded');
+				}
+				return false;
+			}
+		);
+
+		$service = new FacadeProbeService(
+			$apps,
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(IURLGenerator::class),
+		);
+
+		$matrix = $service->capabilityMatrix();
+
+		$this->assertFalse($matrix['ticketcheck']);
+		$this->assertFalse($matrix['ticketcheck_detail']['usable']);
+		$this->assertSame('probe_failed', $matrix['ticketcheck_detail']['reason']);
+		$this->assertSame('disabled', $matrix['invoicecheck_detail']['reason']);
+		$this->assertFalse($matrix['mail']);
+	}
+
+	public function testAttentionFanOutDegradesWhenAppManagerThrowsOnOneSibling(): void
+	{
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('isEnabledForUser')->willReturnCallback(
+			static function (string $appId): bool {
+				if ($appId === 'maintenancecheck') {
+					throw new \RuntimeException('app-manager probe exploded');
+				}
+				return false;
+			}
+		);
+
+		$service = new FacadeProbeService(
+			$apps,
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(IURLGenerator::class),
+		);
+
+		$attention = $service->attentionFromSiblings('actor-1');
+
+		$this->assertSame(['MaintenanceCheck'], $attention['unavailable']);
+		$this->assertSame([], $attention['chips']);
+	}
+
 	public function testMailComposeUrlUsesPageIndexRoute(): void
 	{
 		$apps = $this->createMock(IAppManager::class);

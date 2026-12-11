@@ -289,7 +289,9 @@ class PulseService
 	 *   winRatePercent: float|null, wonCents: int, lostCents: int,
 	 *   byLostReason: array<string, array{label: string, count: int, cents: int}>,
 	 *   byLeadSource: array<string, array{label: string, won: int, lost: int}>,
-	 *   openByStage: array<string, array{count: int, cents: int}>
+	 *   openByStage: array<string, array{count: int, cents: int}>,
+	 *   truncated: bool (true when the 5,000-deal scan cap was reached —
+	 *   figures then cover only the first 5,000 deals and the UI says so)
 	 * }
 	 */
 	public function funnel(int $workspaceId, ?\DateTimeInterface $today = null): array
@@ -305,6 +307,7 @@ class PulseService
 			'byLostReason' => [],
 			'byLeadSource' => [],
 			'openByStage' => [],
+			'truncated' => false,
 		];
 		if ($workspaceId <= 0) {
 			return $empty;
@@ -323,7 +326,13 @@ class PulseService
 		$openByStage = [];
 		$openCount = 0;
 
-		foreach ($this->dealMapper->search(['workspaceId' => $workspaceId], 5000) as $d) {
+		$dealRows = $this->dealMapper->search(['workspaceId' => $workspaceId], 5000);
+		// Mirror MoneyService::overview()'s cap signalling: hitting the
+		// 5,000-row scan cap must surface as `truncated`, never silently
+		// understate win/loss figures (revenue-overview matrix known
+		// limitation, closed 2026-12-11).
+		$truncated = count($dealRows) >= 5000;
+		foreach ($dealRows as $d) {
 			$stage = trim((string)$d->getStage());
 			$value = max(0, (int)$d->getValueCents());
 			$isWon = $stage === 'won';
@@ -385,6 +394,7 @@ class PulseService
 			'byLostReason' => $byLostReason,
 			'byLeadSource' => $byLeadSource,
 			'openByStage' => $openByStage,
+			'truncated' => $truncated,
 		];
 	}
 

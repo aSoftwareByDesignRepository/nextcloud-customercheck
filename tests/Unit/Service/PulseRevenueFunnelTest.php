@@ -218,7 +218,36 @@ final class PulseRevenueFunnelTest extends TestCase
 		$this->assertSame(2, $out['openCount']);
 		$this->assertSame([
 			'wonCount', 'lostCount', 'closedCount', 'openCount', 'winRatePercent',
-			'wonCents', 'lostCents', 'byLostReason', 'byLeadSource', 'openByStage',
+			'wonCents', 'lostCents', 'byLostReason', 'byLeadSource', 'openByStage', 'truncated',
 		], array_keys($out));
+		$this->assertFalse($out['truncated']);
+	}
+
+	/**
+	 * Funnel truncation honesty (known limitation closed 2026-12-11):
+	 * at the 5,000-deal scan cap the payload must flag `truncated`
+	 * instead of silently understating win/loss figures; below the cap
+	 * it must not.
+	 */
+	public function testFunnelTruncatedFlagAtScanCap(): void
+	{
+		$make = function (int $n): array {
+			$deals = [];
+			for ($i = 1; $i <= $n; $i++) {
+				$deals[] = $this->deal($i, 'won', 100, null, '2026-07-20');
+			}
+			return $deals;
+		};
+
+		$under = $this->service($make(4999))->funnel(7, new \DateTimeImmutable('2026-07-25'));
+		$this->assertFalse($under['truncated']);
+		$this->assertSame(4999, $under['wonCount']);
+
+		$at = $this->service($make(5000))->funnel(7, new \DateTimeImmutable('2026-07-25'));
+		$this->assertTrue($at['truncated']);
+		$this->assertSame(5000, $at['wonCount']);
+
+		$empty = $this->service([])->funnel(0, new \DateTimeImmutable('2026-07-25'));
+		$this->assertFalse($empty['truncated']);
 	}
 }

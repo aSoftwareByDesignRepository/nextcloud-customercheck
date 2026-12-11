@@ -247,6 +247,9 @@ if ($crmRevenue !== null):
 				p(implode(' · ', $crmOpenParts));
 			?></p>
 			<?php endif; ?>
+			<?php if (!empty($crmFunnel['truncated'])): ?>
+				<p class="crm-muted" role="note"><?php p($l->t('Win/loss figures based on the first 5,000 deals.')); ?></p>
+			<?php endif; ?>
 		</div>
 	</section>
 <?php endif; ?>

@@ -49,7 +49,15 @@ class FacadeProbeService
 	 */
 	private function probeApp(string $appId, string $facadeClass, int $minVersion): array
 	{
-		if (!$this->appManager->isEnabledForUser($appId)) {
+		// FM-03-AC3 fault injection (2026-12-11): a throwing app-manager
+		// probe must degrade to unavailable, never escape the matrix.
+		try {
+			$enabled = $this->appManager->isEnabledForUser($appId);
+		} catch (\Throwable $e) {
+			$this->warnOnce('probe_' . $appId, 'CustomerCheck sibling probe failed for ' . $appId, $e);
+			return ['available' => false, 'usable' => false, 'reason' => 'probe_failed'];
+		}
+		if (!$enabled) {
 			return ['available' => false, 'usable' => false, 'reason' => 'disabled'];
 		}
 		if (!class_exists($facadeClass)) {
@@ -133,7 +141,12 @@ class FacadeProbeService
 
 	public function mailAvailable(): bool
 	{
-		return $this->appManager->isEnabledForUser('mail');
+		try {
+			return $this->appManager->isEnabledForUser('mail');
+		} catch (\Throwable $e) {
+			$this->warnOnce('probe_mail', 'CustomerCheck mail probe failed', $e);
+			return false;
+		}
 	}
 
 	/**
@@ -766,7 +779,16 @@ class FacadeProbeService
 		foreach ($probes as $appId => $meta) {
 			$facadeClass = (string)$meta['facade'];
 			$label = (string)$meta['label'];
-			$enabled = $this->appManager->isEnabledForUser($appId);
+			// FM-03-AC3: per-sibling try/catch covers the probe itself —
+			// a throwing app-manager query lands the sibling on the
+			// unavailable list instead of escaping the whole fan-out.
+			try {
+				$enabled = $this->appManager->isEnabledForUser($appId);
+			} catch (\Throwable $e) {
+				$this->warnOnce('attention_' . $appId, 'CustomerCheck attention probe failed for ' . $appId, $e);
+				$unavailable[] = $label;
+				continue;
+			}
 			$exists = class_exists($facadeClass);
 			$version = $exists && defined($facadeClass . '::FACADE_VERSION') ? (int)constant($facadeClass . '::FACADE_VERSION') : 0;
 			if (!$enabled || !$exists || $version < 1) {

@@ -1173,6 +1173,7 @@
 		"Field customer created in MaintenanceCheck.": "Полевой заказчик создан в MaintenanceCheck.",
 		"Field register": "Полевой реестр",
 		"Figures based on first 5,000 agreements.": "Figures based on first 5,000 agreements.",
+		"Win/loss figures based on the first 5,000 deals.": "Данные о выигранных и проигранных сделках основаны на первых 5 000 сделках.",
 		"File %s": "Файл %s",
 		"File attached.": "Файл прикреплён.",
 		"File is too large": "Файл слишком большой",

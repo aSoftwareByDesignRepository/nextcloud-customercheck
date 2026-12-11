@@ -21,7 +21,7 @@ $stateLabel = static function (array $row) use ($l): string {
 	$reason = (string)($d['reason'] ?? '');
 	if (!empty($d['usable'])) return $l->t('Live');
 	if ($reason === 'disabled') return $l->t('Muted (not installed or disabled)');
-	if ($reason === 'facade_missing') return $l->t('Muted (integration not available)');
+	if ($reason === 'facade_missing' || $reason === 'probe_failed') return $l->t('Muted (integration not available)');
 	if ($reason === 'too_old') return $l->t('Outdated (needs upgrade)');
 	return $l->t('Unknown');
 };
