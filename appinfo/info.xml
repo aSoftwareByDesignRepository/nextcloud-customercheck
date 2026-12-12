@@ -8,7 +8,7 @@
 	<name>CustomerCheck</name>
 	<summary>Maintain one shared customer book in Nextcloud with Today, Pulse and Brief, Company 360, chase and coaching</summary>
 	<summary lang="de">Führen Sie ein gemeinsames Kundenbuch in Nextcloud – mit Today, Pulse und Brief, 360°-Übersicht, Nachverfolgung und Coaching</summary>
-	<summary lang="fr">CRM pour Nextcloud : carnet clients partagé, Aujourd'hui/Pulse/Brief, vue 360°, relances et coaching</summary>
+	<summary lang="fr">Maintenez un seul carnet clients partagé dans Nextcloud avec Today, Pulse et Brief, Company 360, relances et coaching</summary>
 	<summary lang="es">CRM para Nextcloud: libreta de clientes compartida, Hoy/Pulse/Brief, visión 360°, seguimiento y coaching</summary>
 	<summary lang="da">CRM til Nextcloud: delt kundebog, I dag/Pulse/Brief, 360°, opfølgning og coaching</summary>
 	<summary lang="nl">CRM voor Nextcloud: gedeeld klantenboek, Vandaag/Pulse/Brief, 360°, opvolging en coaching</summary>
@@ -89,37 +89,38 @@ Bewusst fokussiert: Zahlen bleiben in ProjectCheck, Rechnungen in der Rechnungs-
 - MySQL oder PostgreSQL
 	]]></description>
 		<description lang="fr"><![CDATA[
-# CustomerCheck
+# Gardez un seul carnet clients partagé pour toute votre équipe dans Nextcloud.
 
-Le CRM natif de Nextcloud pour le travail client : un seul endroit où un espace de travail partage le carnet client, la boîte mail partagée, les plans de compte et les rituels de fonctionnement, pour que l’équipe sache ce qui se passe, décide de la prochaine étape, relance les opportunités et les renouvellements, encadre l’équipe et mesure le portefeuille en reliant les apps Check et Groupware.
+Gardez un seul carnet clients partagé pour toute votre équipe sur votre propre Nextcloud, et voyez qui est actif, ce qui exige une prochaine étape et quels renouvellements approchent, reliés aux applications Check et à Groupware que vous utilisez déjà au lieu d’un second SaaS.
 
-Ce n’est pas Salesforce. Les écritures restent dans ProjectCheck, the invoicing app, TicketCheck, Files, Mail, Tasks.
+Restez délibérément concentré : gardez les chiffres dans ProjectCheck, les factures dans l’application de facturation et les tickets dans TicketCheck, et utilisez CustomerCheck pour transformer les mêmes données en un espace de travail orienté client.
 
 ## Points forts
 
-- **Today / Pulse / Brief**: agir maintenant, mesurer le portefeuille, engagements hebdomadaires pris en charge
-- **Company 360**: dix questions de commandement avec des raisons de mise en sourdine sincères pour les apps “sibling” manquantes
-- **Workspaces**: rôles, commutateur, listes d’autorisation d’annuaire en mode fail-closed
-- **My Chase & Pipeline**: prochaine action, âge du devis, séquences, codes de perte, étiquettes de prévision (pas de trésorerie)
-- **KAM coverage**: rôles d’achat, prochain contact, promesses client
-- **Team coaching**: stuck board, sauvegarde OOO (sans vol), réaffectation en lot
-- **Universal Review & Conflicts**: e-mail partagé + candidats de la plateforme ; conflits d’édition en trois voies avec la raison
-- **Renewal engine**: remlog “exactement une fois” 60/30/7/0/+7 + ICS
-- **Shared mailbox**: dossier IMAP + envoi SMTP avec une divulgation partagée inévitable
-- **Check Partner hours**: journal de quota de 15 minutes avec alerte 80 %
-- **Integrations**: ProjectCheck, the invoicing app, TicketCheck, SbdLicenseOps en option
-- **Accessibilité**: WCAG 2.1 AA ; responsive dès 320 px · EN + DE
-- **Web free (AGPL)**: les sièges du compagnon ne bloquent jamais l’application web
+- **Agissez sur Today, Pulse et Brief** : voyez ce sur quoi agir maintenant, comment se porte le carnet et les engagements pris en charge par chaque personne pour la semaine
+- **Consultez Company 360** : répondez aux dix questions de commandement par compte, en récupérant les données en direct des applications sœurs et en montrant honnêtement ce qui manque
+- **Relancez les affaires et gérez votre pipeline** : suivez les prochaines actions, l’âge des devis, les séquences, les motifs de perte et les étiquettes de prévision
+- **Empêchez les renouvellements de glisser** : envoyez des rappels exactement une fois à 60/30/7/0/+7 jours, plus un flux ICS pour votre calendrier
+- **Couvrez les comptes clés** : suivez les rôles d’achat, le prochain contact et les promesses ouvertes envers les clients
+- **Coachez sans blâmer** : utilisez le tableau des affaires bloquées, la couverture d’absence qui ne peut pas voler de comptes et la réaffectation en lot
+- **Partagez une boîte aux lettres** : utilisez un IMAP par dossiers plus l’envoi SMTP, partagé par conception, afin que le courrier ici soit visible par l’espace de travail
+- **Changez d’espace de travail avec des rôles** : utilisez le commutateur et les listes d’autorisation d’annuaire en mode « fail-closed »
+- **Examinez les candidats et résolvez les conflits** : vérifiez les candidats du courrier partagé et de la plateforme ; demandez un motif dans les conflits d’édition à trois voies au lieu de l’emporter en silence
+- **Consignez les heures Check Partner** : enregistrez un journal de quota de 15 minutes avec une alerte à 80 %
+- **Travaillez de manière accessible en deux langues** : visez WCAG 2.1 AA, avec une mise en page responsive dès 320 px, en anglais et en allemand
 
-## Retours bienvenus
+Utilisez l’application web gratuitement — sans frais de licence (AGPL). Les sièges d’application mobile/terminal ne verrouillent jamais l’application web.
 
-Nous améliorons cette app grâce à votre usage réel. Bugs, frottements et idées aident. Ouvrez une GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-customercheck/issues) ou écrivez à info@software-by-design.de. Vos retours façonnent directement la suite.
+## Limites claires
 
-## Exigences
+- CustomerCheck est la couche relationnelle. Les grands livres, les factures et les tickets restent dans leurs applications.
+- Bases de données déclarées : MySQL et PostgreSQL.
+
+## Prérequis
 
 - Nextcloud 32–35
 - PHP 8.2+
-- MySQL/MariaDB ou PostgreSQL
+- MySQL ou PostgreSQL
 	]]></description>
 		<description lang="es"><![CDATA[
 # CustomerCheck
