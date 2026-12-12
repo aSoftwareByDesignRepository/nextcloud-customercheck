@@ -13,7 +13,7 @@
 	<summary lang="da">CRM til Nextcloud: delt kundebog, I dag/Pulse/Brief, 360°, opfølgning og coaching</summary>
 	<summary lang="nl">Onderhoud één gedeeld klantenboek in uw Nextcloud, met Today, Pulse en Brief, Company 360, opvolging en coaching</summary>
 	<summary lang="it">Gestisca un unico registro clienti condiviso in Nextcloud con Today, Pulse e Brief, Company 360, solleciti e coaching.</summary>
-	<summary lang="pl">CRM dla Nextcloud: wspólna księga klientów, Dziś/Pulse/Brief, widok 360°, przypomnienia i coaching</summary>
+	<summary lang="pl">Proszę prowadzić jedną wspólną księgę klientów w Nextcloud z Today, Pulse i Brief, Company 360, działaniami następczymi i coachingiem.</summary>
 	<summary lang="sv">CRM för Nextcloud: delad kundbok, Idag/Pulse/Brief, 360°, uppföljning och coaching</summary>
 	<summary lang="nb">CRM for Nextcloud: delt kundebok, I dag/Pulse/Brief, 360°, oppfølging og coaching</summary>
 	<summary lang="pt">CRM para Nextcloud: livro de clientes partilhado, Today/Pulse/Brief, 360°, follow-up e coaching</summary>
@@ -258,37 +258,38 @@ Utilizzi l’app web gratuitamente — nessuna quota di licenza (AGPL). I posti 
 - MySQL o PostgreSQL
 	]]></description>
 		<description lang="pl"><![CDATA[
-# CustomerCheck
+# Jedna wspólna księga klientów dla całego zespołu w Nextcloud
 
-Natywny CRM Nextcloud do pracy z klientami: jedno miejsce, w którym obszar roboczy udostępnia księgę klientów, wspólną skrzynkę pocztową, plany kont i rytuały operacyjne. Aby zespół widział, co się dzieje, decydował, co będzie dalej, ścigał umowy i odnowienia, szkolił zespół i mierzył księgę, łącząc aplikacje Check oraz Groupware.
+Proszę prowadzić jedną wspólną księgę klientów dla całego zespołu w Państwa własnej Nextcloud i widzieć, kto jest aktywny, jaka jest potrzebna następna czynność oraz które odnowienia nadchodzą, połączone z aplikacjami Check i Groupware, które Państwo już uruchamiają, zamiast drugiego SaaS.
 
-To nie Salesforce. Rejestry pozostają w ProjectCheck, the invoicing app, TicketCheck, Files, Mail, Tasks.
+Zakres jest celowo ograniczony: liczby proszę przechowywać w ProjectCheck, faktury w aplikacji fakturowej, a zgłoszenia w TicketCheck, i proszę używać CustomerCheck do przekształcania tych samych danych w obszar roboczy skierowany do klientów.
 
-## Najważniejsze
+## Najważniejsze funkcje
 
-- **Today / Pulse / Brief**: działaj teraz, mierz księgę, tygodniowe zobowiązania we własności
-- **Company 360**: dziesięć pytań „commandment” z uczciwymi powodami wyciszenia „sibling”, gdy brakuje aplikacji
-- **Workspaces**: role, przełącznik, allowlisty katalogu w trybie fail-closed
-- **My Chase & Pipeline**: następna akcja, wiek oferty, sekwencje, kody strat, etykiety prognoz (bez gotówki)
-- **KAM coverage**: role zakupowe, następny kontakt, obietnice dla klienta
-- **Team coaching**: stuck board, backup OOO (bez przejmowania), masowe reassign
-- **Universal Review & Conflicts**: wspólna poczta + kandydaci platformy; konflikty edycji w trzech kierunkach z uzasadnieniem
-- **Renewal engine**: remlog „dokładnie raz” 60/30/7/0/+7 + ICS
-- **Shared mailbox**: folder IMAP + wysyłka SMTP z nieuniknionym współdzielonym ujawnieniem
-- **Check Partner hours**: rejestr kwoty 15 minut z ostrzeżeniem 80 %
-- **Integrations**: opcjonalne ProjectCheck, the invoicing app, TicketCheck, SbdLicenseOps
-- **Dostępność**: WCAG 2.1 AA; responsywność od 320 px · EN + DE
-- **Web free (AGPL)**: miejsca companion nigdy nie blokują aplikacji web
+- **Działanie na podstawie Today, Pulse i Brief**: widzenie tego, na co działać teraz, jak radzi sobie księga oraz jakie zobowiązania w danym tygodniu ma każda osoba
+- **Przeglądanie Company 360**: odpowiadanie na dziesięć kluczowych pytań dla każdego konta, pobieranych na żywo z aplikacji powiązanych i uczciwe pokazywanie braków
+- **Śledzenie działań następczych i zarządzanie lejkiem sprzedaży**: śledzenie następnych działań, wieku ofert, sekwencji, powodów utraty i etykiet prognoz
+- **Zapobieganie wyślizgiwaniu się odnowień**: wysyłanie przypomnień dokładnie raz po 60/30/7/0/+7 dniach oraz kanał ICS dla Państwa kalendarza
+- **Obsługa kluczowych kont**: śledzenie ról zakupowych, następnego kontaktu i otwartych obietnic wobec klienta
+- **Coaching bez obwiniania**: używanie tablicy utkniętych umów, zastępstwa nieobecności, które nie mogą przejąć kont, oraz masowego ponownego przypisywania
+- **Wspólna skrzynka pocztowa**: używanie folderowego IMAP wraz z wysyłką SMTP, współdzielonych z założenia, aby poczta tutaj była widoczna dla obszaru roboczego
+- **Przełączanie obszarów roboczych z rolami**: używanie przełącznika oraz list dopuszczonych katalogów działających w trybie fail-closed
+- **Przeglądanie kandydatów i rozwiązywanie konfliktów**: sprawdzanie kandydatów wspólnej poczty i platformy; żądanie uzasadnienia przy trójstronnych konfliktach edycji zamiast cichego wygrywania
+- **Rejestrowanie godzin Check Partner**: rejestrowanie limitu w blokach 15-minutowych z ostrzeżeniem przy 80%
+- **Dostępna praca w dwóch językach**: spełnianie WCAG 2.1 AA, z responsywnym układem od szerokości 320 px, w języku angielskim i niemieckim
 
-## Feedback mile widziany
+Proszę korzystać z aplikacji webowej bezpłatnie — bez opłaty licencyjnej (AGPL). Miejsca licencyjne aplikacji mobilnych i terminalowych nigdy nie blokują aplikacji webowej.
 
-Ulepszamy tę aplikację dzięki realnemu użyciu. Zgłoszenia błędów, tarcia i pomysły pomagają. Otwórz GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-customercheck/issues) lub napisz na info@software-by-design.de. Wasza opinia bezpośrednio kształtuje to, co budujemy dalej.
+## Jasne ograniczenia
+
+- CustomerCheck jest warstwą relacji. Księgi, faktury i zgłoszenia pozostają w swoich aplikacjach.
+- Zadeklarowane bazy danych: MySQL i PostgreSQL.
 
 ## Wymagania
 
 - Nextcloud 32–35
 - PHP 8.2+
-- MySQL/MariaDB lub PostgreSQL
+- MySQL lub PostgreSQL
 	]]></description>
 		<description lang="sv"><![CDATA[
 # CustomerCheck
