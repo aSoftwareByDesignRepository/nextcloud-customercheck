@@ -18,7 +18,7 @@
 	<summary lang="nb">Hold én delt kundebok i deres Nextcloud med Today, Pulse og Brief, Company 360, oppfølging og coaching</summary>
 	<summary lang="pt">Mantenham um livro de clientes partilhado no Nextcloud com Today, Pulse e Brief, Company 360, acompanhamento e coaching.</summary>
 	<summary lang="ru">CRM для Nextcloud: общая книга клиентов, Today/Pulse/Brief, 360°, дожим и коучинг</summary>
-	<summary lang="tr">Nextcloud için CRM: paylaşılan müşteri defteri, Today/Pulse/Brief, 360°, takip ve koçluk</summary>
+	<summary lang="tr">Tutun ekibinizin tamamı için tek paylaşılan müşteri defterini Nextcloud'unuzda; Today, Pulse ve Brief, Company 360, takip ve koçlukla birlikte kullanın.</summary>
 	<summary lang="zh-hans">Nextcloud 上的 CRM：共享客户册、Today/Pulse/Brief、360° 视图、跟进与辅导</summary>
 	<summary lang="zh-hant">Nextcloud 上的 CRM：共享客戶冊、Today/Pulse/Brief、360° 檢視、跟進與輔導</summary>
 	<description><![CDATA[
@@ -429,27 +429,27 @@ Utilizem a aplicação web gratuitamente — sem taxa de licença (AGPL). Os lug
 - MySQL или PostgreSQL
 	]]></description>
 	<description lang="tr"><![CDATA[
-# CustomerCheck: ekibinizin gerçekten açtığı müşteri defteri
+# Tutun Nextcloud'unuzda ekibinizin tamamı için tek paylaşılan müşteri defterini
 
-Tüm ekip için paylaşılan tek bir müşteri defteri: kim aktif, ne bir sonraki adımı bekliyor, hangi yenilemeler yaklaşıyor; kendi Nextcloud'unuzda, halihazırda çalıştırdığınız Check uygulamaları ve Groupware ile birleşik, ikinci bir SaaS yerine.
+Kendi Nextcloud'unuzda ekibinizin tamamı için tek paylaşılan müşteri defteri tutun ve kimin aktif olduğunu, neyin sonraki adımı gerektirdiğini ve hangi yenilemelerin yaklaştığını görün; bunu, zaten çalıştırdığınız Check uygulamaları ve Groupware ile birleştirin — ikinci bir SaaS yerine.
 
-Bilinçli olarak odaklı: rakamlar ProjectCheck'te, faturalar faturalama uygulamasında, talepler TicketCheck'te kalır. CustomerCheck aynı veriyi müşteri odaklı bir çalışma alanına dönüştürür.
+Bilinçli biçimde odaklı kalın: rakamları ProjectCheck'te, faturaları faturalama uygulamasında ve talepleri TicketCheck'te tutun ve aynı verileri müşteri odaklı bir çalışma alanına dönüştürmek için CustomerCheck'i kullanın.
 
 ## Öne çıkanlar
 
-- **Today, Pulse, Brief**: şimdi neye müdahale edileceği, defterin nasıl gittiği ve herkesin haftalık kendi taahhütleri
-- **Company 360**: hesap başına on komuta sorusu, kardeş uygulamalardan canlı çeker ve eksik olanı dürüstçe gösterir
-- **Takip ve pipeline**: sonraki eylemler, teklif yaşı, diziler, kayıp nedenleri ve tahmin etiketleri
-- **Kaçmayan yenilemeler**: 60/30/7/0/+7 günde tam-bir-kez hatırlatmalar, artı takviminiz için bir ICS akışı
-- **Anahtar hesap kapsamı**: satın alma rolleri, sonraki temas, müşteriye açık sözler
-- **Suçlamasız koçluk**: takılı anlaşmalar panosu, hesap çalamayan ofis-dışı vekâlet, toplu yeniden atama
-- **Paylaşılan posta kutusu**: klasör tabanlı IMAP artı SMTP gönderim, tasarımla paylaşılan: buradaki posta çalışma alanına görünür
-- **Rolleriyle çalışma alanları**: değiştirici ve fail-closed dizin izin listeleri
-- **İnceleme ve çakışmalar**: paylaşılan posta ve platform adayları; üç yönlü düzenleme çakışmaları sessizce kazanmak yerine gerekçe ister
-- **Check Partner saatleri**: %80 uyarılı 15 dakikalık kota kaydı
-- **Erişilebilir ve iki dilli**: WCAG 2.1 AA, 320 px'den itibaren duyarlı, İngilizce ve Almanca
+- **Today, Pulse ve Brief ile harekete geçin**: şimdi neye müdahale edeceğinizi, defterin nasıl gittiğini ve her kişinin hafta için üstlendiği taahhütleri görün
+- **Company 360'ı gözden geçirin**: hesap başına on komut sorusunu yanıtlayın; kardeş uygulamalardan canlı veri çekin ve eksik olanı dürüstçe gösterin
+- **Anlaşmaları takip edin ve satış hattınızı yönetin**: sonraki eylemleri, teklif yaşını, dizileri, kayıp nedenlerini ve tahmin etiketlerini izleyin
+- **Yenilemelerin kaymasına izin vermeyin**: 60/30/7/0/+7 günde tam olarak bir kez gönderilen hatırlatmalar gönderin ve takviminiz için bir ICS akışı kullanın
+- **Önemli hesapları kapsayın**: satın alma rollerini, sonraki teması ve açık müşteri vaatlerini izleyin
+- **Suçlamadan koçluk yapın**: takılı kalan anlaşmalar panosu, hesapları sahiplenemeyen ofis dışı vekâlet ve toplu yeniden atama kullanın
+- **Paylaşılan bir posta kutusu kullanın**: klasör tabanlı IMAP ve SMTP gönderimi, tasarımla paylaşılan kullanım; buradaki posta çalışma alanına görünür olur
+- **Çalışma alanları arasında rolleriyle geçiş yapın**: değiştiriciyi ve hataya kapalı (fail-closed) dizin izin listelerini kullanın
+- **Adayları gözden geçirin ve çakışmaları çözümleyin**: paylaşılan posta ve platform adaylarını denetleyin; üç yönlü düzenleme çakışmalarında sessizce kazanmak yerine gerekçe isteyin
+- **Check Partner saatlerinizi kaydedin**: %80 uyarısıyla 15 dakikalık kota kaydı tutun
+- **İki dilde erişilebilir çalışın**: WCAG 2.1 AA'yı karşılayın; 320 px'den itibaren duyarlı düzenle, İngilizce ve Almanca dillerinde
 
-**Ücretsiz web uygulaması (AGPL).** Companion koltukları web uygulamasını asla kısıtlamaz.
+Web uygulamasını ücretsiz kullanın — lisans ücreti yok (AGPL). Mobil ve terminal uygulamalarının lisans koltukları web uygulamasını asla engellemez.
 
 ## Net sınırlar
 
@@ -461,7 +461,7 @@ Bilinçli olarak odaklı: rakamlar ProjectCheck'te, faturalar faturalama uygulam
 - Nextcloud 32–35
 - PHP 8.2+
 - MySQL veya PostgreSQL
-	]]></description>
+]]></description>
 	<description lang="zh-hans"><![CDATA[
 # CustomerCheck: 您的团队真的会打开的客户册
 
