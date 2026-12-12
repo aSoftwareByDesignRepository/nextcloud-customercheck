@@ -6,8 +6,8 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>customercheck</id>
 	<name>CustomerCheck</name>
-	<summary>CRM for Nextcloud: shared customer book, Today/Pulse/Brief, 360°, chase &amp; coaching</summary>
-	<summary lang="de">CRM für Nextcloud: gemeinsames Kundenbuch, Today/Pulse/Brief, 360°, Chase &amp; Coaching</summary>
+	<summary>Maintain one shared customer book in Nextcloud with Today, Pulse and Brief, Company 360, chase and coaching</summary>
+	<summary lang="de">Führen Sie ein gemeinsames Kundenbuch in Nextcloud – mit Today, Pulse und Brief, 360°-Übersicht, Nachverfolgung und Coaching</summary>
 	<summary lang="fr">CRM pour Nextcloud : carnet clients partagé, Aujourd'hui/Pulse/Brief, vue 360°, relances et coaching</summary>
 	<summary lang="es">CRM para Nextcloud: libreta de clientes compartida, Hoy/Pulse/Brief, visión 360°, seguimiento y coaching</summary>
 	<summary lang="da">CRM til Nextcloud: delt kundebog, I dag/Pulse/Brief, 360°, opfølgning og coaching</summary>
@@ -22,27 +22,27 @@
 	<summary lang="zh-hans">Nextcloud 上的 CRM：共享客户册、Today/Pulse/Brief、360° 视图、跟进与辅导</summary>
 	<summary lang="zh-hant">Nextcloud 上的 CRM：共享客戶冊、Today/Pulse/Brief、360° 檢視、跟進與輔導</summary>
 	<description><![CDATA[
-# CustomerCheck: the customer book your team actually opens
+# Keep one shared customer book for your whole team in Nextcloud
 
-One shared customer book for the whole team: who is active, what needs a next step, which renewals are coming, on your own Nextcloud, joined with the Check apps and Groupware you already run instead of a second SaaS.
+Keep one shared customer book for your whole team on your own Nextcloud, and see who is active, what needs a next step, and which renewals are coming, joined with the Check apps and Groupware you already run instead of a second SaaS.
 
-Deliberately focused: numbers stay in ProjectCheck, invoices in the invoicing app, tickets in TicketCheck. CustomerCheck turns the same data into a customer-facing workspace.
+Stay deliberately focused: keep numbers in ProjectCheck, invoices in the invoicing app, and tickets in TicketCheck, and use CustomerCheck to turn the same data into a customer-facing workspace.
 
 ## Highlights
 
-- **Today, Pulse, Brief**: what to act on now, how the book is doing, and each person's owned commitments for the week
-- **Company 360**: the ten command questions per account, pulling live from sibling apps and honest about what is missing
-- **Chase and pipeline**: next actions, quote age, sequences, loss reasons and forecast labels
-- **Renewals that don't slip**: exactly-once reminders at 60/30/7/0/+7 days, plus an ICS feed for your calendar
-- **Key-account coverage**: buying roles, next touch, open customer promises
-- **Coaching without blame**: stuck-deal board, out-of-office cover that can't steal accounts, bulk reassign
-- **Shared mailbox**: folder-based IMAP plus SMTP send, shared by design: mail here is visible to the workspace
-- **Workspaces with roles**: switcher and fail-closed directory allowlists
-- **Review and conflicts**: shared-mail and platform candidates; three-way edit conflicts ask for a reason instead of silently winning
-- **Check Partner hours**: 15-minute quota log with an 80% alert
-- **Accessible and bilingual**: WCAG 2.1 AA, responsive from 320 px, English and German
+- **Act on Today, Pulse and Brief**: see what to act on now, how the book is doing, and each person's owned commitments for the week
+- **Review Company 360**: answer the ten command questions per account, pulling live from sibling apps and showing honestly what is missing
+- **Chase deals and manage your pipeline**: track next actions, quote age, sequences, loss reasons and forecast labels
+- **Stop renewals slipping**: send exactly-once reminders at 60/30/7/0/+7 days, plus an ICS feed for your calendar
+- **Cover key accounts**: track buying roles, next touch and open customer promises
+- **Coach without blame**: use the stuck-deal board, out-of-office cover that can't steal accounts, and bulk reassign
+- **Share a mailbox**: use folder-based IMAP plus SMTP send, shared by design, so mail here is visible to the workspace
+- **Switch workspaces with roles**: use the switcher and fail-closed directory allowlists
+- **Review candidates and resolve conflicts**: check shared-mail and platform candidates; ask for a reason in three-way edit conflicts instead of silently winning
+- **Log Check Partner hours**: record a 15-minute quota log with an 80% alert
+- **Work accessibly in two languages**: meet WCAG 2.1 AA, with a responsive layout from 320 px, in English and German
 
-**Free web app (AGPL).** Companion seats never gate the web app.
+Use the web app free of charge — no licence fee (AGPL). Mobile/terminal app seats never gate the web app.
 
 ## Clear limits
 
@@ -53,30 +53,29 @@ Deliberately focused: numbers stay in ProjectCheck, invoices in the invoicing ap
 
 - Nextcloud 32–35
 - PHP 8.2+
-- MySQL or PostgreSQL
-	]]></description>
+- MySQL or PostgreSQL]]></description>
 	<description lang="de"><![CDATA[
 # CustomerCheck: das Kundenbuch, das Ihr Team wirklich öffnet
 
-Ein geteiltes Kundenbuch fürs ganze Team: wer aktiv ist, was den nächsten Schritt braucht, welche Verlängerungen anstehen, auf Ihrer eigenen Nextcloud, verbunden mit den Check-Apps und der Groupware, die Sie schon laufen haben, statt eines zweiten SaaS.
+Führen Sie ein gemeinsames Kundenbuch für Ihr ganzes Team in Ihrer eigenen Nextcloud: Sehen Sie, wer aktiv ist, welcher nächste Schritt ansteht und welche Verlängerungen anstehen – verbunden mit den Check-Apps und der Groupware, die Sie bereits betreiben, statt mit einem zweiten SaaS-Dienst.
 
-Bewusst fokussiert: Zahlen bleiben in ProjectCheck, Rechnungen in the invoicing app, Tickets in TicketCheck. CustomerCheck macht aus denselben Daten einen kundennahen Arbeitsplatz.
+Bewusst fokussiert: Zahlen bleiben in ProjectCheck, Rechnungen in der Rechnungs-App und Tickets in TicketCheck. CustomerCheck macht aus denselben Daten einen Arbeitsbereich für die Kundenarbeit.
 
 ## Highlights
 
 - **Today, Pulse, Brief**: was jetzt dran ist, wie das Kundenbuch steht, und die eigenen Zusagen der Woche
 - **Company 360**: die zehn Kommandofragen je Konto, live aus den Schwester-Apps und ehrlich bei fehlenden Daten
 - **Chase und Pipeline**: nächste Aktionen, Angebotsalter, Sequenzen, Verlustgründe und Forecast-Labels
-- **Verlängerungen, die nicht verpuffen**: Exactly-once-Erinnerungen zu 60/30/7/0/+7 Tagen, plus ICS-Feed fürs Kalender
+- **Verlieren Sie keine Verlängerung**: Erinnerungen genau einmal zu 60/30/7/0/+7 Tagen, plus ICS-Feed für Ihren Kalender
 - **Key-Account-Abdeckung**: Buying Roles, nächster Kontakt, offene Kundenversprechen
-- **Coaching ohne Schuld**: Stuck-Deal-Board, Urlaubsvertretung ohne Account-Diebstahl, Sammel-Zuweisung
-- **Geteiltes Postfach**: ordnerbasiertes IMAP plus SMTP-Versand, geteilt by design: Mails hier sind fürs Workspace sichtbar
+- **Coachen Sie ohne Schuldzuweisung**: Übersicht festhängender Geschäfte, Urlaubsvertretung ohne Kontenübernahme und Sammelzuweisung
+- **Nutzen Sie ein gemeinsames Postfach**: ordnerbasiertes IMAP mit SMTP-Versand; Mails sind für den Arbeitsbereich sichtbar
 - **Workspaces mit Rollen**: Switcher und fail-closed Verzeichnis-Allowlists
-- **Review und Konflikte**: Shared-Mail- und Plattform-Kandidaten; Three-Way-Editkonflikte fragen einen Grund, statt lautlos zu gewinnen
+- **Prüfen Sie Vorschläge und Konflikte**: Kandidaten aus gemeinsamem Postfach und Plattform; bei Konflikten aus drei Bearbeitungsständen geben Sie einen Grund an, statt still zu überschreiben
 - **Check-Partner-Stunden**: 15-Minuten-Quotenlog mit 80-%-Warnung
 - **Barrierefrei und zweisprachig**: WCAG 2.1 AA, responsive ab 320 px, Englisch und Deutsch
 
-**Kostenlose Web-App (AGPL).** Companion-Seats sperren die Web-App nie.
+**Kostenlose Web-App (AGPL).** Sitze für die ergänzende Mobile-App sperren die Web-App nie.
 
 ## Klare Grenzen
 
