@@ -8,6 +8,14 @@
 	<name>CustomerCheck</name>
 	<summary>CRM for Nextcloud: shared customer book, Today/Pulse/Brief, 360°, chase &amp; coaching</summary>
 	<summary lang="de">CRM für Nextcloud: gemeinsames Kundenbuch, Today/Pulse/Brief, 360°, Chase &amp; Coaching</summary>
+	<summary lang="fr">CRM pour Nextcloud : carnet clients partagé, Aujourd'hui/Pulse/Brief, vue 360°, relances et coaching</summary>
+	<summary lang="es">CRM para Nextcloud: libreta de clientes compartida, Hoy/Pulse/Brief, visión 360°, seguimiento y coaching</summary>
+	<summary lang="da">CRM til Nextcloud: delt kundebog, I dag/Pulse/Brief, 360°, opfølgning og coaching</summary>
+	<summary lang="nl">CRM voor Nextcloud: gedeeld klantenboek, Vandaag/Pulse/Brief, 360°, opvolging en coaching</summary>
+	<summary lang="it">CRM per Nextcloud: rubrica clienti condivisa, Oggi/Pulse/Brief, vista a 360°, solleciti e coaching</summary>
+	<summary lang="pl">CRM dla Nextcloud: wspólna księga klientów, Dziś/Pulse/Brief, widok 360°, przypomnienia i coaching</summary>
+	<summary lang="sv">CRM för Nextcloud: delad kundbok, Idag/Pulse/Brief, 360°, uppföljning och coaching</summary>
+	<summary lang="nb">CRM for Nextcloud: delt kundebok, I dag/Pulse/Brief, 360°, oppfølging og coaching</summary>
 	<description><![CDATA[
 # CustomerCheck: the customer book your team actually opens
 
