@@ -16,6 +16,11 @@
 	<summary lang="pl">CRM dla Nextcloud: wspólna księga klientów, Dziś/Pulse/Brief, widok 360°, przypomnienia i coaching</summary>
 	<summary lang="sv">CRM för Nextcloud: delad kundbok, Idag/Pulse/Brief, 360°, uppföljning och coaching</summary>
 	<summary lang="nb">CRM for Nextcloud: delt kundebok, I dag/Pulse/Brief, 360°, oppfølging og coaching</summary>
+	<summary lang="pt">CRM para Nextcloud: livro de clientes partilhado, Today/Pulse/Brief, 360°, follow-up e coaching</summary>
+	<summary lang="ru">CRM для Nextcloud: общая книга клиентов, Today/Pulse/Brief, 360°, дожим и коучинг</summary>
+	<summary lang="tr">Nextcloud için CRM: paylaşılan müşteri defteri, Today/Pulse/Brief, 360°, takip ve koçluk</summary>
+	<summary lang="zh-hans">Nextcloud 上的 CRM：共享客户册、Today/Pulse/Brief、360° 视图、跟进与辅导</summary>
+	<summary lang="zh-hant">Nextcloud 上的 CRM：共享客戶冊、Today/Pulse/Brief、360° 檢視、跟進與輔導</summary>
 	<description><![CDATA[
 # CustomerCheck: the customer book your team actually opens
 
@@ -347,6 +352,176 @@ Vi forbedrer denne appen med bruk i praksis. Feilrapporter, friksjon og idéer h
 - Nextcloud 32–35
 - PHP 8.2+
 - MySQL/MariaDB eller PostgreSQL
+	]]></description>
+	<description lang="pt"><![CDATA[
+# CustomerCheck: o livro de clientes que a sua equipa abre mesmo
+
+Um livro de clientes partilhado para toda a equipa: quem está ativo, o que precisa de um próximo passo, que renovações se aproximam, no vosso próprio Nextcloud, ligado às apps Check e ao Groupware que já correm, em vez de um segundo SaaS.
+
+Deliberadamente focado: os números ficam no ProjectCheck, as faturas na app de faturação, os tickets no TicketCheck. O CustomerCheck transforma os mesmos dados num espaço de trabalho virado para o cliente.
+
+## Destaques
+
+- **Today, Pulse, Brief**: no que atuar agora, como vai o livro, e os compromissos próprios de cada pessoa para a semana
+- **Company 360**: as dez perguntas de comando por conta, puxando ao vivo das apps irmãs e honesta sobre o que falta
+- **Follow-up e pipeline**: próximas ações, idade da proposta, sequências, motivos de perda e rótulos de previsão
+- **Renovações que não escorregam**: lembretes exatamente-uma-vez a 60/30/7/0/+7 dias, mais um feed ICS para o vosso calendário
+- **Cobertura de contas-chave**: papéis de compra, próximo contacto, promessas abertas ao cliente
+- **Coaching sem culpa**: quadro de negócios encravados, cobertura fora-do-escritório que não rouba contas, reatribuição em massa
+- **Caixa de correio partilhada**: IMAP por pastas mais envio SMTP, partilhada por desígnio: o correio aqui é visível para o espaço
+- **Espaços com papéis**: comutador e listas de permissão de diretório fail-closed
+- **Revisão e conflitos**: candidatos de correio partilhado e plataforma; conflitos de edição a três pedem um motivo em vez de ganhar em silêncio
+- **Horas Check Partner**: registo de quota de 15 minutos com alerta aos 80%
+- **Acessível e bilingue**: WCAG 2.1 AA, responsivo a partir de 320 px, inglês e alemão
+
+**App web gratuita (AGPL).** Lugares companion nunca bloqueiam a app web.
+
+## Limites claros
+
+- O CustomerCheck é a camada de relação. Livros-razão, faturas e tickets ficam nas suas apps.
+- Bases de dados declaradas: MySQL e PostgreSQL.
+
+## Requisitos
+
+- Nextcloud 32–35
+- PHP 8.2+
+- MySQL ou PostgreSQL
+	]]></description>
+	<description lang="ru"><![CDATA[
+# CustomerCheck: клиентская книга, которую команда реально открывает
+
+Одна общая клиентская книга для всей команды: кто активен, что требует следующего шага, какие продления приближаются, на вашем собственном Nextcloud, соединённая с Check-приложениями и Groupware, которые вы уже гоняете, вместо второго SaaS.
+
+Намеренно сфокусировано: цифры остаются в ProjectCheck, счета в приложении выставления, тикеты в TicketCheck. CustomerCheck превращает те же данные в клиент-ориентированное рабочее место.
+
+## Сильные стороны
+
+- **Today, Pulse, Brief**: что делать сейчас, как себя чувствует книга и личные обязательства каждого на неделю
+- **Company 360**: десять командных вопросов на аккаунт, тянущих живьём из соседних приложений и честно показывающих, чего не хватает
+- **Дожим и воронка**: следующие действия, возраст оферты, последовательности, причины проигрыша и метки прогноза
+- **Продления, которые не срываются**: ровно-однократные напоминания за 60/30/7/0/+7 дней, плюс ICS-фид для вашего календаря
+- **Покрытие ключевых аккаунтов**: закупочные роли, следующий контакт, открытые обещания клиенту
+- **Коучинг без вины**: доска застрявших сделок, замещение на отпуск, которое не ворует аккаунты, массовое переназначение
+- **Общий почтовый ящик**: IMAP по папкам плюс отправка SMTP, общий по дизайну: почта здесь видна всему пространству
+- **Пространства с ролями**: переключатель и fail-closed списки доступа из каталога
+- **Ревизия и конфликты**: кандидаты из общей почты и платформы; трёхсторонние конфликты правок просят причину вместо молчаливой победы
+- **Часы Check Partner**: журнал квоты 15 минут с алертом на 80%
+- **Доступно и двуязычно**: WCAG 2.1 AA, адаптивность от 320 px, английский и немецкий
+
+**Бесплатное веб-приложение (AGPL).** Места компаньонов никогда не закрывают веб-приложение.
+
+## Чёткие границы
+
+- CustomerCheck: слой отношений. Журналы, счета и тикеты остаются в своих приложениях.
+- Заявленные базы данных: MySQL и PostgreSQL.
+
+## Требования
+
+- Nextcloud 32–35
+- PHP 8.2+
+- MySQL или PostgreSQL
+	]]></description>
+	<description lang="tr"><![CDATA[
+# CustomerCheck: ekibinizin gerçekten açtığı müşteri defteri
+
+Tüm ekip için paylaşılan tek bir müşteri defteri: kim aktif, ne bir sonraki adımı bekliyor, hangi yenilemeler yaklaşıyor; kendi Nextcloud'unuzda, halihazırda çalıştırdığınız Check uygulamaları ve Groupware ile birleşik, ikinci bir SaaS yerine.
+
+Bilinçli olarak odaklı: rakamlar ProjectCheck'te, faturalar faturalama uygulamasında, talepler TicketCheck'te kalır. CustomerCheck aynı veriyi müşteri odaklı bir çalışma alanına dönüştürür.
+
+## Öne çıkanlar
+
+- **Today, Pulse, Brief**: şimdi neye müdahale edileceği, defterin nasıl gittiği ve herkesin haftalık kendi taahhütleri
+- **Company 360**: hesap başına on komuta sorusu, kardeş uygulamalardan canlı çeker ve eksik olanı dürüstçe gösterir
+- **Takip ve pipeline**: sonraki eylemler, teklif yaşı, diziler, kayıp nedenleri ve tahmin etiketleri
+- **Kaçmayan yenilemeler**: 60/30/7/0/+7 günde tam-bir-kez hatırlatmalar, artı takviminiz için bir ICS akışı
+- **Anahtar hesap kapsamı**: satın alma rolleri, sonraki temas, müşteriye açık sözler
+- **Suçlamasız koçluk**: takılı anlaşmalar panosu, hesap çalamayan ofis-dışı vekâlet, toplu yeniden atama
+- **Paylaşılan posta kutusu**: klasör tabanlı IMAP artı SMTP gönderim, tasarımla paylaşılan: buradaki posta çalışma alanına görünür
+- **Rolleriyle çalışma alanları**: değiştirici ve fail-closed dizin izin listeleri
+- **İnceleme ve çakışmalar**: paylaşılan posta ve platform adayları; üç yönlü düzenleme çakışmaları sessizce kazanmak yerine gerekçe ister
+- **Check Partner saatleri**: %80 uyarılı 15 dakikalık kota kaydı
+- **Erişilebilir ve iki dilli**: WCAG 2.1 AA, 320 px'den itibaren duyarlı, İngilizce ve Almanca
+
+**Ücretsiz web uygulaması (AGPL).** Companion koltukları web uygulamasını asla kısıtlamaz.
+
+## Net sınırlar
+
+- CustomerCheck ilişki katmanıdır. Defterler, faturalar ve talepler kendi uygulamalarında kalır.
+- Bildirilen veritabanları: MySQL ve PostgreSQL.
+
+## Gereksinimler
+
+- Nextcloud 32–35
+- PHP 8.2+
+- MySQL veya PostgreSQL
+	]]></description>
+	<description lang="zh-hans"><![CDATA[
+# CustomerCheck: 您的团队真的会打开的客户册
+
+全团队共享的一本客户册：谁活跃、什么需要下一步、哪些续约临近，在您自己的 Nextcloud 上，与您已经在跑的 Check 应用和 Groupware 打通，而不是第二个 SaaS。
+
+刻意聚焦：数字留在 ProjectCheck，发票留在开票应用，工单留在 TicketCheck。CustomerCheck 把同样的数据变成面向客户的工作区。
+
+## 亮点
+
+- **Today、Pulse、Brief**：现在该做什么、客户册状态如何、每人本周自己认领的承诺
+- **Company 360**：每个账户的十个关键问题，实时拉取自同系应用，对缺什么保持诚实
+- **跟进与管线**：下一步动作、报价账龄、跟进序列、丢单原因和预测标签
+- **不错过的续约**：60/30/7/0/+7 天的恰好一次提醒，外加给您日历的 ICS 订阅
+- **关键客户覆盖**：采购角色、下次触达、对客户的未完成承诺
+- **不归咎的辅导**：卡单看板、不会抢账户的离岗代管、批量改派
+- **共享邮箱**：按文件夹的 IMAP 加 SMTP 发送，设计上即共享：这里的邮件对工作区可见
+- **带角色的工作区**：切换器与 fail-closed 的目录许可名单
+- **复核与冲突**：共享邮件与平台候选；三方编辑冲突要求给出理由，而不是悄悄胜出
+- **Check Partner 小时**：15 分钟配额记录，80% 告警
+- **可达且双语**：WCAG 2.1 AA、320 px 起响应式、英语和德语
+
+**免费网页应用（AGPL）。** companion 席位从不限制网页应用。
+
+## 明确边界
+
+- CustomerCheck 是关系层。账簿、发票和工单留在各自的应用里。
+- 声明的数据库：MySQL 和 PostgreSQL。
+
+## 环境要求
+
+- Nextcloud 32–35
+- PHP 8.2+
+- MySQL 或 PostgreSQL
+	]]></description>
+	<description lang="zh-hant"><![CDATA[
+# CustomerCheck: 您的團隊真的會打開的客戶冊
+
+全團隊共享的一本客戶冊：誰活躍、什麼需要下一步、哪些續約臨近，在您自己的 Nextcloud 上，與您已經在跑的 Check 應用和 Groupware 打通，而不是第二個 SaaS。
+
+刻意聚焦：數字留在 ProjectCheck，發票留在開票應用，工單留在 TicketCheck。CustomerCheck 把同樣的資料變成面向客戶的工作區。
+
+## 亮點
+
+- **Today、Pulse、Brief**：現在該做什麼、客戶冊狀態如何、每人本週自己認領的承諾
+- **Company 360**：每個帳戶的十個關鍵問題，即時拉取自同系應用，對缺什麼保持誠實
+- **跟進與管線**：下一步動作、報價帳齡、跟進序列、丟單原因和預測標籤
+- **不錯過的續約**：60/30/7/0/+7 天的恰好一次提醒，外加給您行事曆的 ICS 訂閱
+- **關鍵客戶覆蓋**：採購角色、下次觸達、對客戶的未完成承諾
+- **不歸咎的輔導**：卡單看板、不會搶帳戶的離崗代管、批次改派
+- **共享信箱**：按資料夾的 IMAP 加 SMTP 發送，設計上即共享：這裡的郵件對工作區可見
+- **帶角色的工作區**：切換器與 fail-closed 的目錄許可名單
+- **複核與衝突**：共享郵件與平台候選；三方編輯衝突要求給出理由，而不是悄悄勝出
+- **Check Partner 小時**：15 分鐘配額記錄，80% 告警
+- **可達且雙語**：WCAG 2.1 AA、320 px 起響應式、英語和德語
+
+**免費網頁應用（AGPL）。** companion 席位從不限制網頁應用。
+
+## 明確邊界
+
+- CustomerCheck 是關係層。帳簿、發票和工單留在各自的應用裡。
+- 聲明的資料庫：MySQL 和 PostgreSQL。
+
+## 環境需求
+
+- Nextcloud 32–35
+- PHP 8.2+
+- MySQL 或 PostgreSQL
 	]]></description>
 
 		<version>1.10.0</version>
