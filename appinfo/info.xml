@@ -15,7 +15,7 @@
 	<summary lang="it">Gestisca un unico registro clienti condiviso in Nextcloud con Today, Pulse e Brief, Company 360, solleciti e coaching.</summary>
 	<summary lang="pl">Proszę prowadzić jedną wspólną księgę klientów w Nextcloud z Today, Pulse i Brief, Company 360, działaniami następczymi i coachingiem.</summary>
 	<summary lang="sv">Underhåll en delad kundbok i er Nextcloud med Today, Pulse och Brief, Company 360, affärsuppföljning och coaching.</summary>
-	<summary lang="nb">CRM for Nextcloud: delt kundebok, I dag/Pulse/Brief, 360°, oppfølging og coaching</summary>
+	<summary lang="nb">Hold én delt kundebok i deres Nextcloud med Today, Pulse og Brief, Company 360, oppfølging og coaching</summary>
 	<summary lang="pt">Mantenham um livro de clientes partilhado no Nextcloud com Today, Pulse e Brief, Company 360, acompanhamento e coaching.</summary>
 	<summary lang="ru">CRM для Nextcloud: общая книга клиентов, Today/Pulse/Brief, 360°, дожим и коучинг</summary>
 	<summary lang="tr">Nextcloud için CRM: paylaşılan müşteri defteri, Today/Pulse/Brief, 360°, takip ve koçluk</summary>
@@ -327,37 +327,38 @@ Använd webbappen gratis — ingen licensavgift (AGPL). Mobil- och terminalappsp
 - MySQL eller PostgreSQL
 	]]></description>
 		<description lang="nb"><![CDATA[
-# CustomerCheck
+# Hold én delt kundebok for hele teamet deres i Nextcloud
 
-Det Nextcloud-native CRM-et for kundearbeid: ett sted der et arbeidsområde deler kundeboken, den delte postkassen, kontoplaner og driftens rutiner. Slik at teamet kan se hva som skjer, bestemme hva som kommer neste, følge opp avtaler og fornyelser, coache teamet og måle kundeboken ved å koble Check-apper og Groupware.
+Hold én delt kundebok for hele teamet deres på deres egen Nextcloud, og se hvem som er aktiv, hva som trenger et neste steg, og hvilke fornyelser som kommer, samlet med Check-appene og Groupware dere allerede driver i stedet for en andre SaaS-tjeneste.
 
-Ikke Salesforce. Føringene blir i ProjectCheck, the invoicing app, TicketCheck, Files, Mail, Tasks.
+Hold fokus bevisst: oppbevar tall i ProjectCheck, fakturaer i faktureringsappen og billetter i TicketCheck, og bruk CustomerCheck til å gjøre de samme dataene om til et arbeidsområde vendt mot kunden.
 
 ## Høydepunkter
 
-- **Today / Pulse / Brief**: handle nå, mål kundeboken, ukentlige forpliktelser som er “owned”
-- **Company 360**: ti command-questions med ærlige begrunnelser for mute av “sibling” når apper mangler
-- **Workspaces**: roller, bryter, fail-closed directory-allowlister
-- **My Chase & Pipeline**: neste handling, alder på tilbudet, sekvenser, tap-koder, prognoseetiketter (ikke cash)
-- **KAM coverage**: kjøperroller, neste kontakt, kundeløfter
-- **Team coaching**: stuck board, OOO-backup (ikke stjele), bulk reassign
-- **Universal Review & Conflicts**: delt e-post + plattformkandidater; treveis redigeringskonflikter med begrunnelse
-- **Renewal engine**: remlog “exactly-once” 60/30/7/0/+7 + ICS
-- **Shared mailbox**: mappe-IMAP + SMTP-send med uunngåelig delt avsløring
-- **Check Partner hours**: logg for 15-minutters kvote med 80 % varsel
-- **Integrations**: valgfri ProjectCheck, the invoicing app, TicketCheck, SbdLicenseOps
-- **Tilgjengelighet**: WCAG 2.1 AA; responsivt fra 320 px · EN + DE
-- **Web free (AGPL)**: companion seats sperrer aldri nettappen
+- **Handle på Today, Pulse og Brief**: se hva dere skal handle på nå, hvordan kundeboken går, og hver persons egne forpliktelser for uken
+- **Se Company 360**: svar på de ti kommandospørsmålene per konto, hentet live fra søsterapper og med ærlig visning av hva som mangler
+- **Forfølg avtaler og styr pipelinen deres**: følg neste handlinger, tilbudsalder, sekvenser, tapsårsaker og prognoseetiketter
+- **Stopp fornyelser fra å gli**: send påminnelser med nøyaktig én levering ved 60/30/7/0/+7 dager, pluss en ICS-feed for kalenderen deres
+- **Dekk nøkkelkunder**: følg kjøperroller, neste kontakt og åpne kundeløfter
+- **Coach uten skyld**: bruk tavlen for fastlåste avtaler, fraværsdekning som ikke kan stjele kontoer, og masseomfordeling
+- **Del en postkasse**: bruk mappebasert IMAP pluss SMTP-sending, delt etter design, slik at post her er synlig for arbeidsområdet
+- **Bytt arbeidsområder med roller**: bruk bytteren og tillatelseslister som feiler lukket
+- **Se kandidater og løse konflikter**: kontroller kandidater for delt post og plattform; be om en begrunnelse ved treveis redigeringskonflikter i stedet for å vinne i stillhet
+- **Loggfør Check Partner-timer**: registrer en logg for 15-minutterskvoten med en 80 %-advarsel
+- **Arbeid tilgjengelig på to språk**: oppfyll WCAG 2.1 AA, med responsivt oppsett fra 320 px, på engelsk og tysk
 
-## Feedback er velkommen
+Bruk nettappen gratis — ingen lisensavgift (AGPL). Setelisenser for mobil-/terminalapper sperrer aldri nettappen.
 
-Vi forbedrer denne appen med bruk i praksis. Feilrapporter, friksjon og idéer hjelper. Åpne en GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-customercheck/issues) eller skriv til info@software-by-design.de. Tilbakemeldingen deres former direkte det vi bygger videre.
+## Klare grenser
+
+- CustomerCheck er relasjonslaget. Hovedbøker, fakturaer og billetter blir i sine apper.
+- Deklarerte databaser: MySQL og PostgreSQL.
 
 ## Krav
 
 - Nextcloud 32–35
 - PHP 8.2+
-- MySQL/MariaDB eller PostgreSQL
+- MySQL eller PostgreSQL
 	]]></description>
 	<description lang="pt"><![CDATA[
 # Mantenham um livro de clientes partilhado para toda a vossa equipa no Nextcloud
