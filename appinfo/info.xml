@@ -19,7 +19,7 @@
 	<summary lang="pt">Mantenham um livro de clientes partilhado no Nextcloud com Today, Pulse e Brief, Company 360, acompanhamento e coaching.</summary>
 	<summary lang="ru">Ведите одну общую книгу клиентов в Nextcloud с Today, Pulse и Brief, Company 360, дожимом сделок и наставничеством.</summary>
 	<summary lang="tr">Tutun ekibinizin tamamı için tek paylaşılan müşteri defterini Nextcloud'unuzda; Today, Pulse ve Brief, Company 360, takip ve koçlukla birlikte kullanın.</summary>
-	<summary lang="zh-hans">Nextcloud 上的 CRM：共享客户册、Today/Pulse/Brief、360° 视图、跟进与辅导</summary>
+	<summary lang="zh-hans">在 Nextcloud 中维护一本共享客户册，并通过 Today、Pulse 与 Brief、Company 360、跟进与辅导开展客户工作</summary>
 	<summary lang="zh-hant">Nextcloud 上的 CRM：共享客戶冊、Today/Pulse/Brief、360° 檢視、跟進與輔導</summary>
 	<description><![CDATA[
 # Keep one shared customer book for your whole team in Nextcloud
@@ -464,32 +464,32 @@ Web uygulamasını ücretsiz kullanın — lisans ücreti yok (AGPL). Mobil ve t
 - MySQL veya PostgreSQL
 ]]></description>
 	<description lang="zh-hans"><![CDATA[
-# CustomerCheck: 您的团队真的会打开的客户册
+# 在 Nextcloud 中为整个团队维护一本共享客户册
 
-全团队共享的一本客户册：谁活跃、什么需要下一步、哪些续约临近，在您自己的 Nextcloud 上，与您已经在跑的 Check 应用和 Groupware 打通，而不是第二个 SaaS。
+在您自己的 Nextcloud 上为整个团队维护一本共享客户册，查看谁处于活跃状态、接下来需要采取什么行动、哪些续约即将到来，并与您已经运行的 Check 应用和 Groupware 结合使用，而不是再使用第二个 SaaS。
 
-刻意聚焦：数字留在 ProjectCheck，发票留在开票应用，工单留在 TicketCheck。CustomerCheck 把同样的数据变成面向客户的工作区。
+保持明确的分工：数字保存在 ProjectCheck 中，发票保存在开票应用中，工单保存在 TicketCheck 中；使用 CustomerCheck 将相同数据转化为面向客户的工作区。
 
 ## 亮点
 
-- **Today、Pulse、Brief**：现在该做什么、客户册状态如何、每人本周自己认领的承诺
-- **Company 360**：每个账户的十个关键问题，实时拉取自同系应用，对缺什么保持诚实
-- **跟进与管线**：下一步动作、报价账龄、跟进序列、丢单原因和预测标签
-- **不错过的续约**：60/30/7/0/+7 天的恰好一次提醒，外加给您日历的 ICS 订阅
-- **关键客户覆盖**：采购角色、下次触达、对客户的未完成承诺
-- **不归咎的辅导**：卡单看板、不会抢账户的离岗代管、批量改派
-- **共享邮箱**：按文件夹的 IMAP 加 SMTP 发送，设计上即共享：这里的邮件对工作区可见
-- **带角色的工作区**：切换器与 fail-closed 的目录许可名单
-- **复核与冲突**：共享邮件与平台候选；三方编辑冲突要求给出理由，而不是悄悄胜出
-- **Check Partner 小时**：15 分钟配额记录，80% 告警
-- **可达且双语**：WCAG 2.1 AA、320 px 起响应式、英语和德语
+- **处理 Today、Pulse 和 Brief 中的事项**：查看现在应当采取的行动、客户册的整体状况，以及每个人本周承担的承诺
+- **查看 Company 360**：回答每个账户的十个核心问题，从同系应用实时获取数据，并如实显示缺失的信息
+- **跟进交易并管理销售管线**：跟踪下一步行动、报价账龄、跟进序列、丢单原因和预测标签
+- **避免续约期限被错过**：在 60/30/7/0/+7 天时发送恰好一次的提醒，并提供日历 ICS 订阅源
+- **覆盖重点客户**：跟踪采购角色、下一次联系和对客户尚未兑现的承诺
+- **不带指责地开展辅导**：使用卡住的交易看板、不会抢夺账户的休假代管功能，并进行批量重新分配
+- **共享邮箱**：使用按文件夹划分的 IMAP 和 SMTP 发送功能，邮箱按设计即为共享，因此此处的邮件对工作区可见
+- **通过角色切换工作区**：使用工作区切换器和在验证失败时默认拒绝访问的目录允许名单
+- **复核候选项并解决冲突**：检查共享邮件和平台候选项；在三方编辑冲突中要求说明理由，而不是默默判定一方胜出
+- **记录 Check Partner 工时**：记录以 15 分钟为单位的配额日志，并在达到 80% 时发出警报
+- **以两种语言无障碍地开展工作**：达到 WCAG 2.1 AA 标准，采用从 320 px 起的响应式布局，并支持英语和德语界面
 
-**免费网页应用（AGPL）。** companion 席位从不限制网页应用。
+免费使用网页应用 — 无许可证费（AGPL）。移动和终端应用的许可席位从不限制网页应用的使用。
 
 ## 明确边界
 
-- CustomerCheck 是关系层。账簿、发票和工单留在各自的应用里。
-- 声明的数据库：MySQL 和 PostgreSQL。
+- CustomerCheck 是客户关系层。账簿、发票和工单仍保存在各自的应用中。
+- 声明支持的数据库：MySQL 和 PostgreSQL。
 
 ## 环境要求
 
