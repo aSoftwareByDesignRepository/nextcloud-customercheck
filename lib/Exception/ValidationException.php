@@ -24,8 +24,9 @@ class ValidationException extends \RuntimeException
 		string $errorCode = Constants::ERR_VALIDATION,
 		string $message = '',
 		array $fields = [],
+		?\Throwable $previous = null,
 	) {
-		parent::__construct($message !== '' ? $message : $errorCode);
+		parent::__construct($message !== '' ? $message : $errorCode, 0, $previous);
 		$this->errorCode = $errorCode;
 		$this->fields = $fields;
 	}
@@ -44,8 +45,8 @@ class ValidationException extends \RuntimeException
 	/**
 	 * Convenience constructor for the common "one bad field" case.
 	 */
-	public static function field(string $errorCode, string $field, string $message): self
+	public static function field(string $errorCode, string $field, string $message, ?\Throwable $previous = null): self
 	{
-		return new self($errorCode, $message, [$field => $message]);
+		return new self($errorCode, $message, [$field => $message], $previous);
 	}
 }

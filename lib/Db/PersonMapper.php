@@ -113,6 +113,41 @@ class PersonMapper extends QBMapper
 		return $this->findEntities($qb);
 	}
 
+	/**
+	 * Find active contacts by exact phone spelling or digit-only spelling inside
+	 * one workspace book (fail closed). This is a webhook retry/dedupe probe, not
+	 * a cross-workspace identity claim.
+	 *
+	 * @return Person[]
+	 */
+	public function findByPhone(string $phone, int $workspaceId): array
+	{
+		$phone = trim(str_replace("\xc2\xa0", ' ', $phone));
+		$canonical = trim((string)preg_replace('/[^+0-9]/', '', $phone));
+		if (($phone === '' && $canonical === '') || $workspaceId <= 0) {
+			return [];
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		// Portable formatting-insensitive probe for webhook retry dedupe. Spaces,
+		// dashes, parentheses, and slashes are presentation noise; the leading +
+		// and digits remain significant. This intentionally stays workspace-scoped.
+		$normalizedPhone = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(p.phone, ' ', ''), '-', ''), '(', ''), ')', ''), '/', '')";
+		$phoneMatches = $qb->expr()->orX(
+			$qb->expr()->eq('p.phone', $qb->createNamedParameter($phone)),
+			$qb->createFunction($normalizedPhone . ' = ' . $qb->createNamedParameter($canonical)),
+		);
+		$qb->select('p.*')
+			->from($this->getTableName(), 'p')
+			->innerJoin('p', 'crm_company', 'c', $qb->expr()->eq('p.company_id', 'c.id'))
+			->where($phoneMatches)
+			->andWhere($qb->expr()->eq('c.workspace_id', $qb->createNamedParameter($workspaceId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->isNull('c.archived_at'))
+			->setMaxResults(50);
+
+		return $this->findEntities($qb);
+	}
+
 	public function insert(Entity $entity): Entity
 	{
 		if ($entity instanceof Person) {

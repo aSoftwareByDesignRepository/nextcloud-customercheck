@@ -1529,6 +1529,7 @@ class CompanyService
 						Constants::ERR_SLUG_TAKEN,
 						'slug',
 						$this->l10n->t('The slug "%s" is already in use. Pick another one.', [(string)$company->getSlug()]),
+						$e,
 					);
 				}
 				// Re-probe: suggestUnique walks past whatever the winner just took.
@@ -1562,6 +1563,7 @@ class CompanyService
 			Constants::ERR_SLUG_TAKEN,
 			'slug',
 			$this->l10n->t('The slug "%s" is already in use. Pick another one.', [$slug]),
+			$e,
 		);
 	}
 

@@ -51,7 +51,7 @@ final class ChaseDemoEnrichmentTest extends TestCase
 	 * @param list<Agreement> $agreements
 	 * @return array<string,mixed> the single chase row
 	 */
-	private function chaseRow(array $agreements, ?FacadeProbeService $facades): array
+	private function chaseRow(array $agreements, ?FacadeProbeService $facades, ?\Throwable $emailTouchFailure = null, ?\Throwable $activityFailure = null): array
 	{
 		$deal = new Deal();
 		$deal->setId(21);
@@ -81,7 +81,12 @@ final class ChaseDemoEnrichmentTest extends TestCase
 		$dated->setDueDate(new \DateTime('2026-12-11'));
 		$activities = $this->createMock(ActivityMapper::class);
 		$activities->method('search')->willReturnCallback(
-			static fn (array $filters): array => ($filters['dealId'] ?? null) === 21 ? [$dated] : [],
+			static function (array $filters) use ($dated, $activityFailure): array {
+				if ($activityFailure !== null && ($filters['doneOnly'] ?? false) === true) {
+					throw $activityFailure;
+				}
+				return ($filters['dealId'] ?? null) === 21 ? [$dated] : [];
+			},
 		);
 
 		$dealService = $this->createMock(DealService::class);
@@ -97,7 +102,12 @@ final class ChaseDemoEnrichmentTest extends TestCase
 		$agreementMapper->method('findByCompany')->willReturn($agreements);
 
 		$emailTouches = $this->createMock(EmailTouchMapper::class);
-		$emailTouches->method('findByCompany')->willReturn([]);
+		$emailTouches->method('findByCompany')->willReturnCallback(static function () use ($emailTouchFailure): array {
+			if ($emailTouchFailure !== null) {
+				throw $emailTouchFailure;
+			}
+			return [];
+		});
 
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn($this->today);
@@ -179,6 +189,22 @@ final class ChaseDemoEnrichmentTest extends TestCase
 		], $facades);
 		$this->assertFalse($row['usageKnown']);
 		$this->assertContains('demo_expiring', $row['chaseReasons']);
+	}
+
+	public function testReadOnlyDemoEnrichmentFailuresDegradeWithoutBreakingChase(): void
+	{
+		$facades = $this->createMock(FacadeProbeService::class);
+		$facades->method('usageSummaryFor')->willReturn(null);
+		$row = $this->chaseRow(
+			[$this->agreement('Demo · Acme azc', 'test-license', 'azc', 0, '2026-12-20')],
+			$facades,
+			new \RuntimeException('touch read failed'),
+			new \RuntimeException('activity read failed'),
+		);
+
+		$this->assertContains('demo_expiring', $row['chaseReasons']);
+		$this->assertFalse($row['usageKnown']);
+		$this->assertSame(21, $row['id']);
 	}
 
 	public function testPaidAgreementSuppressesDemoReasonAtServiceLevel(): void

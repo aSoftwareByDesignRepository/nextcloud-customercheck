@@ -32,7 +32,7 @@ final class SupportWebhookServiceTest extends TestCase
 	private ?array $timelinePayload = null;
 	private ?object $fakeFacade = null;
 
-	private function service(?\Closure $rateAllow = null, string $actor = ''): SupportWebhookService
+	private function service(?\Closure $rateAllow = null, string $actor = '', ?\Throwable $companyUpdateFailure = null): SupportWebhookService
 	{
 		$this->inserted = [];
 		$this->timelinePayload = null;
@@ -58,7 +58,15 @@ final class SupportWebhookServiceTest extends TestCase
 		$companies = $this->createMock(CompanyService::class);
 		$companies->method('create')->willReturn($company);
 		$companies->method('get')->willReturn($company);
-		$companies->method('update')->willReturn($company);
+		$companies->method('update')->willReturnCallback(static function (int $id, array $patch) use ($company, $companyUpdateFailure) {
+			if ($companyUpdateFailure !== null) {
+				throw $companyUpdateFailure;
+			}
+			if (array_key_exists('tcCustomerId', $patch)) {
+				$company->setTcCustomerId($patch['tcCustomerId'] === null ? null : (int)$patch['tcCustomerId']);
+			}
+			return $company;
+		});
 
 		$slug = $this->createMock(SlugService::class);
 		$slug->method('suggestUnique')->willReturn('acme-gmbh');
@@ -177,6 +185,31 @@ final class SupportWebhookServiceTest extends TestCase
 		self::assertSame(42, $this->timelinePayload['ticketId']);
 		self::assertArrayNotHasKey('ticketCreateUnavailable', $this->timelinePayload);
 		self::assertStringContainsString('TicketCheck ticket #42', $this->inserted[0]->getDetails() ?? '');
+	}
+
+	public function testTcCustomerLinkFailureIsDurablyReported(): void
+	{
+		$this->fakeFacade = new class {
+			public function createTicket($req): object
+			{
+				$r = new \stdClass();
+				$r->ok = true;
+				$r->code = null;
+				$r->data = ['ticketId' => 42, 'tcCustomerId' => 77];
+				return $r;
+			}
+		};
+		$svc = $this->service(actor: 'support-bot', companyUpdateFailure: new \RuntimeException('database write lost'));
+		$result = $svc->handle('good-token', '1.2.3.4', $this->payload());
+
+		self::assertSame(42, $result['ticketId']);
+		self::assertFalse($result['ticketCreateUnavailable']);
+		self::assertTrue($result['ticketCustomerLinkPending']);
+		self::assertSame(77, $result['tcCustomerId']);
+		self::assertTrue($this->timelinePayload['ticketCustomerLinkPending'] ?? false);
+		self::assertSame(77, $this->timelinePayload['tcCustomerId'] ?? null);
+		self::assertStringContainsString('TicketCheck customer link #77 pending', $this->inserted[0]->getDetails() ?? '');
+		self::assertCount(1, $this->inserted);
 	}
 
 	public function testReplayedRequestIdIsDuplicate(): void

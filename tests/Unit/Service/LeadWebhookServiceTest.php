@@ -7,6 +7,7 @@ use OCA\CustomerCheck\Constants;
 use OCA\CustomerCheck\Db\Activity;
 use OCA\CustomerCheck\Db\ActivityMapper;
 use OCA\CustomerCheck\Db\Company;
+use OCA\CustomerCheck\Db\Deal;
 use OCA\CustomerCheck\Db\DealMapper;
 use OCA\CustomerCheck\Db\Person;
 use OCA\CustomerCheck\Db\PersonMapper;
@@ -21,20 +22,38 @@ use OCA\CustomerCheck\Service\SlugService;
 use OCA\CustomerCheck\Service\TimelineService;
 use OCA\CustomerCheck\Service\WorkspaceService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\DB\Exception as DbException;
+use OCP\IDBConnection;
 use OCP\IL10N;
+use OCP\Lock\ILockingProvider;
 use PHPUnit\Framework\TestCase;
 
 class LeadWebhookServiceTest extends TestCase
 {
 	/** @var list<Activity> */
 	private array $insertedActivities = [];
+	/** @var list<Person> */
+	private array $createdPeople = [];
+	private ?Deal $insertedLeadDeal = null;
+	private int $companyCreateCount = 0;
+	private int $personCreateCount = 0;
+	private int $dealInsertCount = 0;
 
 	private function service(
 		bool $tokenOk = true,
 		bool $rateOk = true,
 		?Company $created = null,
+		?\Throwable $companyCreateFailure = null,
+		array $shadowPeople = [],
+		?ILockingProvider $lockingProvider = null,
+		?IDBConnection $dbConnection = null,
 	): LeadWebhookService {
 		$this->insertedActivities = [];
+		$this->createdPeople = $shadowPeople;
+		$this->insertedLeadDeal = null;
+		$this->companyCreateCount = 0;
+		$this->personCreateCount = 0;
+		$this->dealInsertCount = 0;
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('tokenMatches')->willReturn($tokenOk);
 		$rate = $this->createMock(RateLimitService::class);
@@ -43,9 +62,29 @@ class LeadWebhookServiceTest extends TestCase
 		$slug = $this->createMock(SlugService::class);
 		$slug->method('suggestUnique')->willReturn('lead-co');
 		$persons = $this->createMock(PersonMapper::class);
-		$persons->method('findByEmail')->willReturn([]);
+		$persons->method('findByEmail')->willReturnCallback(function (string $email): array {
+			if ($this->companyCreateCount === 0) {
+				return [];
+			}
+			$needle = mb_strtolower(trim($email));
+			return array_values(array_filter(
+				$this->createdPeople,
+				static fn (Person $p): bool => mb_strtolower((string)$p->getEmail()) === $needle,
+			));
+		});
+		$persons->method('findByPhone')->willReturnCallback(function (string $phone): array {
+			if ($this->companyCreateCount === 0) {
+				return [];
+			}
+			$needle = trim($phone);
+			return array_values(array_filter(
+				$this->createdPeople,
+				static fn (Person $p): bool => trim((string)$p->getPhone()) === $needle,
+			));
+		});
 		$personService = $this->createMock(PersonService::class);
-		$personService->method('create')->willReturnCallback(static function (int $companyId, array $input) {
+		$personService->method('create')->willReturnCallback(function (int $companyId, array $input) {
+			$this->personCreateCount++;
 			$p = new Person();
 			$p->setId(9);
 			$p->setCompanyId($companyId);
@@ -53,12 +92,17 @@ class LeadWebhookServiceTest extends TestCase
 			$p->setEmail($input['email'] ?? null);
 			$p->setPhone($input['phone'] ?? null);
 			$p->setIsPrimary(!empty($input['isPrimary']) ? 1 : 0);
+			$this->createdPeople[] = $p;
 			return $p;
 		});
 		$deals = $this->createMock(DealMapper::class);
-		$deals->method('findOpenByCompany')->willReturn([]);
-		$deals->method('insert')->willReturnCallback(static function ($d) {
+		$deals->method('findOpenByCompany')->willReturnCallback(function (): array {
+			return $this->insertedLeadDeal !== null ? [$this->insertedLeadDeal] : [];
+		});
+		$deals->method('insert')->willReturnCallback(function ($d) {
+			$this->dealInsertCount++;
 			$d->setId(55);
+			$this->insertedLeadDeal = $d;
 			return $d;
 		});
 		$activities = $this->createMock(ActivityMapper::class);
@@ -67,9 +111,15 @@ class LeadWebhookServiceTest extends TestCase
 			$this->insertedActivities[] = $a;
 			return $a;
 		});
+		$activities->method('search')->willReturnCallback(function (): array {
+			return $this->insertedActivities;
+		});
 		$timeline = $this->createMock(TimelineService::class);
 		$notifications = $this->createMock(NotificationService::class);
 		$workspaces = $this->createMock(WorkspaceService::class);
+		$defaultWs = new \OCA\CustomerCheck\Db\Workspace();
+		$defaultWs->setId(7);
+		$workspaces->method('findDefault')->willReturn($defaultWs);
 		$workspaces->method('getSettings')->willReturn([
 			'wipLimit' => 5,
 			'leadSlaHours' => 48,
@@ -81,6 +131,8 @@ class LeadWebhookServiceTest extends TestCase
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-07-20 12:00:00'));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn ($s) => $s);
+		$lockingProvider ??= $this->createMock(ILockingProvider::class);
+		$dbConnection ??= $this->createMock(IDBConnection::class);
 
 		$company = $created ?? new Company();
 		if ($created === null) {
@@ -89,7 +141,13 @@ class LeadWebhookServiceTest extends TestCase
 			$company->setName('Lead Co');
 			$company->setWorkspaceId(7);
 		}
-		$companies->method('create')->willReturn($company);
+		$companies->method('create')->willReturnCallback(function () use ($company, $companyCreateFailure) {
+			$this->companyCreateCount++;
+			if ($companyCreateFailure !== null) {
+				throw $companyCreateFailure;
+			}
+			return $company;
+		});
 		$companies->method('get')->willReturn($company);
 
 		return new LeadWebhookService(
@@ -106,6 +164,8 @@ class LeadWebhookServiceTest extends TestCase
 			$notifications,
 			$time,
 			$l10n,
+			$lockingProvider,
+			$dbConnection,
 		);
 	}
 
@@ -220,6 +280,8 @@ class LeadWebhookServiceTest extends TestCase
 			$this->createMock(NotificationService::class),
 			$time,
 			$l10n,
+			$this->createMock(ILockingProvider::class),
+				$this->createMock(IDBConnection::class),
 		);
 		$result = $s->handle('tok', '1.2.3.4', [
 			'companyName' => 'Lead Co',
@@ -235,6 +297,87 @@ class LeadWebhookServiceTest extends TestCase
 		$this->assertNotNull($inserted);
 		$this->assertNull($inserted->getOwnerUserId());
 		$this->assertSame('2026-07-22 12:00:00', $inserted->getLeadSlaDueAt()->format('Y-m-d H:i:s'));
+	}
+
+	public function testWriteFailureRollsBackAndReleasesLeadLock(): void
+	{
+		$locking = $this->createMock(ILockingProvider::class);
+		$key = LeadWebhookService::leadLockKey(7, 'lead@example.com', '');
+		$locking->expects($this->once())->method('acquireLock')->with($key, ILockingProvider::LOCK_EXCLUSIVE);
+		$locking->expects($this->once())->method('releaseLock')->with($key, ILockingProvider::LOCK_EXCLUSIVE);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('inTransaction')->willReturn(false);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->never())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+		$failure = new \RuntimeException('company insert exploded');
+		$s = $this->service(
+			companyCreateFailure: $failure,
+			lockingProvider: $locking,
+			dbConnection: $db,
+		);
+
+		$this->expectExceptionObject($failure);
+		$s->handle('tok', '1.2.3.4', [
+			'companyName' => 'Lead Co',
+			'email' => 'lead@example.com',
+		]);
+	}
+
+	public function testUniqueSlugConflictRereadsWinningIntakeInsteadOf500(): void
+	{
+		$winner = new Person();
+		$winner->setId(91);
+		$winner->setCompanyId(42);
+		$winner->setEmail('lead@example.com');
+		$dbUnique = new class('unique constraint') extends DbException {
+			public function getReason(): ?int
+			{
+				return self::REASON_UNIQUE_CONSTRAINT_VIOLATION;
+			}
+		};
+		$conflict = ValidationException::field(Constants::ERR_VALIDATION, 'slug', 'slug write lost to unique index', $dbUnique);
+		$s = $this->service(companyCreateFailure: $conflict, shadowPeople: [$winner]);
+
+		$result = $s->handle('tok', '1.2.3.4', [
+			'companyName' => 'Lead Co',
+			'email' => 'lead@example.com',
+			'contactName' => 'Sam',
+			'message' => 'Need a quote',
+		]);
+
+		$this->assertSame(42, $result['companyId']);
+		$this->assertSame(55, $result['dealId']);
+		$this->assertFalse($result['duplicate']);
+		$this->assertSame(1, $this->companyCreateCount);
+		$this->assertSame(0, $this->personCreateCount);
+		$this->assertSame(1, $this->dealInsertCount);
+		$this->assertCount(1, $this->insertedActivities);
+	}
+
+	public function testRepeatedIdenticalPayloadReturnsExistingRowsWithoutDuplicateWrites(): void
+	{
+		$s = $this->service();
+		$payload = [
+			'companyName' => 'Lead Co',
+			'email' => 'lead@example.com',
+			'contactName' => 'Sam',
+			'message' => 'Need a quote',
+		];
+
+		$first = $s->handle('tok', '1.2.3.4', $payload);
+		$second = $s->handle('tok', '1.2.3.4', $payload);
+
+		$this->assertFalse($first['duplicate']);
+		$this->assertTrue($second['duplicate']);
+		$this->assertSame($first['companyId'], $second['companyId']);
+		$this->assertSame($first['dealId'], $second['dealId']);
+		$this->assertSame($first['activityId'], $second['activityId']);
+		$this->assertSame(1, $this->companyCreateCount);
+		$this->assertSame(1, $this->personCreateCount);
+		$this->assertSame(1, $this->dealInsertCount);
+		$this->assertCount(1, $this->insertedActivities);
+		$this->assertStringContainsString('leadIntakeKey:', (string)$this->insertedActivities[0]->getDetails());
 	}
 
 	public function testPhoneOnlyCreatesCallActivity(): void
@@ -323,6 +466,8 @@ class LeadWebhookServiceTest extends TestCase
 			$this->createMock(NotificationService::class),
 			$time,
 			$l10n,
+			$this->createMock(ILockingProvider::class),
+				$this->createMock(IDBConnection::class),
 		);
 
 		$result = $svc->handle('tok', '1.2.3.4', [
@@ -453,7 +598,9 @@ class LeadWebhookServiceTest extends TestCase
 
 		$svc = new LeadWebhookService(
 			$settings, $rate, $companies, $workspaces, $slug, $personService,
-			$persons, $deals, $activities, $timeline, $notifications, $time, $l10n
+			$persons, $deals, $activities, $timeline, $notifications, $time, $l10n,
+			$this->createMock(ILockingProvider::class),
+			$this->createMock(IDBConnection::class),
 		);
 
 		$this->expectException(ValidationException::class);
@@ -520,7 +667,9 @@ class LeadWebhookServiceTest extends TestCase
 
 		return new LeadWebhookService(
 			$settings, $rate, $companies, $workspaces, $slug, $personService,
-			$persons, $deals, $activities, $timeline, $notifications, $time, $l10n
+			$persons, $deals, $activities, $timeline, $notifications, $time, $l10n,
+			$this->createMock(ILockingProvider::class),
+			$this->createMock(IDBConnection::class),
 		);
 	}
 }

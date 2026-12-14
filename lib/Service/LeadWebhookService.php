@@ -13,9 +13,14 @@ use OCA\CustomerCheck\Db\DealMapper;
 use OCA\CustomerCheck\Db\PersonMapper;
 use OCA\CustomerCheck\Exception\ValidationException;
 use OCA\CustomerCheck\Support\DateMath;
+use OCA\CustomerCheck\Support\DbTransaction;
 use OCA\CustomerCheck\Support\LeadSource;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\DB\Exception as DbException;
+use OCP\IDBConnection;
 use OCP\IL10N;
+use OCP\Lock\ILockingProvider;
+use OCP\Lock\LockedException;
 
 /**
  * Website lead intake — PSD §14.4.
@@ -26,6 +31,18 @@ use OCP\IL10N;
  */
 class LeadWebhookService
 {
+	/** @internal exposed for focused unit tests / mutation anchors */
+	public static function leadLockKey(int $workspaceId, string $email, string $phone): string
+	{
+		$identity = mb_strtolower(trim($email));
+		if ($identity === '') {
+			$identity = self::normalizePhoneForMatch($phone);
+		}
+
+		// Exactly 64 hex chars — fits Nextcloud file_locks.key without truncation.
+		return hash('sha256', 'customercheck:lead|' . $workspaceId . '|' . $identity);
+	}
+
 	public function __construct(
 		private readonly SettingsService $settings,
 		private readonly RateLimitService $rateLimit,
@@ -40,13 +57,15 @@ class LeadWebhookService
 		private readonly NotificationService $notificationService,
 		private readonly ITimeFactory $timeFactory,
 		private readonly IL10N $l10n,
+		private readonly ILockingProvider $locking,
+		private readonly IDBConnection $db,
 		private readonly ?\OCA\CustomerCheck\Db\CompanyMapper $companyMapper = null,
 	) {
 	}
 
 	/**
 	 * @param array<string, mixed> $payload
-	 * @return array{companyId:int,dealId:int,slug:string}
+	 * @return array{companyId:int,dealId:int,slug:string,activityId:int,duplicate:bool}
 	 */
 	public function handle(string $token, string $clientIp, array $payload): array
 	{
@@ -87,127 +106,313 @@ class LeadWebhookService
 			throw new ValidationException(Constants::ERR_HOOK_VALIDATION, $this->l10n->t('Please correct the highlighted fields.'), $fields);
 		}
 
-		$now = $this->timeFactory->getDateTime();
-		$company = null;
-		$createdNewCompany = false;
-		if ($emailOk) {
-			// Email match only inside the default intake workspace — never attach
-			// a lead to another circle’s book (§3.3 / §18.1).
-			$matches = $workspaceId > 0
-				? $this->personMapper->findByEmail($email, $workspaceId)
-				: [];
-			foreach ($matches as $person) {
-				$candidate = $this->companyService->get((int)$person->getCompanyId());
-				if (!$candidate->isArchived()) {
-					$company = $candidate;
-					break;
-				}
-			}
-		}
-		if ($company === null) {
-			$slug = $this->slugService->suggestUnique($companyName);
-			$create = [
-				'name' => $companyName,
-				'slug' => $slug,
-				'lang' => $lang,
-				'status' => 'lead',
-			];
-			if ($workspaceId > 0) {
-				$create['workspaceId'] = $workspaceId;
-			}
-			$company = $this->companyService->create($create, 'webhook');
-			$createdNewCompany = true;
-			if ($contactName !== '' || $emailOk || $phoneOk) {
-				$this->personService->create((int)$company->getId(), [
-					'name' => $contactName !== '' ? $contactName : $companyName,
-					'email' => $emailOk ? $email : null,
-					'phone' => $phoneOk ? $phone : null,
-					'isPrimary' => true,
-				], 'webhook');
-			}
-		}
+		$intakeKey = self::intakeKey($payload, $workspaceId, $companyName, $emailOk ? $email : '', $phoneOk ? $phone : '', $contactName, $message, $productInterest);
+		$lockKey = self::leadLockKey($workspaceId, $emailOk ? $email : '', $phoneOk ? $phone : '');
+		$acquired = false;
+		try {
+			$this->acquireLeadLock($lockKey);
+			$acquired = true;
+			$ownsTxn = DbTransaction::begin($this->db);
 
-		$deal = $this->findOrCreateLeadDeal(
-			$company,
-			$productInterest,
-			$now,
-			LeadSource::normalize((string)($payload['source'] ?? 'website'), false) ?? 'website',
-		);
-
-		// SU-FM-02: Parse v2 intake fields (sourceDetail, referrerHost, companySizeBand, currentTool, consent)
-		$intakeFields = self::parseIntakeFields($payload);
-
-		$activity = new Activity();
-		$activity->setCompanyId((int)$company->getId());
-		$activity->setDealId((int)$deal->getId());
-		// Phone-only inquiries become call tasks; otherwise reply-by-email (§8.9 E3).
-		$activity->setType($emailOk ? 'email' : 'call');
-		$activity->setTitle($this->l10n->t('Reply to inquiry'));
-		$details = $message !== '' ? mb_substr($message, 0, 4000) : null;
-		// SU-FM-02: Append human-readable intake line when ≥1 field present
-		$intakeLine = self::intakeHumanLine($intakeFields);
-		if ($intakeLine !== '') {
-			$details = ($details !== null && $details !== '' ? $details . "\n\n" : '') . $intakeLine;
-			$details = mb_substr($details, 0, 4000);
-		}
-		$activity->setDetails($details);
-		$activity->setDueDate(new \DateTime(DateMath::toUtcMidnight($now)->format('Y-m-d')));
-		$activity->setOrigin('webhook');
-		$activity->setCreatedBy('webhook');
-		$activity->setCreatedAt($now);
-		$activity->setUpdatedAt($now);
-		$this->activityMapper->insert($activity);
-
-		$timelinePayload = [
-			'dealId' => (int)$deal->getId(),
-			'source' => (string)($payload['source'] ?? 'website'),
-		];
-		// SU-FM-02: Merge normalized intake fields into timeline payload
-		foreach ($intakeFields as $key => $value) {
-			if ($value !== null && $value !== '') {
-				$timelinePayload[$key] = $value;
-			}
-		}
-		// SU-FM-10 (lead seam): a fresh company whose other slug spelling
-		// already exists in this workspace is a review hint for a human —
-		// recorded on the timeline, never auto-merged, intake never blocked.
-		if ($createdNewCompany && $workspaceId > 0) {
-			$variants = ImportMatcher::slugVariants($companyName);
-			$timelinePayload['slugVariantsTried'] = $variants;
-			if ($this->companyMapper !== null) {
-				$candidateIds = [];
-				foreach ($variants as $variant) {
-					$existing = $this->companyMapper->findBySlug($variant);
-					if ($existing !== null
-						&& (int)$existing->getId() !== (int)$company->getId()
-						&& (int)($existing->getWorkspaceId() ?? 0) === $workspaceId
-						&& !$existing->isArchived()) {
-						$candidateIds[] = (int)$existing->getId();
+			$now = $this->timeFactory->getDateTime();
+			$company = null;
+			$createdNewCompany = false;
+			if ($emailOk) {
+				// Email match only inside the default intake workspace — never attach
+				// a lead to another circle’s book (§3.3 / §18.1).
+				$matches = $workspaceId > 0
+					? $this->personMapper->findByEmail($email, $workspaceId)
+					: [];
+				foreach ($matches as $person) {
+					$candidate = $this->companyService->get((int)$person->getCompanyId());
+					if (!$candidate->isArchived()) {
+						$company = $candidate;
+						break;
 					}
 				}
-				if ($candidateIds !== []) {
-					$timelinePayload['matchReviewCandidateCompanyIds'] = array_values(array_unique($candidateIds));
+			}
+			if ($company === null && $phoneOk) {
+				// Phone-only repeat intake dedupes on the same workspace-scoped contact.
+				// Formatting variants are serialized by the named lock; exact stored
+				// spellings and digit-only spellings are both probed portably.
+				$matches = $workspaceId > 0
+					? $this->personMapper->findByPhone($phone, $workspaceId)
+					: [];
+				foreach ($matches as $person) {
+					$candidate = $this->companyService->get((int)$person->getCompanyId());
+					if (!$candidate->isArchived()) {
+						$company = $candidate;
+						break;
+					}
 				}
 			}
-		}
-		$this->timelineService->append((int)$company->getId(), 'lead.webhook', 'webhook', $timelinePayload);
-		$notifyWs = (int)($company->getWorkspaceId() ?? 0);
-		$leadParams = ['slug' => (string)$company->getSlug(), 'name' => (string)$company->getName()];
-		if ($notifyWs > 0) {
-			$this->notificationService->notifyWorkspaceUsers(
-				$notifyWs,
-				Constants::NOTIFY_LEAD,
-				'company',
-				(string)$company->getId(),
-				$leadParams,
+			if ($company === null) {
+				$slug = $this->slugService->suggestUnique($companyName);
+				$create = [
+					'name' => $companyName,
+					'slug' => $slug,
+					'lang' => $lang,
+					'status' => 'lead',
+				];
+				if ($workspaceId > 0) {
+					$create['workspaceId'] = $workspaceId;
+				}
+				try {
+					$company = $this->companyService->create($create, 'webhook');
+					$createdNewCompany = true;
+				} catch (\Throwable $e) {
+					$isSlugConflict = $e instanceof ValidationException
+						&& $e->getErrorCode() === Constants::ERR_SLUG_TAKEN;
+					if (!$isSlugConflict && !$this->isUniqueConstraintViolation($e)) {
+						throw $e;
+					}
+					// A concurrent winner may have committed while this request lost the
+					// slug race. Re-read the natural contact identity inside the named
+					// lock instead of turning the retry into a raw 500 or a duplicate.
+					$company = $this->findExistingIntakeCompany($emailOk ? $email : '', $phoneOk ? $phone : '', $workspaceId);
+					if ($company === null) {
+						throw $e;
+					}
+				}
+				if ($createdNewCompany && ($contactName !== '' || $emailOk || $phoneOk)) {
+					$this->personService->create((int)$company->getId(), [
+						'name' => $contactName !== '' ? $contactName : $companyName,
+						'email' => $emailOk ? $email : null,
+						'phone' => $phoneOk ? $phone : null,
+						'isPrimary' => true,
+					], 'webhook');
+				}
+			}
+
+			$duplicateActivity = $this->findDuplicateIntakeActivity((int)$company->getId(), $intakeKey, $now);
+			if ($duplicateActivity !== null) {
+				$openLeadDeal = $this->findOpenLeadDeal($company);
+				if ($openLeadDeal !== null) {
+					DbTransaction::commit($this->db, $ownsTxn);
+					return [
+						'companyId' => (int)$company->getId(),
+						'dealId' => (int)$openLeadDeal->getId(),
+						'slug' => (string)$company->getSlug(),
+						'activityId' => (int)$duplicateActivity->getId(),
+						'duplicate' => true,
+					];
+				}
+			}
+
+			$deal = $this->findOrCreateLeadDeal(
+				$company,
+				$productInterest,
+				$now,
+				LeadSource::normalize((string)($payload['source'] ?? 'website'), false) ?? 'website',
 			);
+
+			// SU-FM-02: Parse v2 intake fields (sourceDetail, referrerHost, companySizeBand, currentTool, consent)
+			$intakeFields = self::parseIntakeFields($payload);
+
+			$activity = new Activity();
+			$activity->setCompanyId((int)$company->getId());
+			$activity->setDealId((int)$deal->getId());
+			// Phone-only inquiries become call tasks; otherwise reply-by-email (§8.9 E3).
+			$activity->setType($emailOk ? 'email' : 'call');
+			$activity->setTitle($this->l10n->t('Reply to inquiry'));
+			$details = $message !== '' ? mb_substr($message, 0, 3500) : null;
+			$details = ($details !== null && $details !== '' ? $details . "\n\n" : '') . 'leadIntakeKey:' . $intakeKey;
+			// SU-FM-02: Append human-readable intake line when ≥1 field present
+			$intakeLine = self::intakeHumanLine($intakeFields);
+			if ($intakeLine !== '') {
+				$details = ($details !== null && $details !== '' ? $details . "\n\n" : '') . $intakeLine;
+				$details = mb_substr($details, 0, 4000);
+			}
+			$activity->setDetails($details);
+			$activity->setDueDate(new \DateTime(DateMath::toUtcMidnight($now)->format('Y-m-d')));
+			$activity->setOrigin('webhook');
+			$activity->setCreatedBy('webhook');
+			$activity->setCreatedAt($now);
+			$activity->setUpdatedAt($now);
+			$this->activityMapper->insert($activity);
+
+			$timelinePayload = [
+				'dealId' => (int)$deal->getId(),
+				'source' => (string)($payload['source'] ?? 'website'),
+			];
+			// SU-FM-02: Merge normalized intake fields into timeline payload
+			foreach ($intakeFields as $key => $value) {
+				if ($value !== null && $value !== '') {
+					$timelinePayload[$key] = $value;
+				}
+			}
+			// SU-FM-10 (lead seam): a fresh company whose other slug spelling
+			// already exists in this workspace is a review hint for a human —
+			// recorded on the timeline, never auto-merged, intake never blocked.
+			if ($createdNewCompany && $workspaceId > 0) {
+				$variants = ImportMatcher::slugVariants($companyName);
+				$timelinePayload['slugVariantsTried'] = $variants;
+				if ($this->companyMapper !== null) {
+					$candidateIds = [];
+					foreach ($variants as $variant) {
+						$existing = $this->companyMapper->findBySlug($variant);
+						if ($existing !== null
+							&& (int)$existing->getId() !== (int)$company->getId()
+							&& (int)($existing->getWorkspaceId() ?? 0) === $workspaceId
+							&& !$existing->isArchived()) {
+							$candidateIds[] = (int)$existing->getId();
+						}
+					}
+					if ($candidateIds !== []) {
+						$timelinePayload['matchReviewCandidateCompanyIds'] = array_values(array_unique($candidateIds));
+					}
+				}
+			}
+			$this->timelineService->append((int)$company->getId(), 'lead.webhook', 'webhook', $timelinePayload);
+			// Commit the durable CRM rows before notification fan-out. Notifications
+			// (especially push) are external effects and must never be emitted for
+			// a transaction that can still roll back.
+			DbTransaction::commit($this->db, $ownsTxn);
+			$ownsTxn = false;
+			$notifyWs = (int)($company->getWorkspaceId() ?? 0);
+			$leadParams = ['slug' => (string)$company->getSlug(), 'name' => (string)$company->getName()];
+			if ($notifyWs > 0) {
+				$this->notificationService->notifyWorkspaceUsers(
+					$notifyWs,
+					Constants::NOTIFY_LEAD,
+					'company',
+					(string)$company->getId(),
+					$leadParams,
+				);
+			}
+
+			return [
+				'companyId' => (int)$company->getId(),
+				'dealId' => (int)$deal->getId(),
+				'slug' => (string)$company->getSlug(),
+				'activityId' => (int)$activity->getId(),
+				'duplicate' => false,
+			];
+		} catch (\Throwable $e) {
+			if (isset($ownsTxn)) {
+				DbTransaction::rollBack($this->db, $ownsTxn);
+			}
+			throw $e;
+		} finally {
+			if ($acquired) {
+				$this->locking->releaseLock($lockKey, ILockingProvider::LOCK_EXCLUSIVE);
+			}
+		}
+	}
+
+	private function acquireLeadLock(string $lockKey): void
+	{
+		for ($attempt = 0; $attempt < 8; $attempt++) {
+			try {
+				$this->locking->acquireLock($lockKey, ILockingProvider::LOCK_EXCLUSIVE);
+				return;
+			} catch (LockedException) {
+				usleep(50_000);
+			}
 		}
 
-		return [
-			'companyId' => (int)$company->getId(),
-			'dealId' => (int)$deal->getId(),
-			'slug' => (string)$company->getSlug(),
+		throw ValidationException::field(
+			Constants::ERR_HOOK_RATE_LIMITED,
+			'rate',
+			$this->l10n->t('Too many requests. Try again later.'),
+		);
+	}
+
+	private function findExistingIntakeCompany(string $email, string $phone, int $workspaceId): ?Company
+	{
+		if ($workspaceId <= 0) {
+			return null;
+		}
+		$matches = $email !== '' ? $this->personMapper->findByEmail($email, $workspaceId) : [];
+		if ($matches === [] && $phone !== '') {
+			$matches = $this->personMapper->findByPhone($phone, $workspaceId);
+		}
+		foreach ($matches as $person) {
+			$company = $this->companyService->get((int)$person->getCompanyId());
+			if (!$company->isArchived()) {
+				return $company;
+			}
+		}
+
+		return null;
+	}
+
+	private function isUniqueConstraintViolation(\Throwable $e): bool
+	{
+		for ($cursor = $e; $cursor !== null; $cursor = $cursor->getPrevious()) {
+			if ($cursor instanceof DbException
+				&& $cursor->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				return true;
+			}
+			if (method_exists($cursor, 'isUniqueConstraintViolation') && $cursor->isUniqueConstraintViolation()) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private function findOpenLeadDeal(Company $company): ?Deal
+	{
+		foreach ($this->dealMapper->findOpenByCompany((int)$company->getId()) as $candidate) {
+			if ((string)$candidate->getStage() === 'lead') {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}
+
+	private function findDuplicateIntakeActivity(int $companyId, string $intakeKey, \DateTimeInterface $now): ?Activity
+	{
+		$marker = 'leadIntakeKey:' . $intakeKey;
+		foreach ($this->activityMapper->search(['companyId' => $companyId, 'createdBy' => 'webhook'], 50) as $activity) {
+			if (!str_contains((string)($activity->getDetails() ?? ''), $marker)) {
+				continue;
+			}
+			$createdAt = $activity->getCreatedAt();
+			if (!$createdAt instanceof \DateTimeInterface) {
+				return $activity;
+			}
+			if (abs($now->getTimestamp() - $createdAt->getTimestamp()) <= 24 * 3600) {
+				return $activity;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * @param array<string,mixed> $payload
+	 */
+	private static function intakeKey(array $payload, int $workspaceId, string $companyName, string $email, string $phone, string $contactName, string $message, string $productInterest): string
+	{
+		$canonical = [
+			'workspaceId' => $workspaceId,
+			'companyName' => self::normaliseIntakeText($companyName),
+			'email' => mb_strtolower(trim($email)),
+			'phone' => self::normalizePhoneForMatch($phone),
+			'contactName' => self::normaliseIntakeText($contactName),
+			'message' => self::normaliseIntakeText($message),
+			'productInterest' => self::normaliseIntakeText($productInterest),
+			'source' => self::normaliseIntakeText((string)($payload['source'] ?? 'website')),
 		];
+		$requestId = trim((string)($payload['requestId'] ?? ''));
+		if ($requestId !== '') {
+			$canonical['requestId'] = $requestId;
+		}
+
+		return substr(hash('sha256', (string)json_encode($canonical)), 0, 32);
+	}
+
+	private static function normaliseIntakeText(string $value): string
+	{
+		return mb_strtolower((string)preg_replace('/\s+/u', ' ', trim($value)));
+	}
+
+	private static function normalizePhoneForMatch(string $phone): string
+	{
+		return trim((string)preg_replace('/[^+0-9]/', '', $phone));
 	}
 
 	private function findOrCreateLeadDeal(

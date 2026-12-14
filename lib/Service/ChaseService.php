@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace OCA\CustomerCheck\Service;
 
 use OCA\CustomerCheck\Constants;
+use OCA\CustomerCheck\Db\Activity;
 use OCA\CustomerCheck\Db\ActivityMapper;
 use OCA\CustomerCheck\Db\AgreementMapper;
 use OCA\CustomerCheck\Db\CompanyMapper;
 use OCA\CustomerCheck\Db\DealMapper;
+use OCA\CustomerCheck\Db\EmailTouch;
 use OCA\CustomerCheck\Db\EmailTouchMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
@@ -246,26 +248,17 @@ class ChaseService
 		}
 
 		$lastTouch = null;
-		try {
-			$touches = $this->emailTouches();
-			if ($touches !== null) {
-				foreach ($touches->findByCompany($companyId, 20) as $touch) {
-					$at = $touch->getOccurredAt();
-					if ($at instanceof \DateTimeInterface && ($lastTouch === null || $at > $lastTouch)) {
-						$lastTouch = $at;
-					}
-				}
+		foreach ($this->readEmailTouches($companyId) as $touch) {
+			$at = $touch->getOccurredAt();
+			if ($at instanceof \DateTimeInterface && ($lastTouch === null || $at > $lastTouch)) {
+				$lastTouch = $at;
 			}
-		} catch (\Throwable) {
 		}
-		try {
-			foreach ($this->activityMapper->search(['companyId' => $companyId, 'doneOnly' => true], 50) as $act) {
-				$at = $act->getDoneAt();
-				if ($at instanceof \DateTimeInterface && ($lastTouch === null || $at > $lastTouch)) {
-					$lastTouch = $at;
-				}
+		foreach ($this->readDoneActivities($companyId) as $act) {
+			$at = $act->getDoneAt();
+			if ($at instanceof \DateTimeInterface && ($lastTouch === null || $at > $lastTouch)) {
+				$lastTouch = $at;
 			}
-		} catch (\Throwable) {
 		}
 
 		return [
@@ -274,6 +267,37 @@ class ChaseService
 			'lastTouchAt' => $lastTouch,
 			'productCode' => $product,
 		];
+	}
+
+	/**
+	 * Read-only enrichment fallback: demo-touch reads may be absent or fail,
+	 * but no write is permitted inside this boundary.
+	 *
+	 * @return list<EmailTouch>
+	 */
+	private function readEmailTouches(int $companyId): array
+	{
+		try {
+			$touches = $this->emailTouches();
+			return $touches === null ? [] : $touches->findByCompany($companyId, 20);
+		} catch (\Throwable) {
+			return [];
+		}
+	}
+
+	/**
+	 * Read-only enrichment fallback: completed activities inform demo staleness;
+	 * mutation attempts must never be added to this best-effort path.
+	 *
+	 * @return list<Activity>
+	 */
+	private function readDoneActivities(int $companyId): array
+	{
+		try {
+			return $this->activityMapper->search(['companyId' => $companyId, 'doneOnly' => true], 50);
+		} catch (\Throwable) {
+			return [];
+		}
 	}
 
 	private function agreements(): ?AgreementMapper

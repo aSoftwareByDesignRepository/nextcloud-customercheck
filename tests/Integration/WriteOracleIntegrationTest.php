@@ -1623,6 +1623,108 @@ final class WriteOracleIntegrationTest extends TestCase
 		}
 	}
 
+	public function testLeadWebhookDoubleSubmitIsIdempotentAndDurable(): void
+	{
+		$token = \OC::$server->get(SettingsService::class)->rotateToken($this->admin, 'lead');
+		$companyName = 'Lead Repeat Co ' . $this->suffix;
+		$email = 'lead-repeat-' . $this->suffix . '@example.test';
+		$payload = [
+			'companyName' => $companyName,
+			'contactName' => 'Repeat Contact',
+			'email' => $email,
+			'message' => 'repeat durability probe ' . $this->suffix,
+			'productInterest' => 'Repeat product ' . $this->suffix,
+			'source' => 'website',
+			'lang' => 'en',
+		];
+		$created = null;
+		try {
+			$service = \OC::$server->get(\OCA\CustomerCheck\Service\LeadWebhookService::class);
+			$first = $service->handle($token, 'oracle-repeat-' . $this->suffix, $payload);
+			$second = $service->handle($token, 'oracle-repeat-' . $this->suffix, $payload);
+			$created = $first;
+
+			self::assertFalse($first['duplicate']);
+			self::assertTrue($second['duplicate']);
+			self::assertSame((int)$first['companyId'], (int)$second['companyId']);
+			self::assertSame((int)$first['dealId'], (int)$second['dealId']);
+			self::assertSame((int)$first['activityId'], (int)$second['activityId']);
+
+			$companyId = (int)$first['companyId'];
+			$company = \OC::$server->get(CompanyService::class)->get($companyId);
+			self::assertSame($companyName, (string)$company->getName(), 'repeated lead intake must keep one durable company');
+			$deal = \OC::$server->get(DealService::class)->get((int)$first['dealId']);
+			self::assertSame($companyId, (int)$deal->getCompanyId(), 'repeated lead intake must keep one durable lead deal');
+			self::assertSame('lead', (string)$deal->getStage());
+
+			$db = \OC::$server->get(IDBConnection::class);
+			$count = static function (string $table, string $whereSql, array $params) use ($db): int {
+				$qb = $db->getQueryBuilder();
+				$qb->select($qb->func()->count('*', 'cnt'))->from($table)->where($qb->createFunction($whereSql));
+				foreach ($params as $index => $value) {
+					$qb->setParameter((string)$index, $value);
+				}
+				$result = $qb->executeQuery();
+				$n = (int)$result->fetchOne();
+				$result->closeCursor();
+				return $n;
+			};
+			self::assertSame(1, $count('crm_person', 'company_id = ? AND email = ?', [$companyId, $email]), 'repeat must not write a second contact');
+			self::assertSame(1, $count('crm_deal', 'company_id = ? AND stage = ?', [$companyId, 'lead']), 'repeat must not write a second lead deal');
+			self::assertSame(1, $count('crm_activity', 'company_id = ? AND created_by = ? AND details LIKE ?', [$companyId, 'webhook', '%leadIntakeKey:%']), 'repeat must not write a second durable reply task');
+			print("\nwrite_oracle.lead_webhook_double_submit.LeadWebhookService_handle.repeat_reread_no_duplicate_rows\n");
+		} finally {
+			if (is_array($created) && (int)($created['companyId'] ?? 0) > 0) {
+				DbCascade::company((int)$created['companyId']);
+			}
+		}
+	}
+
+	public function testLeadWebhookPhoneOnlyDoubleSubmitDedupesByWorkspaceContact(): void
+	{
+		$token = \OC::$server->get(SettingsService::class)->rotateToken($this->admin, 'lead');
+		$phone = '+49 30 555 ' . sprintf('%06d', hexdec(substr($this->suffix, 0, 6)) % 1000000);
+		$payload = [
+			'companyName' => 'Lead Phone Co ' . $this->suffix,
+			'contactName' => 'Phone Repeat Contact',
+			'phone' => $phone,
+			'message' => 'phone repeat durability probe ' . $this->suffix,
+			'source' => 'website',
+			'lang' => 'en',
+		];
+		$created = null;
+		try {
+			$service = \OC::$server->get(\OCA\CustomerCheck\Service\LeadWebhookService::class);
+			$first = $service->handle($token, 'oracle-phone-repeat-' . $this->suffix, $payload);
+			$formattedVariant = $payload;
+			$formattedVariant['phone'] = (string)preg_replace('/[^+0-9]/', '', $phone);
+			$second = $service->handle($token, 'oracle-phone-repeat-' . $this->suffix, $formattedVariant);
+			$created = $first;
+
+			self::assertFalse($first['duplicate']);
+			self::assertTrue($second['duplicate']);
+			self::assertSame((int)$first['companyId'], (int)$second['companyId']);
+			self::assertSame((int)$first['dealId'], (int)$second['dealId']);
+			self::assertSame((int)$first['activityId'], (int)$second['activityId']);
+
+			$db = \OC::$server->get(IDBConnection::class);
+			$qb = $db->getQueryBuilder();
+			$qb->select($qb->func()->count('*', 'cnt'))
+				->from('crm_person')
+				->where($qb->expr()->eq('company_id', $qb->createNamedParameter((int)$first['companyId'])))
+				->andWhere($qb->expr()->eq('phone', $qb->createNamedParameter($phone)));
+			$result = $qb->executeQuery();
+			$personRows = (int)$result->fetchOne();
+			$result->closeCursor();
+			self::assertSame(1, $personRows, 'phone-only repeat must reread the persisted contact instead of duplicating it');
+			print("\nwrite_oracle.lead_webhook_phone_double_submit.LeadWebhookService_handle.phone_contact_reread\n");
+		} finally {
+			if (is_array($created) && (int)($created['companyId'] ?? 0) > 0) {
+				DbCascade::company((int)$created['companyId']);
+			}
+		}
+	}
+
 	public function testCompanyUpdateDestroyAndSuggestSlugWriteOracles(): void
 	{
 		$companies = \OC::$server->get(CompanyService::class);

@@ -120,7 +120,7 @@ class SupportWebhookService
 		}
 
 		// Ticket first (when available) so the activity can carry the id.
-		[$ticketId, $ticketUnavailable] = $this->createTicketIfAvailable(
+		[$ticketId, $ticketUnavailable, $ticketCustomerLinkPending, $tcCustomerId] = $this->createTicketIfAvailable(
 			$company, $contactName, $email, $problem, $apps, $requestId, $now,
 		);
 
@@ -140,6 +140,9 @@ class SupportWebhookService
 		}
 		if ($ticketId !== null) {
 			$detailsLines[] = 'TicketCheck ticket #' . $ticketId;
+		}
+		if ($ticketCustomerLinkPending && $tcCustomerId !== null) {
+			$detailsLines[] = 'TicketCheck customer link #' . $tcCustomerId . ' pending (persist retry required)';
 		}
 		// SU-FM-02: structured intake fields (same parser as the lead hook).
 		$intakeFields = LeadWebhookService::parseIntakeFields($payload);
@@ -171,6 +174,10 @@ class SupportWebhookService
 		if ($ticketUnavailable) {
 			$timelinePayload['ticketCreateUnavailable'] = true;
 		}
+		if ($ticketCustomerLinkPending) {
+			$timelinePayload['ticketCustomerLinkPending'] = true;
+			$timelinePayload['tcCustomerId'] = $tcCustomerId;
+		}
 		// SU-FM-02: normalized intake fields ride the timeline (additive keys).
 		foreach ($intakeFields as $key => $value) {
 			if ($value !== null && $value !== '') {
@@ -184,6 +191,8 @@ class SupportWebhookService
 			'activityId' => (int)$activity->getId(),
 			'ticketId' => $ticketId,
 			'ticketCreateUnavailable' => $ticketUnavailable,
+			'ticketCustomerLinkPending' => $ticketCustomerLinkPending,
+			'tcCustomerId' => $tcCustomerId,
 			'duplicate' => false,
 		];
 	}
@@ -266,11 +275,11 @@ class SupportWebhookService
 	): array {
 		$actorUid = $this->settings->supportTicketActor();
 		if ($actorUid === '') {
-			return [null, true];
+			return [null, true, false, null];
 		}
 		$facade = $this->resolveTicketFacade();
 		if ($facade === null) {
-			return [null, true];
+			return [null, true, false, null];
 		}
 
 		$headline = mb_substr(str_replace(["\r", "\n"], ' ', $problem), 0, 80);
@@ -294,27 +303,39 @@ class SupportWebhookService
 			$result = $facade->createTicket($request);
 		} catch (\Throwable $e) {
 			$this->logger?->error('Support ticket create threw: ' . get_class($e));
-			return [null, true];
+			return [null, true, false, null];
 		}
 		if (!$result->ok) {
 			$this->logger?->warning('Support ticket create refused', ['code' => (string)($result->code ?? '')]);
-			return [null, true];
+			return [null, true, false, null];
 		}
 
 		$ticketId = (int)($result->data['ticketId'] ?? 0);
 		$tcCustomerId = (int)($result->data['tcCustomerId'] ?? 0);
-		// Best-effort link persistence — a lost race here must not fail intake.
+		$retry = false;
 		if ($tcCustomerId > 0 && (int)($company->getTcCustomerId() ?? 0) !== $tcCustomerId) {
 			try {
 				$this->companyService->update((int)$company->getId(), [
 					'tcCustomerId' => $tcCustomerId,
 				], $actorUid, $company->getUpdatedAt());
+				$persisted = $this->companyService->get((int)$company->getId());
+				if ((int)($persisted->getTcCustomerId() ?? 0) !== $tcCustomerId) {
+					throw new \RuntimeException('TicketCheck customer link was not durable on reread');
+				}
 			} catch (\Throwable $e) {
+				// Do not pretend the write happened: the durable intake activity,
+				// timeline event, and API result carry this pending-link state.
+				$retry = true;
 				$this->logger?->warning('Support ticket customer link persist failed: ' . get_class($e));
 			}
 		}
 
-		return [$ticketId > 0 ? $ticketId : null, $ticketId <= 0];
+		return [
+			$ticketId > 0 ? $ticketId : null,
+			$ticketId <= 0,
+			$retry,
+			$tcCustomerId > 0 ? $tcCustomerId : null,
+		];
 	}
 
 	/** Feature-detect the TC write facade v2 (class + version + method). */
