@@ -243,6 +243,11 @@ describe('CSS design-token compliance (no hardcoded colors)', () => {
     expect(offenders, `Sub-44px rem/em min-size on interactive controls:\n${offenders.join('\n')}`).toEqual([]);
   });
 
+  it('regression: attention-chip links pin both hit-target axes', () => {
+    const app = stripComments(readFileSync(join(cssRoot, 'app.css'), 'utf8'));
+    expect(app).toMatch(/\.crm-attention-chip__link\s*\{[^}]*min-height:\s*44px[^}]*min-width:\s*44px/s);
+  });
+
   it('regression: crm-review-sort + sales-compose cc-toggle keep >=44px floors', () => {
     const app = stripComments(readFileSync(join(cssRoot, 'app.css'), 'utf8'));
     expect(app).toMatch(/\.crm-review-sort\s*\{[^}]*min-height:\s*var\(--crm-touch/);

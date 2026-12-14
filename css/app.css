@@ -8067,6 +8067,7 @@ dialog.crm-native-dialog label.crm-check {
 	color: var(--crm-text);
 	background: var(--color-background-hover, var(--crm-bg-card));
 	min-height: 44px;
+	min-width: 44px;
 }
 #app-content.crm-app .crm-attention-chip__link:hover,
 #app-content.crm-app .crm-attention-chip__link:focus-visible {

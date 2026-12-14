@@ -126,6 +126,17 @@ final class SettingsPagesContractTest extends TestCase
 		self::assertStringContainsString("'appSettingsSections'", $shell);
 	}
 
+	public function testConnectedAppsTableUsesResponsiveCardMapping(): void
+	{
+		$template = self::read('templates/settings/connected-apps.php');
+		self::assertStringContainsString(
+			'<table class="table table--hover crm-table--responsive">',
+			$template,
+		);
+		self::assertStringContainsString("data-label=\"<?php p(\$l->t('App')); ?>\"", $template);
+		self::assertStringContainsString("data-label=\"<?php p(\$l->t('Status')); ?>\"", $template);
+	}
+
 	public function testPromisesRollCallApiRouteRegistered(): void
 	{
 		$route = self::routeByName('persona_api#promisesRollCall');

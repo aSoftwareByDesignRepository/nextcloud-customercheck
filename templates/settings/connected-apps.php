@@ -40,7 +40,7 @@ foreach ($rows as $r) { if (!empty($r['usable'])) { $anyLive = true; break; } }
 			<p class="crm-muted"><?php p($l->t('No other Check apps installed. When you add more, they show up here automatically.')); ?></p>
 		<?php endif; ?>
 		<div class="table-container crm-table--responsive" role="region" tabindex="0" aria-label="<?php p($l->t('Connected apps')); ?>">
-			<table class="table table--hover">
+			<table class="table table--hover crm-table--responsive">
 				<thead>
 					<tr>
 						<th scope="col"><?php p($l->t('App')); ?></th>
