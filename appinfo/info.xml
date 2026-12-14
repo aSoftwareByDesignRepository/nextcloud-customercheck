@@ -6,8 +6,8 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>customercheck</id>
 	<name>CustomerCheck</name>
-	<summary>Maintain one shared customer book in Nextcloud with Today, Pulse and Brief, Company 360, chase and coaching</summary>
-	<summary lang="de">Führen Sie ein gemeinsames Kundenbuch in Nextcloud – mit Today, Pulse und Brief, 360°-Übersicht, Nachverfolgung und Coaching</summary>
+	<summary>CRM for Nextcloud: one shared customer book with Today, Pulse and Brief, Company 360, chase and coaching</summary>
+	<summary lang="de">CRM für Nextcloud: ein gemeinsames Kundenbuch mit Today, Pulse und Brief, 360°-Übersicht, Nachverfolgung und Coaching</summary>
 	<summary lang="fr">Maintenez un seul carnet clients partagé dans Nextcloud avec Today, Pulse et Brief, Company 360, relances et coaching</summary>
 	<summary lang="es">Mantenga un único libro de clientes compartido en Nextcloud con Today, Pulse y Brief, Company 360, seguimiento y coaching.</summary>
 	<summary lang="da">Vedligehold én delt kundebog i Nextcloud med Today, Pulse og Brief, Company 360, opfølgning og coaching.</summary>
@@ -42,7 +42,7 @@ Stay deliberately focused: keep numbers in ProjectCheck, invoices in the invoici
 - **Log Check Partner hours**: record a 15-minute quota log with an 80% alert
 - **Work accessibly in two languages**: meet WCAG 2.1 AA, with a responsive layout from 320 px, in English and German
 
-Use the web app free of charge — no licence fee (AGPL). Mobile/terminal app seats never gate the web app.
+Use the web app free of charge, with no licence fee (AGPL). Mobile/terminal app seats never gate the web app.
 
 ## Clear limits
 
@@ -57,7 +57,7 @@ Use the web app free of charge — no licence fee (AGPL). Mobile/terminal app se
 	<description lang="de"><![CDATA[
 # CustomerCheck: das Kundenbuch, das Ihr Team wirklich öffnet
 
-Führen Sie ein gemeinsames Kundenbuch für Ihr ganzes Team in Ihrer eigenen Nextcloud: Sehen Sie, wer aktiv ist, welcher nächste Schritt ansteht und welche Verlängerungen anstehen – verbunden mit den Check-Apps und der Groupware, die Sie bereits betreiben, statt mit einem zweiten SaaS-Dienst.
+Führen Sie ein gemeinsames Kundenbuch für Ihr ganzes Team in Ihrer eigenen Nextcloud. Sehen Sie, wer aktiv ist, welcher nächste Schritt ansteht und welche Verlängerungen bevorstehen. CustomerCheck verbindet diese Daten mit den Check-Apps und der Groupware, die Sie bereits betreiben, statt mit einem zweiten SaaS-Dienst.
 
 Bewusst fokussiert: Zahlen bleiben in ProjectCheck, Rechnungen in der Rechnungs-App und Tickets in TicketCheck. CustomerCheck macht aus denselben Daten einen Arbeitsbereich für die Kundenarbeit.
 
@@ -109,7 +109,7 @@ Restez délibérément concentré : gardez les chiffres dans ProjectCheck, les f
 - **Consignez les heures Check Partner** : enregistrez un journal de quota de 15 minutes avec une alerte à 80 %
 - **Travaillez de manière accessible en deux langues** : visez WCAG 2.1 AA, avec une mise en page responsive dès 320 px, en anglais et en allemand
 
-Utilisez l’application web gratuitement — sans frais de licence (AGPL). Les sièges d’application mobile/terminal ne verrouillent jamais l’application web.
+Utilisez l’application web gratuitement, sans frais de licence (AGPL). Les sièges d’application mobile/terminal ne verrouillent jamais l’application web.
 
 ## Limites claires
 
@@ -143,7 +143,7 @@ Manténgase deliberadamente concentrado: conserve las cifras en ProjectCheck, la
 - **Registre horas de Check Partner**: registre un cupo de 15 minutos con alerta al 80 %
 - **Trabaje con accesibilidad en dos idiomas**: alcance WCAG 2.1 AA, con diseño adaptable desde 320 px, en inglés y alemán
 
-Utilice la aplicación web sin coste — sin canon de licencia (AGPL). Los puestos de las aplicaciones móviles y de terminal nunca bloquean la aplicación web.
+Utilice la aplicación web sin coste y sin canon de licencia (AGPL). Los puestos de las aplicaciones móviles y de terminal nunca bloquean la aplicación web.
 
 ## Límites claros
 
@@ -177,7 +177,7 @@ Arbejd bevidst fokuseret: hold tal i ProjectCheck, fakturaer i faktureringsappen
 - **Logfør Check Partner-timer**: registrér en kvotelog på 15 minutter med en advarsel ved 80 %
 - **Arbejd tilgængeligt på to sprog**: opfyld WCAG 2.1 AA med et responsivt layout fra 320 px på engelsk og tysk
 
-Brug webappen gratis — ingen licensafgift (AGPL). Licenspladser til mobil- og terminalapps blokerer aldrig webappen.
+Brug webappen gratis uden licensafgift (AGPL). Licenspladser til mobil- og terminalapps blokerer aldrig webappen.
 
 ## Klare grænser
 
@@ -211,7 +211,7 @@ Houd u bewust gefocust: bewaar cijfers in ProjectCheck, facturen in de factuurap
 - **Log uren voor Check Partners**: leg een quotumlog van 15 minuten vast met een waarschuwing bij 80%
 - **Werk toegankelijk in twee talen**: voldoe aan WCAG 2.1 AA, met een responsieve lay-out vanaf 320 px, in het Engels en Duits
 
-Gebruik de webapp gratis — geen licentiekosten (AGPL). Licenties per seat voor mobiele en terminal-apps blokkeren de webapp nooit.
+Gebruik de webapp gratis zonder licentiekosten (AGPL). Licenties per seat voor mobiele en terminal-apps blokkeren de webapp nooit.
 
 ## Duidelijke grenzen
 
@@ -245,7 +245,7 @@ Resti deliberatamente focalizzato: conservi i numeri in ProjectCheck, le fatture
 - **Registri le ore Check Partner**: registri un log di quota da 15 minuti con avviso all’80%
 - **Lavori in modo accessibile in due lingue**: raggiunga la WCAG 2.1 AA, con layout responsive da 320 px, in inglese e tedesco
 
-Utilizzi l’app web gratuitamente — nessuna quota di licenza (AGPL). I posti per le app mobili/terminali non bloccano mai l’app web.
+Utilizzi l’app web gratuitamente senza quota di licenza (AGPL). I posti per le app mobili/terminali non bloccano mai l’app web.
 
 ## Limiti chiari
 
@@ -279,7 +279,7 @@ Zakres jest celowo ograniczony: liczby proszę przechowywać w ProjectCheck, fak
 - **Rejestrowanie godzin Check Partner**: rejestrowanie limitu w blokach 15-minutowych z ostrzeżeniem przy 80%
 - **Dostępna praca w dwóch językach**: spełnianie WCAG 2.1 AA, z responsywnym układem od szerokości 320 px, w języku angielskim i niemieckim
 
-Proszę korzystać z aplikacji webowej bezpłatnie — bez opłaty licencyjnej (AGPL). Miejsca licencyjne aplikacji mobilnych i terminalowych nigdy nie blokują aplikacji webowej.
+Proszę korzystać z aplikacji webowej bezpłatnie, bez opłaty licencyjnej (AGPL). Miejsca licencyjne aplikacji mobilnych i terminalowych nigdy nie blokują aplikacji webowej.
 
 ## Jasne ograniczenia
 
@@ -313,7 +313,7 @@ Håll er medvetet fokuserade: behåll siffror i ProjectCheck, fakturor i fakture
 - **Logga Check Partner-timmar**: registrera en logg med 15 minuters kvot med en varning vid 80 %
 - **Arbeta tillgängligt på två språk**: uppfyll WCAG 2.1 AA, med responsiv layout från 320 px, på engelska och tyska
 
-Använd webbappen gratis — ingen licensavgift (AGPL). Mobil- och terminalappsplatser spärrar aldrig webbappen.
+Använd webbappen gratis utan licensavgift (AGPL). Mobil- och terminalappsplatser spärrar aldrig webbappen.
 
 ## Tydliga gränser
 
@@ -347,7 +347,7 @@ Hold fokus bevisst: oppbevar tall i ProjectCheck, fakturaer i faktureringsappen 
 - **Loggfør Check Partner-timer**: registrer en logg for 15-minutterskvoten med en 80 %-advarsel
 - **Arbeid tilgjengelig på to språk**: oppfyll WCAG 2.1 AA, med responsivt oppsett fra 320 px, på engelsk og tysk
 
-Bruk nettappen gratis — ingen lisensavgift (AGPL). Setelisenser for mobil-/terminalapper sperrer aldri nettappen.
+Bruk nettappen gratis uten lisensavgift (AGPL). Setelisenser for mobil-/terminalapper sperrer aldri nettappen.
 
 ## Klare grenser
 
@@ -381,7 +381,7 @@ Mantenham-se deliberadamente focados: mantenham os números no ProjectCheck, as 
 - **Registem horas Check Partner**: registem um registo de quota de 15 minutos com alerta aos 80%
 - **Trabalhem de forma acessível em dois idiomas**: cumpram WCAG 2.1 AA, com um layout responsivo a partir de 320 px, em inglês e alemão
 
-Utilizem a aplicação web gratuitamente — sem taxa de licença (AGPL). Os lugares das aplicações móveis e de terminal nunca bloqueiam a aplicação web.
+Utilizem a aplicação web gratuitamente, sem taxa de licença (AGPL). Os lugares das aplicações móveis e de terminal nunca bloqueiam a aplicação web.
 
 ## Limites claros
 
@@ -400,7 +400,7 @@ Utilizem a aplicação web gratuitamente — sem taxa de licença (AGPL). Os lug
 
 Ведите одну общую книгу клиентов для всей вашей команды в вашем собственном Nextcloud и смотрите, кто активен, что требует следующего шага и какие продления приближаются, объединяя данные с приложениями Check и Groupware, которые вы уже используете, вместо второго SaaS.
 
-Сознательно сохраняйте фокус: цифры оставляйте в ProjectCheck, счета — в приложении для счетов, а обращения — в TicketCheck, и используйте CustomerCheck, чтобы превратить те же данные в рабочее место, ориентированное на клиента.
+Сознательно сохраняйте фокус: цифры оставляйте в ProjectCheck, счета храните в приложении для счетов, а обращения ведите в TicketCheck; используйте CustomerCheck, чтобы превратить те же данные в рабочее место, ориентированное на клиента.
 
 ## Основные возможности
 
@@ -416,11 +416,11 @@ Utilizem a aplicação web gratuitamente — sem taxa de licença (AGPL). Os lug
 - **Учитывайте часы партнёра Check Partner**: ведите журнал квоты с шагом 15 минут с оповещением при 80%
 - **Работайте доступно на двух языках**: соответствуйте WCAG 2.1 AA при адаптивной вёрстке от 320 px на английском и немецком языках
 
-Используйте веб-приложение бесплатно — без лицензионного сбора (AGPL). Лицензионные места на мобильные и терминальные приложения никогда не блокируют веб-приложение.
+Используйте веб-приложение бесплатно: лицензионный сбор (AGPL) не взимается. Лицензионные места на мобильные и терминальные приложения никогда не блокируют веб-приложение.
 
 ## Чёткие границы
 
-- CustomerCheck — это слой отношений с клиентами. Журналы, счета и обращения остаются в своих приложениях.
+- CustomerCheck представляет собой слой отношений с клиентами. Журналы, счета и обращения остаются в своих приложениях.
 - Заявленные базы данных: MySQL и PostgreSQL.
 
 ## Требования
@@ -432,7 +432,7 @@ Utilizem a aplicação web gratuitamente — sem taxa de licença (AGPL). Os lug
 	<description lang="tr"><![CDATA[
 # Tutun Nextcloud'unuzda ekibinizin tamamı için tek paylaşılan müşteri defterini
 
-Kendi Nextcloud'unuzda ekibinizin tamamı için tek paylaşılan müşteri defteri tutun ve kimin aktif olduğunu, neyin sonraki adımı gerektirdiğini ve hangi yenilemelerin yaklaştığını görün; bunu, zaten çalıştırdığınız Check uygulamaları ve Groupware ile birleştirin — ikinci bir SaaS yerine.
+Kendi Nextcloud'unuzda ekibinizin tamamı için tek paylaşılan müşteri defteri tutun ve kimin aktif olduğunu, neyin sonraki adımı gerektirdiğini ve hangi yenilemelerin yaklaştığını görün. Bunu ikinci bir SaaS yerine, zaten çalıştırdığınız Check uygulamaları ve Groupware ile birleştirin.
 
 Bilinçli biçimde odaklı kalın: rakamları ProjectCheck'te, faturaları faturalama uygulamasında ve talepleri TicketCheck'te tutun ve aynı verileri müşteri odaklı bir çalışma alanına dönüştürmek için CustomerCheck'i kullanın.
 
@@ -450,7 +450,7 @@ Bilinçli biçimde odaklı kalın: rakamları ProjectCheck'te, faturaları fatur
 - **Check Partner saatlerinizi kaydedin**: %80 uyarısıyla 15 dakikalık kota kaydı tutun
 - **İki dilde erişilebilir çalışın**: WCAG 2.1 AA'yı karşılayın; 320 px'den itibaren duyarlı düzenle, İngilizce ve Almanca dillerinde
 
-Web uygulamasını ücretsiz kullanın — lisans ücreti yok (AGPL). Mobil ve terminal uygulamalarının lisans koltukları web uygulamasını asla engellemez.
+Web uygulamasını ücretsiz kullanın; lisans ücreti yoktur (AGPL). Mobil ve terminal uygulamalarının lisans koltukları web uygulamasını asla engellemez.
 
 ## Net sınırlar
 
@@ -484,7 +484,7 @@ Web uygulamasını ücretsiz kullanın — lisans ücreti yok (AGPL). Mobil ve t
 - **记录 Check Partner 工时**：记录以 15 分钟为单位的配额日志，并在达到 80% 时发出警报
 - **以两种语言无障碍地开展工作**：达到 WCAG 2.1 AA 标准，采用从 320 px 起的响应式布局，并支持英语和德语界面
 
-免费使用网页应用 — 无许可证费（AGPL）。移动和终端应用的许可席位从不限制网页应用的使用。
+免费使用网页应用，无需支付许可证费（AGPL）。移动和终端应用的许可席位从不限制网页应用的使用。
 
 ## 明确边界
 
@@ -518,7 +518,7 @@ Web uygulamasını ücretsiz kullanın — lisans ücreti yok (AGPL). Mobil ve t
 - **記錄 Check Partner 工時**：記錄 15 分鐘額度日誌，80% 時警示
 - **以兩種語言無障礙地工作**：符合 WCAG 2.1 AA，自 320 px 起響應式版面，提供英文與德文
 
-使用網頁應用程式免費 — 無授權費（AGPL）。移動與終端應用授權席位絕不會限制網頁應用程式。
+免費使用網頁應用程式，無需支付授權費（AGPL）。移動與終端應用授權席位絕不會限制網頁應用程式。
 
 ## 明確邊界
 
