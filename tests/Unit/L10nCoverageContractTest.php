@@ -23,6 +23,25 @@ final class L10nCoverageContractTest extends TestCase
 	/** @var list<string> Regional variants generated from base catalogs by scripts/sync-l10n-variants.php. */
 	private const VARIANT_LOCALES = ['de_DE', 'es_EC', 'es_MX'];
 
+	private const PLURAL_FORMS = [
+		'en' => 'nplurals=2; plural=(n != 1);',
+		'de' => 'nplurals=2; plural=(n != 1);',
+		'da' => 'nplurals=2; plural=(n != 1);',
+		'nb' => 'nplurals=2; plural=(n != 1);',
+		'es' => 'nplurals=2; plural=(n != 1);',
+		'it' => 'nplurals=2; plural=(n != 1);',
+		'nl' => 'nplurals=2; plural=(n != 1);',
+		'sv' => 'nplurals=2; plural=(n != 1);',
+		'fr' => 'nplurals=2; plural=(n > 1);',
+		'pt_BR' => 'nplurals=2; plural=(n > 1);',
+		'pt' => 'nplurals=2; plural=(n != 1);',
+		'pl' => 'nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);',
+		'ru' => 'nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);',
+		'zh_CN' => 'nplurals=1; plural=0;',
+		'zh_TW' => 'nplurals=1; plural=0;',
+		'tr' => 'nplurals=1; plural=0;',
+	];
+
 	/** Product/brand names that stay identical in German by convention. */
 	private const IDENTITY_DE_ALLOW = [
 		'Nextcloud Mail' => true,
@@ -182,6 +201,21 @@ final class L10nCoverageContractTest extends TestCase
 			$shipped,
 			'l10n/*.json must match LOCALES+VARIANT_LOCALES exactly (no unrostered ship, no phantom roster entry)'
 		);
+	}
+
+	public function testEveryShippedCatalogHasCanonicalPluralFormMetadata(): void
+	{
+		foreach (array_merge(self::LOCALES, self::VARIANT_LOCALES) as $lang) {
+			$base = preg_split('/[_@]/', $lang)[0];
+			$expected = self::PLURAL_FORMS[$lang] ?? self::PLURAL_FORMS[$base] ?? null;
+			$this->assertNotNull($expected, 'Missing plural-form roster entry for ' . $lang);
+			$catalog = $this->loadJson($lang);
+			$this->assertSame(
+				$expected,
+				$catalog['pluralForm'] ?? null,
+				$lang . '.json must carry the locale-canonical CLDR pluralForm metadata'
+			);
+		}
 	}
 
 	public function testAllLocalesHaveIdenticalTranslationKeys(): void

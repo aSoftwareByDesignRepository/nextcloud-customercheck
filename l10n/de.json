@@ -3452,5 +3452,6 @@
 		"Renew licence key: %1$s": "Licenzschlüssel erneuern: %1$s",
 		"Renew licence key — LicenseOps unavailable on this instance": "Licenzschlüssel erneuern — LicenseOps auf dieser Instanz nicht verfügbar",
 		"Create invoice draft: %1$s": "Rechnungsentwurf erstellen: %1$s"
-	}
+	},
+	"pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -3452,5 +3452,6 @@
 		"Renew licence key: %1$s": "Renew licence key: %1$s",
 		"Renew licence key — LicenseOps unavailable on this instance": "Renew licence key — LicenseOps unavailable on this instance",
 		"Create invoice draft: %1$s": "Create invoice draft: %1$s"
-	}
+	},
+	"pluralForm": "nplurals=2; plural=(n != 1);"
 }
