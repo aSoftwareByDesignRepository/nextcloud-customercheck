@@ -145,6 +145,16 @@ final class L10nCoverageContractTest extends TestCase
 					$found[] = stripcslashes($lit);
 				}
 			}
+			if (preg_match_all("/(?<![\\w.])tr\\(\\s*[^,\\n]+,\\s*'((?:\\\\'|[^'])*)'\\s*,/", $src, $m)) {
+				foreach ($m[1] as $lit) {
+					$found[] = stripcslashes($lit);
+				}
+			}
+			if (preg_match_all('/(?<![\\w.])tr\\(\\s*[^,\\n]+,\\s*"((?:\\\\"|[^"])*)"\\s*,/', $src, $m)) {
+				foreach ($m[1] as $lit) {
+					$found[] = stripcslashes($lit);
+				}
+			}
 			// Bare n('singular', 'plural', count) — sync-l10n-from-literals.php
 			// emits the combined _sg_::_pl_ catalog key for JS plural pairs.
 			if (preg_match_all("/(?<![\\w.])n\\(\\s*'((?:\\\\'|[^'])*)'\\s*,\\s*'((?:\\\\'|[^'])*)'\\s*,/", $src, $m)) {

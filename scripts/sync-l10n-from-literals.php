@@ -91,6 +91,16 @@ function extractJs(string $root): array
 				$found[] = stripcslashes($lit);
 			}
 		}
+		if (preg_match_all("/(?<![\\w.])tr\\(\\s*[^,\\n]+,\\s*'((?:\\\\'|[^'])*)'\\s*,/", $src, $m)) {
+			foreach ($m[1] as $lit) {
+				$found[] = stripcslashes($lit);
+			}
+		}
+		if (preg_match_all('/(?<![\\w.])tr\\(\\s*[^,\\n]+,\\s*"((?:\\\\"|[^"])*)"\\s*,/', $src, $m)) {
+			foreach ($m[1] as $lit) {
+				$found[] = stripcslashes($lit);
+			}
+		}
 		// Dynamic-map pass: bare-string values inside lookup maps whose
 		// subscripted result is rendered through t() — e.g. js/transfer.js
 		// `const phase = PHASES[job.phase]` then `t(phase)` — invisible to the

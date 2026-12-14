@@ -206,7 +206,7 @@ $renderTodayTable = static function (array $items, bool $allowDone) use ($l, $ur
 									<?php foreach ($chipItems as $ait): ?>
 										<?php
 										$aLabelKey = (string)($ait['labelKey'] ?? '');
-										$aLabel = $attentionLabels[$aLabelKey] ?? $l->t($aLabelKey !== '' ? $aLabelKey : 'Review items');
+										$aLabel = $attentionLabels[$aLabelKey] ?? $l->t('Review items');
 										$aCount = max(0, (int)($ait['count'] ?? 0));
 										$aUrl = (string)($ait['url'] ?? '');
 										?>

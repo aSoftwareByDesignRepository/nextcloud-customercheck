@@ -187,7 +187,12 @@ class PaymentChaseService
 	{
 		$amount = DealFulfilmentService::formatAmount($cents);
 		$body = $this->toneLine($step)
-			. "\n" . $this->l10n->t('Overdue: %1$s across %2$d invoice(s).', [$amount, $invoices]);
+			. "\n" . $this->l10n->n(
+				'Overdue: %1$s across %2$d invoice.',
+				'Overdue: %1$s across %2$d invoices.',
+				$invoices,
+				[$amount, $invoices]
+			);
 		$composeUrl = $this->facades->mailComposeUrl('', $this->l10n->t('Payment reminder'), $body);
 
 		$lines = [

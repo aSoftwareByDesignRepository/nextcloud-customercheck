@@ -102,6 +102,10 @@ final class PaymentChaseServiceTest extends TestCase
 			}
 			return (string)$s;
 		});
+		$l10n->method('n')->willReturnCallback(static function ($singular, $plural, $count, $params = []) {
+			$text = $count === 1 ? $singular : $plural;
+			return is_array($params) && $params !== [] ? vsprintf((string)$text, $params) : (string)$text;
+		});
 
 		return new PaymentChaseService($money, $activities, $agreements, $deals, $items, $companies, $facades, $urls, $time, $l10n);
 	}
@@ -128,6 +132,8 @@ final class PaymentChaseServiceTest extends TestCase
 		$draft = $this->insertedActivities[0];
 		self::assertStringContainsString('[payment-reminder-draft step 3/3]', (string)$draft->getDetails());
 		self::assertStringContainsString('Final reminder', (string)$draft->getDetails());
+		self::assertStringContainsString('Overdue: €750,00 across 2 invoices.', (string)$draft->getDetails());
+		self::assertStringNotContainsString('invoice(s)', (string)$draft->getDetails());
 		self::assertStringContainsString('Prepare in Mail:', (string)$draft->getDetails());
 		self::assertStringContainsString('step 3 of 3', (string)$draft->getTitle());
 	}
