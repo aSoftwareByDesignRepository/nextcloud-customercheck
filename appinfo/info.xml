@@ -7,42 +7,42 @@
 	<id>customercheck</id>
 	<name>CustomerCheck</name>
 	<summary>CRM for Nextcloud: one shared customer book with Today, Pulse and Brief, Company 360, chase and coaching</summary>
-	<summary lang="de">CRM für Nextcloud: ein gemeinsames Kundenbuch mit Today, Pulse und Brief, 360°-Übersicht, Nachverfolgung und Coaching</summary>
-	<summary lang="fr">Maintenez un seul carnet clients partagé dans Nextcloud avec Today, Pulse et Brief, Company 360, relances et coaching</summary>
-	<summary lang="es">Mantenga un único libro de clientes compartido en Nextcloud con Today, Pulse y Brief, Company 360, seguimiento y coaching.</summary>
-	<summary lang="da">Vedligehold én delt kundebog i Nextcloud med Today, Pulse og Brief, Company 360, opfølgning og coaching.</summary>
-	<summary lang="nl">Onderhoud één gedeeld klantenboek in uw Nextcloud, met Today, Pulse en Brief, Company 360, opvolging en coaching</summary>
-	<summary lang="it">Gestisca un unico registro clienti condiviso in Nextcloud con Today, Pulse e Brief, Company 360, solleciti e coaching.</summary>
-	<summary lang="pl">Proszę prowadzić jedną wspólną księgę klientów w Nextcloud z Today, Pulse i Brief, Company 360, działaniami następczymi i coachingiem.</summary>
-	<summary lang="sv">Underhåll en delad kundbok i er Nextcloud med Today, Pulse och Brief, Company 360, affärsuppföljning och coaching.</summary>
-	<summary lang="nb">Hold én delt kundebok i deres Nextcloud med Today, Pulse og Brief, Company 360, oppfølging og coaching</summary>
-	<summary lang="pt">Mantenham um livro de clientes partilhado no Nextcloud com Today, Pulse e Brief, Company 360, acompanhamento e coaching.</summary>
-	<summary lang="ru">Ведите одну общую книгу клиентов в Nextcloud с Today, Pulse и Brief, Company 360, дожимом сделок и наставничеством.</summary>
-	<summary lang="tr">Tutun ekibinizin tamamı için tek paylaşılan müşteri defterini Nextcloud'unuzda; Today, Pulse ve Brief, Company 360, takip ve koçlukla birlikte kullanın.</summary>
+	<summary lang="de">CRM für deine Nextcloud mit Heute-Ansicht, 360-Grad-Übersicht, Nachfass-Abläufen und Coaching</summary>
+	<summary lang="fr">Un seul carnet clients partagé dans Nextcloud : Aujourd’hui, Pulse, Brief, Company 360, relances et coaching pour ton équipe.</summary>
+	<summary lang="es">Mantén un único libro de clientes compartido en Nextcloud con Hoy, Pulso y Brief, Empresa 360, seguimiento y acompañamiento.</summary>
+	<summary lang="da">CRM til din Nextcloud med I dag visning, 360 graders oversigt, opfølgningsforløb og coaching</summary>
+	<summary lang="nl">CRM voor je Nextcloud met de weergave Vandaag, een 360-gradenoverzicht, opvolgingsstromen en coaching.</summary>
+	<summary lang="it">Il registro clienti condiviso in Nextcloud: Oggi, rinnovi, trattative e prossimi passi in un unico posto.</summary>
+	<summary lang="pl">CRM w Nextcloud: jedna wspólna księga klientów z widokami Dziś, Pulse i Brief, Company 360 oraz obsługą działań następnych i coachingu.</summary>
+	<summary lang="sv">För en delad kundbok i din Nextcloud, med I dag, Puls och Brief, Company 360, affärsuppföljning och coaching.</summary>
+	<summary lang="nb">Hold én delt kundebok i din Nextcloud, med Today, Pulse og Brief, Company 360, oppfølging og coaching.</summary>
+	<summary lang="pt">Mantém um livro de clientes partilhado no Nextcloud com Today, Pulse e Brief, Company 360, acompanhamento e coaching.</summary>
+	<summary lang="ru">CRM для Nextcloud: одна общая книга клиентов с «Сегодня», «Пульсом» и «Краткой сводкой», Company 360, дожимом и коучингом</summary>
+	<summary lang="tr">Nextcloud'unda tek paylaşılan müşteri defteri: Bugün, Pulse ve Brief, Company 360, takipler ve koçluk</summary>
 	<summary lang="zh-hans">在 Nextcloud 中维护一本共享客户册，并通过 Today、Pulse 与 Brief、Company 360、跟进与辅导开展客户工作</summary>
-	<summary lang="zh-hant">在 Nextcloud 中以今日、Pulse 與 Brief、公司 360、追蹤與輔導維護一本共享客戶帳冊</summary>
+	<summary lang="zh-hant">在你的 Nextcloud 維護一本共享客戶帳冊，包含今日事項、公司全貌、跟進與輔導。</summary>
 	<description><![CDATA[
 # Keep one shared customer book for your whole team in Nextcloud
 
-Keep one shared customer book for your whole team on your own Nextcloud, and see who is active, what needs a next step, and which renewals are coming, joined with the Check apps and Groupware you already run instead of a second SaaS.
+Keep one shared customer book for your whole team on your own Nextcloud server. See who is active, what needs a next step, and which renewals are coming. CustomerCheck joins the Check apps and Groupware you already run. You do not need a second SaaS service for the customer book.
 
-Stay deliberately focused: keep numbers in ProjectCheck, invoices in the invoicing app, and tickets in TicketCheck, and use CustomerCheck to turn the same data into a customer-facing workspace.
+Stay focused on the customer book. Keep numbers in ProjectCheck, invoices in the invoicing app, and tickets in TicketCheck. Use CustomerCheck to turn the same data into a customer-facing workspace.
 
 ## Highlights
 
-- **Act on Today, Pulse and Brief**: see what to act on now, how the book is doing, and each person's owned commitments for the week
-- **Review Company 360**: answer the ten command questions per account, pulling live from sibling apps and showing honestly what is missing
+- **Act on Today, Pulse and Brief**: see what to act on now, how the book is performing, and each person's owned commitments for the week
+- **Review Company 360**: answer the ten standard questions per account, pulling live data from sibling apps and showing honestly what is missing
 - **Chase deals and manage your pipeline**: track next actions, quote age, sequences, loss reasons and forecast labels
-- **Stop renewals slipping**: send exactly-once reminders at 60/30/7/0/+7 days, plus an ICS feed for your calendar
+- **Stop renewals slipping**: send reminders at 60, 30, 7, 0 and +7 days, with each reminder sent exactly once, plus an ICS feed for your calendar
 - **Cover key accounts**: track buying roles, next touch and open customer promises
-- **Coach without blame**: use the stuck-deal board, out-of-office cover that can't steal accounts, and bulk reassign
-- **Share a mailbox**: use folder-based IMAP plus SMTP send, shared by design, so mail here is visible to the workspace
-- **Switch workspaces with roles**: use the switcher and fail-closed directory allowlists
-- **Review candidates and resolve conflicts**: check shared-mail and platform candidates; ask for a reason in three-way edit conflicts instead of silently winning
+- **Coach without blame**: use the stuck-deal board, out-of-office cover that cannot steal accounts, and bulk reassignment
+- **Share a mailbox**: use folder-based IMAP plus SMTP sending, shared by design, so mail is visible to the workspace
+- **Switch workspaces with roles**: use the workspace switcher and fail-closed directory allowlists
+- **Review candidates and resolve conflicts**: check shared-mail and platform candidates, and ask for a reason in three-way edit conflicts instead of silently winning
 - **Log Check Partner hours**: record a 15-minute quota log with an 80% alert
 - **Work accessibly in two languages**: meet WCAG 2.1 AA, with a responsive layout from 320 px, in English and German
 
-Use the web app free of charge, with no licence fee (AGPL). Mobile/terminal app seats never gate the web app.
+Use the web app free of charge. No licence fee applies (AGPL). Mobile and terminal app seats never gate the web app.
 
 ## Clear limits
 
@@ -53,199 +53,200 @@ Use the web app free of charge, with no licence fee (AGPL). Mobile/terminal app 
 
 - Nextcloud 32–35
 - PHP 8.2+
-- MySQL or PostgreSQL]]></description>
+- MySQL or PostgreSQL
+]]></description>
 	<description lang="de"><![CDATA[
-# CustomerCheck: das Kundenbuch, das Ihr Team wirklich öffnet
+# CustomerCheck: das Kundenbuch, das dein Team wirklich öffnet
 
-Führen Sie ein gemeinsames Kundenbuch für Ihr ganzes Team in Ihrer eigenen Nextcloud. Sehen Sie, wer aktiv ist, welcher nächste Schritt ansteht und welche Verlängerungen bevorstehen. CustomerCheck verbindet diese Daten mit den Check-Apps und der Groupware, die Sie bereits betreiben, statt mit einem zweiten SaaS-Dienst.
+Führe ein gemeinsames Kundenbuch für dein ganzes Team in deiner eigenen Nextcloud. Du siehst, wer aktiv ist, welcher nächste Schritt ansteht und welche Verlängerungen bevorstehen. CustomerCheck verbindet diese Daten mit den Check-Apps und der Groupware, die du bereits betreibst. Einen zweiten SaaS-Dienst brauchst du dafür nicht.
 
-Bewusst fokussiert: Zahlen bleiben in ProjectCheck, Rechnungen in der Rechnungs-App und Tickets in TicketCheck. CustomerCheck macht aus denselben Daten einen Arbeitsbereich für die Kundenarbeit.
+Bewusst fokussiert bleibt die Aufteilung. Zahlen bleiben in ProjectCheck, Rechnungen in der Rechnungs-App und Tickets in TicketCheck. CustomerCheck macht aus denselben Daten einen Arbeitsbereich für die Kundenarbeit.
 
 ## Highlights
 
-- **Today, Pulse, Brief**: was jetzt dran ist, wie das Kundenbuch steht, und die eigenen Zusagen der Woche
-- **Company 360**: die zehn Kommandofragen je Konto, live aus den Schwester-Apps und ehrlich bei fehlenden Daten
-- **Chase und Pipeline**: nächste Aktionen, Angebotsalter, Sequenzen, Verlustgründe und Forecast-Labels
-- **Verlieren Sie keine Verlängerung**: Erinnerungen genau einmal zu 60/30/7/0/+7 Tagen, plus ICS-Feed für Ihren Kalender
-- **Key-Account-Abdeckung**: Buying Roles, nächster Kontakt, offene Kundenversprechen
-- **Coachen Sie ohne Schuldzuweisung**: Übersicht festhängender Geschäfte, Urlaubsvertretung ohne Kontenübernahme und Sammelzuweisung
-- **Nutzen Sie ein gemeinsames Postfach**: ordnerbasiertes IMAP mit SMTP-Versand; Mails sind für den Arbeitsbereich sichtbar
-- **Workspaces mit Rollen**: Switcher und fail-closed Verzeichnis-Allowlists
-- **Prüfen Sie Vorschläge und Konflikte**: Kandidaten aus gemeinsamem Postfach und Plattform; bei Konflikten aus drei Bearbeitungsständen geben Sie einen Grund an, statt still zu überschreiben
-- **Check-Partner-Stunden**: 15-Minuten-Quotenlog mit 80-%-Warnung
-- **Barrierefrei und zweisprachig**: WCAG 2.1 AA, responsive ab 320 px, Englisch und Deutsch
+- **Heute, Pulse und Brief.** Was jetzt dran ist, wie das Kundenbuch steht und welche Zusagen diese Woche zählen.
+- **Company 360.** Die zehn wichtigsten Fragen je Konto, live aus den Schwester-Apps und ehrlich, wenn Daten fehlen.
+- **Nachfassen und Pipeline.** Nächste Aktionen, Alter von Angeboten, Sequenzen, Verlustgründe und Forecast-Labels.
+- **Keine Verlängerung verlieren.** Erinnerungen genau einmal zu 60, 30, 7, 0 und +7 Tagen, dazu ein ICS-Feed für deinen Kalender.
+- **Key-Account-Abdeckung.** Buying Roles, nächster Kontakt und offene Kundenversprechen griffbereit.
+- **Coachen ohne Schuldzuweisung.** Übersicht über festsitzende Geschäfte, Urlaubsvertretung ohne Kontenübernahme und Sammelzuweisung.
+- **Ein gemeinsames Postfach nutzen.** Ordnerbasiertes IMAP mit SMTP-Versand. Mails sind für den Arbeitsbereich sichtbar.
+- **Workspaces mit Rollen.** Umschalter und fail-closed Verzeichnis-Allowlisten.
+- **Vorschläge und Konflikte prüfen.** Kandidaten aus gemeinsamem Postfach und Plattform. Bei Konflikten aus drei Bearbeitungsständen gibst du einen Grund an, statt still zu überschreiben.
+- **Check-Partner-Stunden.** 15-Minuten-Quotenlog mit Warnung bei 80 Prozent.
+- **Barrierefrei und zweisprachig.** WCAG 2.1 AA, responsiv ab 320 px, Englisch und Deutsch.
 
 **Kostenlose Web-App (AGPL).** Sitze für die ergänzende Mobile-App sperren die Web-App nie.
 
 ## Klare Grenzen
 
-- CustomerCheck ist die Beziehungsebene. Ledgers, Rechnungen und Tickets bleiben in ihren Apps.
-- Deklarierte Datenbanken: MySQL und PostgreSQL.
+- CustomerCheck ist die Beziehungsebene. Hauptbücher, Rechnungen und Tickets bleiben in ihren Apps.
+- Als Datenbank sind MySQL und PostgreSQL deklariert.
 
 ## Voraussetzungen
 
 - Nextcloud 32–35
 - PHP 8.2+
 - MySQL oder PostgreSQL
-	]]></description>
+]]></description>
 		<description lang="fr"><![CDATA[
-# Gardez un seul carnet clients partagé pour toute votre équipe dans Nextcloud.
+# Un seul carnet clients partagé pour toute ton équipe, dans Nextcloud
 
-Gardez un seul carnet clients partagé pour toute votre équipe sur votre propre Nextcloud, et voyez qui est actif, ce qui exige une prochaine étape et quels renouvellements approchent, reliés aux applications Check et à Groupware que vous utilisez déjà au lieu d’un second SaaS.
+Garde un seul carnet clients partagé pour toute ton équipe sur ton propre Nextcloud. Vois qui est actif, ce qui attend une prochaine étape et quels renouvellements arrivent. Tout se relie aux applications Check et à Groupware que tu utilises déjà, au lieu d’un second SaaS.
 
-Restez délibérément concentré : gardez les chiffres dans ProjectCheck, les factures dans l’application de facturation et les tickets dans TicketCheck, et utilisez CustomerCheck pour transformer les mêmes données en un espace de travail orienté client.
+Reste concentré : garde les chiffres dans ProjectCheck, les factures dans l’application de facturation et les tickets dans TicketCheck. CustomerCheck transforme les mêmes données en espace de travail orienté client.
 
 ## Points forts
 
-- **Agissez sur Today, Pulse et Brief** : voyez ce sur quoi agir maintenant, comment se porte le carnet et les engagements pris en charge par chaque personne pour la semaine
-- **Consultez Company 360** : répondez aux dix questions de commandement par compte, en récupérant les données en direct des applications sœurs et en montrant honnêtement ce qui manque
-- **Relancez les affaires et gérez votre pipeline** : suivez les prochaines actions, l’âge des devis, les séquences, les motifs de perte et les étiquettes de prévision
-- **Empêchez les renouvellements de glisser** : envoyez des rappels exactement une fois à 60/30/7/0/+7 jours, plus un flux ICS pour votre calendrier
-- **Couvrez les comptes clés** : suivez les rôles d’achat, le prochain contact et les promesses ouvertes envers les clients
-- **Coachez sans blâmer** : utilisez le tableau des affaires bloquées, la couverture d’absence qui ne peut pas voler de comptes et la réaffectation en lot
-- **Partagez une boîte aux lettres** : utilisez un IMAP par dossiers plus l’envoi SMTP, partagé par conception, afin que le courrier ici soit visible par l’espace de travail
-- **Changez d’espace de travail avec des rôles** : utilisez le commutateur et les listes d’autorisation d’annuaire en mode « fail-closed »
-- **Examinez les candidats et résolvez les conflits** : vérifiez les candidats du courrier partagé et de la plateforme ; demandez un motif dans les conflits d’édition à trois voies au lieu de l’emporter en silence
-- **Consignez les heures Check Partner** : enregistrez un journal de quota de 15 minutes avec une alerte à 80 %
-- **Travaillez de manière accessible en deux langues** : visez WCAG 2.1 AA, avec une mise en page responsive dès 320 px, en anglais et en allemand
+- **Agis sur Aujourd’hui, Pulse et Brief** : vois quoi faire maintenant, comment se porte le carnet et les engagements de chacun pour la semaine.
+- **Consulte Company 360** : réponds aux dix questions de pilotage par compte, avec des données en direct des applications sœurs et ce qui manque indiqué honnêtement.
+- **Relance tes affaires et pilote ton pipeline** : prochaines actions, âge des devis, séquences, motifs de perte et étiquettes de prévision.
+- **Empêche les renouvellements de glisser** : rappels envoyés une seule fois à 60/30/7/0/+7 jours, plus un flux ICS pour ton calendrier.
+- **Couvre tes comptes clés** : rôles d’achat, prochain contact et promesses ouvertes envers les clients.
+- **Coache sans blâmer** : tableau des affaires bloquées, couverture d’absence qui ne peut pas voler de comptes, réaffectation en lot.
+- **Partage une boîte mail** : IMAP par dossiers et envoi SMTP, partagés par conception. Le courrier est visible par l’espace de travail.
+- **Change d’espace de travail avec des rôles** : sélecteur et listes d’autorisation d’annuaire en mode fermé par défaut.
+- **Examine les candidats et résous les conflits** : candidats du courrier partagé et de la plateforme vérifiés. En cas de conflit d’édition à trois voies, demande un motif au lieu de gagner en silence.
+- **Consigne tes heures Check Partner** : journal de quota de 15 minutes, avec alerte à 80 %.
+- **Travaille de manière accessible en deux langues** : objectif WCAG 2.1 AA, mise en page adaptée dès 320 px, en anglais et en allemand.
 
-Utilisez l’application web gratuitement, sans frais de licence (AGPL). Les sièges d’application mobile/terminal ne verrouillent jamais l’application web.
+L’application web est gratuite, sans frais de licence (AGPL). Les sièges d’application mobile et terminal ne verrouillent jamais l’application web.
 
 ## Limites claires
 
-- CustomerCheck est la couche relationnelle. Les grands livres, les factures et les tickets restent dans leurs applications.
+- CustomerCheck est la couche relationnelle. Grands livres, factures et tickets restent dans leurs applications.
 - Bases de données déclarées : MySQL et PostgreSQL.
 
 ## Prérequis
 
-- Nextcloud 32–35
-- PHP 8.2+
+- Nextcloud 32 à 35
+- PHP 8.2 et ultérieur
 - MySQL ou PostgreSQL
 	]]></description>
 		<description lang="es"><![CDATA[
-# Mantenga un único libro de clientes compartido para todo su equipo en Nextcloud
+# Mantén un único libro de clientes compartido para todo tu equipo en Nextcloud
 
-Mantenga un único libro de clientes compartido para todo su equipo en su propia Nextcloud y vea quién está activo, qué necesita un próximo paso y qué renovaciones se acercan, junto con las aplicaciones Check y Groupware que ya utiliza en lugar de un segundo SaaS.
+Mantén un único libro de clientes compartido para todo tu equipo en tu propio Nextcloud, y mira quién está activo, qué necesita un siguiente paso y qué renovaciones llegan, junto a las apps Check y Groupware que ya usas en lugar de una segunda plataforma externa.
 
-Manténgase deliberadamente concentrado: conserve las cifras en ProjectCheck, las facturas en la aplicación de facturación y los tickets en TicketCheck, y utilice CustomerCheck para convertir los mismos datos en un espacio de trabajo orientado al cliente.
+Mantente deliberadamente centrado: guarda los números en ProjectCheck, las facturas en la app de facturación y los tickets en TicketCheck, y usa CustomerCheck para convertir los mismos datos en un espacio de trabajo orientado al cliente.
 
-## Aspectos destacados
+## Destacados
 
-- **Actúe con Today, Pulse y Brief**: vea qué debe hacer ahora, cómo va el libro y los compromisos asignados de cada persona para la semana
-- **Revise Company 360**: responda las diez preguntas de mando por cuenta, obtenidas en directo de las aplicaciones hermanas y mostrando con honestidad lo que falta
-- **Persiga acuerdos y gestione su cartera**: controle próximas acciones, antigüedad de presupuestos, secuencias, motivos de pérdida y etiquetas de previsión
-- **Evite que se escapen las renovaciones**: envíe recordatorios exactamente una vez a los 60/30/7/0/+7 días, además de un feed ICS para su calendario
-- **Cubra cuentas clave**: controle roles de compra, próximo contacto y promesas abiertas al cliente
-- **Refuerce sin culpar**: utilice el tablero de acuerdos bloqueados, la cobertura por ausencia sin apropiación de cuentas y la reasignación en bloque
-- **Comparta un buzón**: utilice IMAP por carpetas y envío SMTP, compartido por diseño, para que el correo aquí sea visible para el espacio de trabajo
-- **Cambie de espacio de trabajo con roles**: utilice el selector y listas de autorización de directorio seguras ante fallos (fail-closed)
-- **Revise candidatos y resuelva conflictos**: compruebe candidatos de correo compartido y de la plataforma; pida un motivo en conflictos de edición a tres bandas en lugar de imponerse en silencio
-- **Registre horas de Check Partner**: registre un cupo de 15 minutos con alerta al 80 %
-- **Trabaje con accesibilidad en dos idiomas**: alcance WCAG 2.1 AA, con diseño adaptable desde 320 px, en inglés y alemán
+- **Actúa sobre Hoy, Pulso y Brief**: mira qué hacer ahora, cómo va el libro y los compromisos propios de cada persona esta semana
+- **Revisa Empresa 360**: responde las diez preguntas de mando por cuenta, extrayendo datos en directo de apps hermanas y mostrando con honradez lo que falta
+- **Persigue negocios y gestiona tu cartera**: sigue siguientes acciones, edad de presupuestos, secuencias, motivos de pérdida y etiquetas de previsión
+- **Que las renovaciones no se escapen**: envía recordatorios únicos a 60, 30, 7, 0 y +7 días, además de una fuente ICS para tu calendario
+- **Cubre cuentas clave**: sigue roles de compra, próximo contacto y promesas abiertas al cliente
+- **Acompaña sin culpar**: usa el tablero de negocios atascados, la cobertura por ausencia que no puede robar cuentas y la reasignación en bloque
+- **Comparte un buzón**: usa IMAP por carpetas y envío SMTP, compartido por diseño, así que el correo aquí es visible para el espacio de trabajo
+- **Cambia de espacios con roles**: usa el selector y listas de permitidos del directorio que fallan cerradas
+- **Revisa candidatas y resuelve conflictos**: comprueba candidatas de correo compartido y de plataforma, y pide un motivo en conflictos de edición a tres bandas en lugar de ganar en silencio
+- **Registra horas de Check Partner**: anota un registro de cuota de 15 minutos con alerta al 80 %
+- **Trabaja accesible en dos idiomas**: cumple WCAG 2.1 AA, con diseño adaptable desde 320 px, en inglés y alemán
 
-Utilice la aplicación web sin coste y sin canon de licencia (AGPL). Los puestos de las aplicaciones móviles y de terminal nunca bloquean la aplicación web.
+Usa la app web sin coste, sin canon de licencia (AGPL). Los puestos de las apps móviles y de terminal nunca bloquean la app web.
 
 ## Límites claros
 
-- CustomerCheck es la capa de relaciones. Los libros, las facturas y los tickets permanecen en sus aplicaciones.
+- CustomerCheck es la capa de relación. Los libros, las facturas y los tickets permanecen en sus apps.
 - Bases de datos declaradas: MySQL y PostgreSQL.
 
 ## Requisitos
 
-- Nextcloud 32–35
+- Nextcloud 32 a 35
 - PHP 8.2+
 - MySQL o PostgreSQL
 	]]></description>
 		<description lang="da"><![CDATA[
-# Hold én delt kundebog til hele Jeres team i Nextcloud
+# CustomerCheck: kundebogen, som dit team virkelig åbner
 
-Hold én delt kundebog til hele Jeres team i Jeres egen Nextcloud, og få overblik over aktive kunder, næste skridt og kommende fornyelser sammen med de Check-apps og den Groupware, som I allerede driver, i stedet for en anden SaaS-tjeneste.
+Før en fælles kundebog til hele dit team i din egen Nextcloud. Du ser, hvem der er aktiv, hvilket næste skridt der står for, og hvilke fornyelser der nærmer sig. CustomerCheck forbinder disse data med Check apps og den groupware, du allerede driver. En anden SaaS tjeneste behøver du ikke til det.
 
-Arbejd bevidst fokuseret: hold tal i ProjectCheck, fakturaer i faktureringsappen og billetter i TicketCheck, og brug CustomerCheck til at omsætte de samme data til et arbejdsområde ud mod kunderne.
+Bevidst fokuseret forbliver opdelingen. Tal bliver i ProjectCheck, fakturaer i fakturaappen og sager i TicketCheck. CustomerCheck gør de samme data til et arbejdsområde for kundearbejdet.
 
 ## Højdepunkter
 
-- **Handl ud fra Today, Pulse og Brief**: se, hvad I skal handle på nu, hvordan kundebogen klarer sig, og hver persons egne forpligtelser for ugen
-- **Gennemse Company 360**: besvar de ti kommandospørgsmål pr. konto, træk live-data fra søsterapps, og vis ærligt, hvad der mangler
-- **Følg op på aftaler og administrér Jeres pipeline**: følg næste handlinger, tilbudsalder, sekvenser, tabsårsager og forecast-labels
-- **Stop fornyelser i at glide**: send påmindelser præcis én gang ved 60/30/7/0/+7 dage plus et ICS-feed til Jeres kalender
-- **Dæk nøglekunder**: følg køberroller, næste kontakt og åbne kundeløfter
-- **Coach uden bebrejdelser**: brug tavlen over fastsiddende aftaler, fraværsdækning, som ikke kan stjæle konti, og samlet omtildeling
-- **Del en postkasse**: brug mappebaseret IMAP plus SMTP-afsendelse, delt fra start, så post her er synlig for arbejdsområdet
-- **Skift arbejdsområder med roller**: brug skifteren og tilladelseslister baseret på kataloget, som fejler lukket
-- **Gennemse kandidater og løs konflikter**: kontrollér kandidater fra delt post og platformen; bed om en begrundelse ved trevejs redigeringskonflikter i stedet for tavst at vinde
-- **Logfør Check Partner-timer**: registrér en kvotelog på 15 minutter med en advarsel ved 80 %
-- **Arbejd tilgængeligt på to sprog**: opfyld WCAG 2.1 AA med et responsivt layout fra 320 px på engelsk og tysk
+- **I dag, puls og briefing.** Hvad der er i gang nu, hvordan kundebogen står og hvilke løfter der tæller i denne uge.
+- **Company 360.** De ti vigtigste spørgsmål pr. konto, live fra søsterapps og ærlig, når data mangler.
+- **Opfølgning og pipeline.** Næste handlinger, tilbuds alder, sekvenser, tabsårsager og forecast etiketter.
+- **Mist ingen fornyelse.** Påmindelser præcis én gang ved 60, 30, 7, 0 og +7 dage, dertil et ICS feed til din kalender.
+- **Key account dækning.** Køberroller, næste kontakt og åbne kundeløfter lige ved hånden.
+- **Coach uden skyldfordeling.** Oversigt over fastlåste handler, ferie stedfortrædning uden overtagelse af konti og samlet tildeling.
+- **Brug én fælles mailboks.** Mappebaseret IMAP med SMTP afsendelse. Mails er synlige for arbejdsområdet.
+- **Arbejdsområder med roller.** Skifter og fejlsikre katalogtilladelseslister.
+- **Kontrollér forslag og konflikter.** Kandidater fra fælles mailboks og platform. Ved konflikter fra tre redigeringsstande angiver du en grund i stedet for tavst at overskrive.
+- **Check partner timer.** Femten minutters kvotolog med advarsel ved 80 procent.
+- **Tilgængeligt og tosproget.** WCAG 2.1 AA, responsiv fra 320 px, engelsk og tysk.
 
-Brug webappen gratis uden licensafgift (AGPL). Licenspladser til mobil- og terminalapps blokerer aldrig webappen.
+**Gratis webapp (AGPL).** Pladser til den supplerende mobilapp låser aldrig webappen.
 
 ## Klare grænser
 
-- CustomerCheck er relationslaget. Hovedbøger, fakturaer og billetter bliver i deres egne apps.
-- Deklarerede databaser: MySQL og PostgreSQL.
+- CustomerCheck er relationslaget. Hovedbøger, fakturaer og sager bliver i deres apps.
+- Som databaser er MySQL og PostgreSQL deklareret.
 
-## Krav
+## Forudsætninger
 
-- Nextcloud 32–35
+- Nextcloud 32 til 35
 - PHP 8.2+
 - MySQL eller PostgreSQL
-	]]></description>
+]]></description>
 		<description lang="nl"><![CDATA[
-# Houd één gedeeld klantenboek bij voor uw hele team in Nextcloud
+# CustomerCheck: het klantenboek dat je team echt opent
 
-Houd één gedeeld klantenboek bij voor uw hele team op uw eigen Nextcloud en zie wie actief is, wat een volgende stap nodig heeft en welke verlengingen eraan komen, gekoppeld aan de Check-apps en Groupware die u al gebruikt in plaats van een tweede SaaS.
+Houd één gezamenlijk klantenboek bij voor je hele team in je eigen Nextcloud. Je ziet wie actief is, welke volgende stap eraan komt en welke verlengingen in aantocht zijn. CustomerCheck verbindt deze gegevens met de Check-apps en groupware die je al gebruikt. Je hebt daarvoor geen tweede SaaS-dienst nodig.
 
-Houd u bewust gefocust: bewaar cijfers in ProjectCheck, facturen in de factuurapp en tickets in TicketCheck, en gebruik CustomerCheck om dezelfde gegevens te veranderen in een klantgerichte werkruimte.
+De verdeling blijft bewust gefocust. Cijfers blijven in ProjectCheck, facturen in de factuurapp en tickets in TicketCheck. CustomerCheck maakt van dezelfde gegevens een werkruimte voor klantwerk.
 
 ## Hoogtepunten
 
-- **Acteer op Today, Pulse en Brief**: zie waarop u nu moet handelen, hoe het klantenboek ervoor staat en welke toezeggingen per persoon deze week openstaan
-- **Bekijk Company 360**: beantwoord per account de tien kernvragen, haal live gegevens op uit de gerelateerde Check-apps en toon eerlijk wat ontbreekt
-- **Volg deals op en beheer uw pijplijn**: houd volgende acties, ouderdom van offertes, sequenties, verliesredenen en forecastlabels bij
-- **Laat verlengingen niet meer onopgemerkt glippen**: verstuur herinneringen die precies één keer worden verzonden na 60/30/7/0/+7 dagen, plus een ICS-feed voor uw agenda
-- **Dek kernaccounts af**: houd aankooprollen, het volgende contactmoment en open klantbeloften bij
-- **Coach zonder verwijten**: gebruik het bord voor vastlopende deals, afwezigheidsdekking waarbij accounts niet kunnen worden overgenomen en bulktoewijzing
-- **Deel een mailbox**: gebruik mapgebaseerde IMAP plus verzending via SMTP, gedeeld vanaf de basis, zodat mail hier zichtbaar is voor de werkruimte
-- **Wissel van werkruimte met rollen**: gebruik de switcher en fail-closed allowlists op basis van de directory
-- **Controleer kandidaten en los conflicten op**: controleer kandidaten uit gedeelde mail en van het platform; vraag om een reden bij driewegbewerkingsconflicten in plaats van stilzwijgend te winnen
-- **Log uren voor Check Partners**: leg een quotumlog van 15 minuten vast met een waarschuwing bij 80%
-- **Werk toegankelijk in twee talen**: voldoe aan WCAG 2.1 AA, met een responsieve lay-out vanaf 320 px, in het Engels en Duits
+- **Vandaag, Pulse en Brief.** Wat er nu nodig is, hoe het klantenboek ervoor staat en welke toezeggingen deze week tellen.
+- **Company 360.** De tien belangrijkste vragen per account, live uit de zusterapps en eerlijk als gegevens ontbreken.
+- **Opvolgen en pipeline.** Volgende acties, ouderdom van offertes, sequenties, verliesredenen en prognoselabels.
+- **Geen verlenging verliezen.** Herinneringen precies één keer op 60, 30, 7, 0 en +7 dagen, plus een ICS-feed voor je agenda.
+- **Bedekking van belangrijke accounts.** Inkooprollen, het volgende contact en open klantbeloften binnen handbereik.
+- **Coachen zonder schuld te geven.** Overzicht van vastzittende deals, vakantievervanging zonder overname van accounts en verzameltoewijzing.
+- **Eén gedeelde mailbox gebruiken.** IMAP op mappen met SMTP-verzending. Mails zijn zichtbaar voor de werkruimte.
+- **Werkruimten met rollen.** Switcher en fail-closed toelatingslijsten voor mappen.
+- **Kandidaten en conflicten bekijken.** Kandidaten uit de gedeelde mailbox en het platform. Bij conflicten uit drie bewerkingsstanden geef je een reden op, in plaats van stil te overschrijven.
+- **Check Partner-uren.** Quotumlogboek in blokken van 15 minuten met een waarschuwing bij 80 procent.
+- **Toegankelijk en tweetalig.** WCAG 2.1 AA, responsief vanaf 320 px, Engels en Duits.
 
-Gebruik de webapp gratis zonder licentiekosten (AGPL). Licenties per seat voor mobiele en terminal-apps blokkeren de webapp nooit.
+**Gratis webapp (AGPL).** Zetels voor de aanvullende mobiele app blokkeren de webapp nooit.
 
 ## Duidelijke grenzen
 
-- CustomerCheck is de relatielaag. Grootboeken, facturen en tickets blijven in hun eigen apps.
-- Gedeclareerde databases: MySQL en PostgreSQL.
+- CustomerCheck is de relaag. Grootboeken, facturen en tickets blijven in hun apps.
+- Gedeclareerde databases zijn MySQL en PostgreSQL.
 
 ## Vereisten
 
 - Nextcloud 32–35
 - PHP 8.2+
 - MySQL of PostgreSQL
-	]]></description>
+]]></description>
 		<description lang="it"><![CDATA[
-# Conservi un unico registro clienti condiviso per tutto il Suo team in Nextcloud
+# Un unico registro clienti condiviso per tutto il tuo team in Nextcloud
 
-Conservi un unico registro clienti condiviso per tutto il Suo team sulla Sua Nextcloud e veda chi è attivo, che cosa necessita di un passo successivo e quali rinnovi sono in arrivo, collegando le app Check e Groupware che già utilizza invece di un secondo SaaS.
+Conserva un unico registro clienti condiviso per tutto il tuo team sulla tua Nextcloud. Vedi chi è attivo, che cosa richiede un passo successivo e quali rinnovi stanno arrivando. Collega le app Check e di groupware che già usi invece di introdurre un secondo SaaS.
 
-Resti deliberatamente focalizzato: conservi i numeri in ProjectCheck, le fatture nell’app di fatturazione e i ticket in TicketCheck, e utilizzi CustomerCheck per trasformare gli stessi dati in uno spazio di lavoro rivolto al cliente.
+Resta deliberatamente concentrato: tieni i numeri in ProjectCheck, le fatture nell'app di fatturazione e i ticket in TicketCheck. Usa CustomerCheck per trasformare gli stessi dati in uno spazio di lavoro orientato al cliente.
 
 ## In evidenza
 
-- **Agisca su Today, Pulse e Brief**: veda che cosa deve fare ora, come sta andando il registro e gli impegni assegnati a ogni persona per la settimana
-- **Consulti Company 360**: risponda alle dieci domande di comando per account, attingendo in tempo reale dalle app affini e mostrando onestamente che cosa manca
-- **Solleciti le trattative e gestisca la Sua pipeline**: tracci le prossime azioni, l’età dei preventivi, le sequenze, i motivi di perdita e le etichette di previsione
-- **Non lasci sfuggire i rinnovi**: invii promemoria recapitati una sola volta a 60/30/7/0/+7 giorni, più un feed ICS per il Suo calendario
-- **Copra gli account chiave**: tracci i ruoli di acquisto, il prossimo contatto e le promesse aperte al cliente
-- **Faccia coaching senza colpe**: utilizzi il quadro delle trattative bloccate, la copertura per assenze che non può sottrarre account e la riassegnazione in blocco
-- **Condivida una casella di posta**: utilizzi IMAP basata su cartelle più l’invio SMTP, condivisa per progettazione, così la posta qui è visibile allo spazio di lavoro
-- **Cambi spazio di lavoro con i ruoli**: utilizzi il selettore e le allowlist della directory fail-closed
-- **Consulti i candidati e risolva i conflitti**: verifichi i candidati della posta condivisa e della piattaforma; chieda una motivazione nei conflitti di modifica a tre vie invece di vincere silenziosamente
-- **Registri le ore Check Partner**: registri un log di quota da 15 minuti con avviso all’80%
-- **Lavori in modo accessibile in due lingue**: raggiunga la WCAG 2.1 AA, con layout responsive da 320 px, in inglese e tedesco
+- **Agisci su Oggi, Pulse e Brief**: vedi che cosa devi fare ora, come sta andando il registro e gli impegni assegnati a ogni persona per la settimana
+- **Consulta Company 360**: rispondi alle dieci domande chiave per account, attingendo in tempo reale dalle app affini e mostrando con onestà che cosa manca
+- **Segui trattative e pipeline**: traccia prossime azioni, età dei preventivi, sequenze, motivi di perdita ed etichette di previsione
+- **Non perdere i rinnovi**: invia promemoria recapitati una sola volta a 60, 30, 7, 0 e +7 giorni, più un feed ICS per il tuo calendario
+- **Copri gli account chiave**: traccia ruoli di acquisto, prossimo contatto e promesse aperte verso il cliente
+- **Fai coaching senza colpe**: usa il quadro delle trattative bloccate, la copertura per assenze che non sottrae account e la riassegnazione in blocco
+- **Condividi una casella di posta**: usa IMAP basata su cartelle e l'invio SMTP, condivisi per progettazione, così la posta è visibile allo spazio di lavoro
+- **Cambia spazio di lavoro con i ruoli**: usa il selettore e le allowlist della directory con impostazione fail-closed
+- **Esamina candidati e conflitti**: verifica i candidati della posta condivisa e della piattaforma e affronta i conflitti di modifica a tre vie con una motivazione, invece di far vincere silenziosamente una versione
+- **Registra le ore dei partner Check**: registra un log a quote da 15 minuti con avviso all'80%
+- **Lavora in modo accessibile in due lingue**: obiettivo WCAG 2.1 AA, layout responsive da 320 px, in inglese e tedesco
 
-Utilizzi l’app web gratuitamente senza quota di licenza (AGPL). I posti per le app mobili/terminali non bloccano mai l’app web.
+Usa l'app web gratuitamente, senza quota di licenza (AGPL). I posti per le app mobili e per terminali non bloccano mai l'app web.
 
 ## Limiti chiari
 
@@ -254,32 +255,32 @@ Utilizzi l’app web gratuitamente senza quota di licenza (AGPL). I posti per le
 
 ## Requisiti
 
-- Nextcloud 32–35
+- Nextcloud 32-35
 - PHP 8.2+
 - MySQL o PostgreSQL
 	]]></description>
 		<description lang="pl"><![CDATA[
-# Jedna wspólna księga klientów dla całego zespołu w Nextcloud
+# Jedna wspólna księga klientów dla całego twojego zespołu w Nextcloud
 
-Proszę prowadzić jedną wspólną księgę klientów dla całego zespołu w Państwa własnej Nextcloud i widzieć, kto jest aktywny, jaka jest potrzebna następna czynność oraz które odnowienia nadchodzą, połączone z aplikacjami Check i Groupware, które Państwo już uruchamiają, zamiast drugiego SaaS.
+Prowadzisz jedną wspólną księgę klientów dla całego zespołu na własnym Nextcloud i widzisz, kto jest aktywny, jaki jest następny krok oraz które odnowienia nadchodzą. Dane łączysz z aplikacjami Check i Groupware, które już prowadzisz, zamiast drugiego SaaS.
 
-Zakres jest celowo ograniczony: liczby proszę przechowywać w ProjectCheck, faktury w aplikacji fakturowej, a zgłoszenia w TicketCheck, i proszę używać CustomerCheck do przekształcania tych samych danych w obszar roboczy skierowany do klientów.
+Zakres jest celowo ograniczony: liczby zostają w ProjectCheck, faktury w aplikacji fakturowej, a zgłoszenia w TicketCheck. CustomerCheck zamienia te same dane w przestrzeń roboczą skierowaną do klientów.
 
 ## Najważniejsze funkcje
 
-- **Działanie na podstawie Today, Pulse i Brief**: widzenie tego, na co działać teraz, jak radzi sobie księga oraz jakie zobowiązania w danym tygodniu ma każda osoba
-- **Przeglądanie Company 360**: odpowiadanie na dziesięć kluczowych pytań dla każdego konta, pobieranych na żywo z aplikacji powiązanych i uczciwe pokazywanie braków
-- **Śledzenie działań następczych i zarządzanie lejkiem sprzedaży**: śledzenie następnych działań, wieku ofert, sekwencji, powodów utraty i etykiet prognoz
-- **Zapobieganie wyślizgiwaniu się odnowień**: wysyłanie przypomnień dokładnie raz po 60/30/7/0/+7 dniach oraz kanał ICS dla Państwa kalendarza
-- **Obsługa kluczowych kont**: śledzenie ról zakupowych, następnego kontaktu i otwartych obietnic wobec klienta
-- **Coaching bez obwiniania**: używanie tablicy utkniętych umów, zastępstwa nieobecności, które nie mogą przejąć kont, oraz masowego ponownego przypisywania
-- **Wspólna skrzynka pocztowa**: używanie folderowego IMAP wraz z wysyłką SMTP, współdzielonych z założenia, aby poczta tutaj była widoczna dla obszaru roboczego
-- **Przełączanie obszarów roboczych z rolami**: używanie przełącznika oraz list dopuszczonych katalogów działających w trybie fail-closed
-- **Przeglądanie kandydatów i rozwiązywanie konfliktów**: sprawdzanie kandydatów wspólnej poczty i platformy; żądanie uzasadnienia przy trójstronnych konfliktach edycji zamiast cichego wygrywania
-- **Rejestrowanie godzin Check Partner**: rejestrowanie limitu w blokach 15-minutowych z ostrzeżeniem przy 80%
-- **Dostępna praca w dwóch językach**: spełnianie WCAG 2.1 AA, z responsywnym układem od szerokości 320 px, w języku angielskim i niemieckim
+- **Działasz na podstawie Dziś, Pulse i Brief**: widzisz, co wymaga działania teraz, jak radzi sobie księga oraz jakie zobowiązania na ten tydzień ma każda osoba
+- **Przeglądasz Company 360**: odpowiadasz na dziesięć kluczowych pytań dla każdego konta, dane pobierasz na żywo z aplikacji powiązanych i uczciwie pokazujesz braki
+- **Ścigasz transakcje i prowadzisz pipeline**: śledzisz następne działania, wiek ofert, sekwencje, powody utraty i etykiety prognoz
+- **Nie gubisz odnowień**: wysyłasz przypomnienia dokładnie raz, po 60, 30, 7, 0 i +7 dniach, oraz kanał ICS do kalendarza
+- **Obsługujesz kluczowe konta**: śledzisz role zakupowe, następny kontakt i otwarte obietnice wobec klienta
+- **Coachujesz bez obwiniania**: używasz tablicy utkniętych transakcji, zastępstw nieobecności, które nie przejmują kont, oraz masowego ponownego przypisywania
+- **Dzielisz skrzynkę pocztową**: folderowy IMAP i wysyłka SMTP, współdzielone z założenia, więc poczta jest widoczna dla przestrzeni roboczej
+- **Przełączasz przestrzenie robocze z rolami**: przełącznik i listy dopuszczonych katalogów działające w trybie fail-closed
+- **Przeglądasz kandydatów i rozwiązujesz konflikty**: sprawdzasz kandydatów wspólnej poczty i platformy oraz prosisz o uzasadnienie przy trójstronnych konfliktach edycji, zamiast po cichu wygrywać
+- **Rejestrujesz godziny Check Partner**: zapisujesz limit w blokach 15-minutowych, z ostrzeżeniem przy 80%
+- **Pracujesz dostępnie w dwóch językach**: cel WCAG 2.1 AA, responsywny układ od szerokości 320 px, po angielsku i niemiecku
 
-Proszę korzystać z aplikacji webowej bezpłatnie, bez opłaty licencyjnej (AGPL). Miejsca licencyjne aplikacji mobilnych i terminalowych nigdy nie blokują aplikacji webowej.
+Aplikacja webowa jest bezpłatna i nie pobiera opłaty licencyjnej (AGPL). Stanowiska licencyjne aplikacji mobilnych i terminalowych nigdy nie blokują aplikacji webowej.
 
 ## Jasne ograniczenia
 
@@ -293,27 +294,27 @@ Proszę korzystać z aplikacji webowej bezpłatnie, bez opłaty licencyjnej (AGP
 - MySQL lub PostgreSQL
 	]]></description>
 		<description lang="sv"><![CDATA[
-# Behåll en delad kundbok för hela ert team i Nextcloud
+# Behåll en delad kundbok för hela ditt team i Nextcloud
 
-Behåll en delad kundbok för hela ert team på er egen Nextcloud, och se vem som är aktiv, vad som behöver nästa steg och vilka förnyelser som kommer, sammankopplat med de Check-appar och den Groupware ni redan använder i stället för en andra SaaS-tjänst.
+Behåll en delad kundbok för hela ditt team på din egen Nextcloud, och se vem som är aktiv, vad som behöver nästa steg och vilka förnyelser som kommer. Koppla ihop den med Check-apparna och Groupware som du redan använder, i stället för en andra SaaS-tjänst.
 
-Håll er medvetet fokuserade: behåll siffror i ProjectCheck, fakturor i faktureringsappen och ärenden i TicketCheck, och använd CustomerCheck för att förvandla samma data till en kundvänd arbetsyta.
+Håll fokus medvetet. Behåll siffror i ProjectCheck, fakturor i faktureringsappen och ärenden i TicketCheck, och använd CustomerCheck för att förvandla samma data till en kundinriktad arbetsyta.
 
 ## Höjdpunkter
 
-- **Agera utifrån Today, Pulse och Brief**: se vad ni ska agera på nu, hur boken mår och varje persons egna åtaganden för veckan
-- **Granska Company 360**: besvara de tio kommandofrågorna per konto, hämtade live från syskonapparna och med en ärlig visning av vad som saknas
-- **Följ upp affärer och hantera er pipeline**: följ nästa åtgärder, offertålder, sekvenser, förlustorsaker och prognosetiketter
-- **Stoppa glidande förnyelser**: skicka påminnelser exakt en gång vid 60/30/7/0/+7 dagar, plus ett ICS-flöde för er kalender
-- **Täck nyckelkunderna**: följ inköpsroller, nästa kontakt och öppna kundlöften
-- **Coach utan skuldbeläggande**: använd tavlan för fastnade affärer, frånvarotäckning som inte kan stjäla konton och massomplacering
-- **Dela en brevlåda**: använd mappbaserad IMAP plus SMTP-sändning, delad per konstruktion, så att post här är synlig för arbetsytan
-- **Byt arbetsytor med roller**: använd växlaren och fail-closed katalogtillåtelselistor
-- **Granska kandidater och lös konflikter**: kontrollera kandidater för delad post och plattform; begär en anledning vid trefaldiga redigeringskonflikter i stället för att tyst vinna
-- **Logga Check Partner-timmar**: registrera en logg med 15 minuters kvot med en varning vid 80 %
-- **Arbeta tillgängligt på två språk**: uppfyll WCAG 2.1 AA, med responsiv layout från 320 px, på engelska och tyska
+- **Agera utifrån I dag, Puls och Brief.** Se vad du ska agera på nu, hur boken mår och varje persons egna åtaganden för veckan.
+- **Granska Company 360.** Besvara de tio kommandofrågorna per konto, hämtade live från syskonapparna, med en ärlig bild av vad som saknas.
+- **Följ upp affärer och hantera din pipeline.** Följ nästa åtgärder, offertålder, sekvenser, förlustorsaker och prognosetiketter.
+- **Stoppa glidande förnyelser.** Skicka påminnelser exakt en gång efter 60/30/7/0/+7 dagar, plus ett ICS-flöde för din kalender.
+- **Täck nyckelkunderna.** Följ inköpsroller, nästa kontakt och öppna kundlöften.
+- **Coacha utan skuldbeläggande.** Använd tavlan för fastnade affärer, frånvarotäckning som inte kan stjäla konton och massomplacering.
+- **Dela en brevlåda.** Mappbaserad IMAP plus SMTP-sändning, delad per konstruktion, så posten här är synlig för arbetsytan.
+- **Byt arbetsytor med roller.** Använd växlaren och fail-closed katalogtillåtelselistor.
+- **Granska kandidater och lös konflikter.** Kontrollera kandidater för delad post och plattform. Begär en motivering vid trefaldiga redigeringskonflikter i stället för att tyst vinna.
+- **Logga Check Partner-timmar.** Registrera en logg med 15 minuters kvot med en varning vid 80 %.
+- **Arbeta tillgängligt på två språk.** Målet WCAG 2.1 AA, med responsiv layout från 320 px, på engelska och tyska.
 
-Använd webbappen gratis utan licensavgift (AGPL). Mobil- och terminalappsplatser spärrar aldrig webbappen.
+Webbappen är kostnadsfri, utan licensavgift (AGPL). Mobil- och terminallicensplatser spärrar aldrig webbappen.
 
 ## Tydliga gränser
 
@@ -325,29 +326,29 @@ Använd webbappen gratis utan licensavgift (AGPL). Mobil- och terminalappsplatse
 - Nextcloud 32–35
 - PHP 8.2+
 - MySQL eller PostgreSQL
-	]]></description>
+]]></description>
 		<description lang="nb"><![CDATA[
-# Hold én delt kundebok for hele teamet deres i Nextcloud
+# Hold én delt kundebok for hele teamet ditt i Nextcloud
 
-Hold én delt kundebok for hele teamet deres på deres egen Nextcloud, og se hvem som er aktiv, hva som trenger et neste steg, og hvilke fornyelser som kommer, samlet med Check-appene og Groupware dere allerede driver i stedet for en andre SaaS-tjeneste.
+Hold én delt kundebok for hele teamet ditt på din egen Nextcloud, og se hvem som er aktiv, hva som trenger et neste steg, og hvilke fornyelser som kommer. Samle dette med Check-appene og Groupware du allerede drifter, i stedet for en ekstra SaaS-tjeneste.
 
-Hold fokus bevisst: oppbevar tall i ProjectCheck, fakturaer i faktureringsappen og billetter i TicketCheck, og bruk CustomerCheck til å gjøre de samme dataene om til et arbeidsområde vendt mot kunden.
+Hold fokus bevisst: oppbevar tall i ProjectCheck, fakturaer i faktureringsappen og billetter i TicketCheck. Bruk CustomerCheck til å gjøre de samme dataene om til et arbeidsområde vendt mot kunden.
 
 ## Høydepunkter
 
-- **Handle på Today, Pulse og Brief**: se hva dere skal handle på nå, hvordan kundeboken går, og hver persons egne forpliktelser for uken
-- **Se Company 360**: svar på de ti kommandospørsmålene per konto, hentet live fra søsterapper og med ærlig visning av hva som mangler
-- **Forfølg avtaler og styr pipelinen deres**: følg neste handlinger, tilbudsalder, sekvenser, tapsårsaker og prognoseetiketter
-- **Stopp fornyelser fra å gli**: send påminnelser med nøyaktig én levering ved 60/30/7/0/+7 dager, pluss en ICS-feed for kalenderen deres
-- **Dekk nøkkelkunder**: følg kjøperroller, neste kontakt og åpne kundeløfter
-- **Coach uten skyld**: bruk tavlen for fastlåste avtaler, fraværsdekning som ikke kan stjele kontoer, og masseomfordeling
-- **Del en postkasse**: bruk mappebasert IMAP pluss SMTP-sending, delt etter design, slik at post her er synlig for arbeidsområdet
-- **Bytt arbeidsområder med roller**: bruk bytteren og tillatelseslister som feiler lukket
-- **Se kandidater og løse konflikter**: kontroller kandidater for delt post og plattform; be om en begrunnelse ved treveis redigeringskonflikter i stedet for å vinne i stillhet
-- **Loggfør Check Partner-timer**: registrer en logg for 15-minutterskvoten med en 80 %-advarsel
-- **Arbeid tilgjengelig på to språk**: oppfyll WCAG 2.1 AA, med responsivt oppsett fra 320 px, på engelsk og tysk
+- **Handle på Today, Pulse og Brief**: se hva du skal handle på nå, hvordan kundeboken går, og hvilke forpliktelser hver person har for uken.
+- **Se Company 360**: svar på de ti kommandospørsmålene per konto, hentet live fra søsterapper, med ærlig visning av hva som mangler.
+- **Følg avtaler og styr pipelinen din**: følg neste handlinger, tilbudsalder, sekvenser, tapsårsaker og prognoseetiketter.
+- **Stopp fornyelser fra å gli**: send påminnelser med nøyaktig én levering ved 60, 30, 7, 0 og pluss 7 dager, pluss en ICS-feed for kalenderen din.
+- **Dekk nøkkelkunder**: følg kjøperroller, neste kontakt og åpne kundeløfter.
+- **Coach uten skyld**: bruk tavlen for fastlåste avtaler, fraværsdekning som ikke kan stjele kontoer, og masseomfordeling.
+- **Del en postkasse**: bruk mappebasert IMAP pluss SMTP-sending, delt etter design, slik at posten her er synlig for arbeidsområdet.
+- **Bytt arbeidsområder med roller**: bruk bytteren og tillatelseslister som feiler lukket.
+- **Se kandidater og løs konflikter**: kontroller kandidater for delt post og plattform. Be om en begrunnelse ved treveis redigeringskonflikter i stedet for å vinne i stillhet.
+- **Loggfør Check Partner-timer**: registrer en logg for 15 minutters kvoten, med en 80 prosent advarsel.
+- **Arbeid tilgjengelig på to språk**: WCAG 2.1 AA mål, responsivt oppsett fra 320 px, på engelsk og tysk.
 
-Bruk nettappen gratis uten lisensavgift (AGPL). Setelisenser for mobil-/terminalapper sperrer aldri nettappen.
+Bruk nettappen gratis, uten lisensavgift (AGPL). Lisensplasser for mobil- og terminalapper sperrer aldri nettappen.
 
 ## Klare grenser
 
@@ -356,36 +357,36 @@ Bruk nettappen gratis uten lisensavgift (AGPL). Setelisenser for mobil-/terminal
 
 ## Krav
 
-- Nextcloud 32–35
-- PHP 8.2+
+- Nextcloud 32 til 35
+- PHP 8.2 eller nyere
 - MySQL eller PostgreSQL
-	]]></description>
+]]></description>
 	<description lang="pt"><![CDATA[
-# Mantenham um livro de clientes partilhado para toda a vossa equipa no Nextcloud
+# Um livro de clientes partilhado para toda a tua equipa no Nextcloud
 
-Mantenham um livro de clientes partilhado para toda a vossa equipa no vosso próprio Nextcloud e vejam quem está ativo, o que precisa de um próximo passo e que renovações se aproximam, articulado com as aplicações Check e o Groupware que já utilizam, em vez de um segundo SaaS.
+Mantém um livro de clientes partilhado para toda a tua equipa no teu próprio Nextcloud. Vê quem está ativo, o que precisa de um próximo passo e que renovações se aproximam, ligado às aplicações Check e ao Groupware que já usas, em vez de um segundo SaaS.
 
-Mantenham-se deliberadamente focados: mantenham os números no ProjectCheck, as faturas na aplicação de faturação e os tickets no TicketCheck, e utilizem o CustomerCheck para transformar os mesmos dados num espaço de trabalho centrado no cliente.
+Mantém o foco de forma deliberada: números no ProjectCheck, faturas na aplicação de faturação e tickets no TicketCheck. Usa o CustomerCheck para transformar os mesmos dados num espaço de trabalho centrado no cliente.
 
 ## Destaques
 
-- **Atuem a partir de Today, Pulse e Brief**: vejam o que devem fazer agora, como está o livro e quais os compromissos assumidos por cada pessoa para a semana
-- **Revisem o Company 360**: respondam às dez perguntas de comando por conta, com dados em direto das aplicações irmãs e com indicação honesta do que falta
-- **Façam follow-up de negócios e giram o vosso pipeline**: acompanhem próximas ações, idade das propostas, sequências, motivos de perda e rótulos de previsão
-- **Evitem que as renovações escapem**: enviem lembretes exatamente uma vez aos 60/30/7/0/+7 dias, além de um feed ICS para o vosso calendário
-- **Cubram contas-chave**: acompanhem papéis de compra, próximo contacto e promessas abertas ao cliente
-- **Façam coaching sem culpar**: utilizem o quadro de negócios bloqueados, a cobertura de ausências que não pode roubar contas e a reatribuição em massa
-- **Partilhem uma caixa de correio**: utilizem IMAP baseado em pastas mais envio SMTP, partilhado por desígnio, para que o correio aqui seja visível para o espaço de trabalho
-- **Alternem entre espaços de trabalho com papéis**: utilizem o seletor e listas de autorização de diretório fail-closed
-- **Revisem candidatos e resolvam conflitos**: verifiquem candidatos de correio partilhado e de plataforma; peçam um motivo em conflitos de edição a três vias em vez de vencer em silêncio
-- **Registem horas Check Partner**: registem um registo de quota de 15 minutos com alerta aos 80%
-- **Trabalhem de forma acessível em dois idiomas**: cumpram WCAG 2.1 AA, com um layout responsivo a partir de 320 px, em inglês e alemão
+- **Atua a partir de Today, Pulse e Brief**: vê o que tens de fazer agora, como está o livro e que compromissos cada pessoa assumiu para a semana
+- **Revê o Company 360**: responde às dez perguntas-chave por conta, com dados em direto das aplicações irmãs e uma indicação honesta do que falta
+- **Faz follow-up de negócios e gere o teu pipeline**: acompanha próximas ações, idade das propostas, sequências, motivos de perda e rótulos de previsão
+- **Evita que as renovações escapem**: envia lembretes exatamente uma vez aos 60/30/7/0/+7 dias, além de um feed ICS para o teu calendário
+- **Cobre contas-chave**: acompanha papéis de compra, próximo contacto e promessas abertas ao cliente
+- **Faz coaching sem culpar**: usa o quadro de negócios bloqueados, a cobertura de ausências que não pode roubar contas e a reatribuição em massa
+- **Partilha uma caixa de correio**: IMAP baseado em pastas e envio SMTP, partilhado por desenho, para o correio ficar visível no teu espaço de trabalho
+- **Alterna entre espaços de trabalho com funções**: usa o seletor e listas de autorização de diretório fail-closed
+- **Revê candidatos e resolve conflitos**: verifica candidatos da caixa partilhada e da plataforma; pede um motivo em conflitos de edição a três vias, em vez de vencer em silêncio
+- **Regista horas Check Partner**: registo de quota de 15 minutos com alerta aos 80%
+- **Trabalha de forma acessível em dois idiomas**: cumpre WCAG 2.1 AA, com apresentação responsiva a partir de 320 px, em inglês e alemão
 
-Utilizem a aplicação web gratuitamente, sem taxa de licença (AGPL). Os lugares das aplicações móveis e de terminal nunca bloqueiam a aplicação web.
+Utiliza a aplicação web sem custos. Não há taxa de licença (AGPL). Os lugares das aplicações móveis e de terminal nunca bloqueiam a aplicação web.
 
 ## Limites claros
 
-- O CustomerCheck é a camada de relacionamento. Livros-razão, faturas e tickets permanecem nas respetivas aplicações.
+- O CustomerCheck é a camada de relacionamento. Livros-razão, faturas e tickets ficam nas respetivas aplicações.
 - Bases de dados declaradas: MySQL e PostgreSQL.
 
 ## Requisitos
@@ -395,32 +396,31 @@ Utilizem a aplicação web gratuitamente, sem taxa de licença (AGPL). Os lugare
 - MySQL ou PostgreSQL
 	]]></description>
 	<description lang="ru"><![CDATA[
+# CustomerCheck: книга клиентов, которую твоя команда правда открывает
 
-# Ведите одну общую книгу клиентов для всей вашей команды в Nextcloud
+Веди одну общую книгу клиентов для всей команды в собственном Nextcloud. Смотри, кто активен, какой следующий шаг предстоит и какие продления на подходе. CustomerCheck соединяет эти данные с приложениями Check и групповыми инструментами, которые у тебя уже работают, вместо второго SaaS сервиса.
 
-Ведите одну общую книгу клиентов для всей вашей команды в вашем собственном Nextcloud и смотрите, кто активен, что требует следующего шага и какие продления приближаются, объединяя данные с приложениями Check и Groupware, которые вы уже используете, вместо второго SaaS.
+Сознательно сфокусировано: цифры остаются в ProjectCheck, счета в приложении счетов, заявки в TicketCheck. CustomerCheck превращает те же данные в рабочее пространство для работы с клиентами.
 
-Сознательно сохраняйте фокус: цифры оставляйте в ProjectCheck, счета храните в приложении для счетов, а обращения ведите в TicketCheck; используйте CustomerCheck, чтобы превратить те же данные в рабочее место, ориентированное на клиента.
+## Highlights
 
-## Основные возможности
+- **Сегодня, Пульс, Краткая сводка**: что сейчас на очереди, как стоит книга клиентов и твои обещания на неделю
+- **Company 360**: десять командных вопросов по каждой компании, живые данные из соседних приложений и честно при нехватке данных
+- **Дожим и воронка**: следующие действия, возраст предложений, последовательности, причины потерь и метки прогноза
+- **Не теряй продления**: напоминания ровно один раз за 60/30/7/0/+7 дней, плюс лента ICS для твоего календаря
+- **Покрытие ключевых компаний**: роли покупателей, следующий контакт, открытые обещания клиентам
+- **Коучинг без обвинений**: обзор зависших сделок, замещение на время отпуска без передачи компаний и массовое назначение
+- **Общий почтовый ящик**: IMAP по папкам с отправкой по SMTP; письма видны рабочему пространству
+- **Рабочие пространства с ролями**: переключатель и списки разрешений каталога с отказом при сомнении
+- **Проверяй предложения и конфликты**: кандидаты из общего почтового ящика и платформы; при конфликте из трёх версий правок ты указываешь причину, вместо того чтобы молча перезаписать
+- **Часы Check Partner**: журнал квот по 15 минут с предупреждением при 80%
+- **Доступность и два языка**: WCAG 2.1 AA, адаптивность от 320 px, английский и немецкий
 
-- **Действуйте по Today, Pulse и Brief**: смотрите, что нужно сделать сейчас, как развивается книга клиентов и какие обязательства на эту неделю закреплены за каждым человеком
-- **Просматривайте Company 360**: отвечайте на десять ключевых вопросов по каждой учётной записи, получая живые данные из соседних приложений и честно видя, чего не хватает
-- **Дожимайте сделки и ведите воронку**: отслеживайте следующие действия, возраст коммерческого предложения, последовательности, причины проигрыша и метки прогноза
-- **Не давайте продлениям сорваться**: отправляйте ровно по одному напоминанию за 60/30/7/0/+7 дней и предоставляйте ленту ICS для вашего календаря
-- **Покрывайте ключевые учётные записи**: отслеживайте роли на стороне покупателя, следующий контакт и открытые обещания клиенту
-- **Наставляйте без обвинений**: используйте доску застрявших сделок, замещение в отсутствие, которое не может перехватить учётные записи, и массовое переназначение
-- **Используйте общий почтовый ящик**: используйте IMAP по папкам и отправку по SMTP с совместным доступом по задумке, чтобы почта здесь была видна рабочему пространству
-- **Переключайте рабочие пространства с ролями**: используйте переключатель и закрывающие доступ списки разрешений из каталога
-- **Проверяйте кандидатов и разрешайте конфликты**: проверяйте кандидатов из общей почты и платформы; запрашивайте причину при трёхсторонних конфликтах правок вместо молчаливой победы одной версии
-- **Учитывайте часы партнёра Check Partner**: ведите журнал квоты с шагом 15 минут с оповещением при 80%
-- **Работайте доступно на двух языках**: соответствуйте WCAG 2.1 AA при адаптивной вёрстке от 320 px на английском и немецком языках
+**Веб приложение бесплатно** (AGPL). Места для дополнительного мобильного приложения веб приложение никогда не блокируют.
 
-Используйте веб-приложение бесплатно: лицензионный сбор (AGPL) не взимается. Лицензионные места на мобильные и терминальные приложения никогда не блокируют веб-приложение.
+## Ясные границы
 
-## Чёткие границы
-
-- CustomerCheck представляет собой слой отношений с клиентами. Журналы, счета и обращения остаются в своих приложениях.
+- CustomerCheck это уровень отношений. Книги, счета и заявки остаются в своих приложениях.
 - Заявленные базы данных: MySQL и PostgreSQL.
 
 ## Требования
@@ -428,31 +428,31 @@ Utilizem a aplicação web gratuitamente, sem taxa de licença (AGPL). Os lugare
 - Nextcloud 32–35
 - PHP 8.2+
 - MySQL или PostgreSQL
-	]]></description>
+]]></description>
 	<description lang="tr"><![CDATA[
-# Tutun Nextcloud'unuzda ekibinizin tamamı için tek paylaşılan müşteri defterini
+# Nextcloud'unda tüm ekibin için tek paylaşılan müşteri defteri
 
-Kendi Nextcloud'unuzda ekibinizin tamamı için tek paylaşılan müşteri defteri tutun ve kimin aktif olduğunu, neyin sonraki adımı gerektirdiğini ve hangi yenilemelerin yaklaştığını görün. Bunu ikinci bir SaaS yerine, zaten çalıştırdığınız Check uygulamaları ve Groupware ile birleştirin.
+Kendi Nextcloud'unda tüm ekibin için tek paylaşılan müşteri defteri tutarsın ve kimin aktif olduğunu, hangi adımın gerektiğini ve hangi yenilemelerin yaklaştığını görürsün. Bunu ikinci bir SaaS yerine, zaten çalıştırdığın Check uygulamaları ve Groupware ile birleştirirsin.
 
-Bilinçli biçimde odaklı kalın: rakamları ProjectCheck'te, faturaları faturalama uygulamasında ve talepleri TicketCheck'te tutun ve aynı verileri müşteri odaklı bir çalışma alanına dönüştürmek için CustomerCheck'i kullanın.
+Kapsam bilinçli biçimde dar tutulur: rakamlar ProjectCheck'te, faturalar faturalama uygulamasında ve talepler TicketCheck'te kalır. CustomerCheck aynı verileri müşteri odaklı çalışma alanına dönüştürür.
 
-## Öne çıkanlar
+## Öne çıkan işlevler
 
-- **Today, Pulse ve Brief ile harekete geçin**: şimdi neye müdahale edeceğinizi, defterin nasıl gittiğini ve her kişinin hafta için üstlendiği taahhütleri görün
-- **Company 360'ı gözden geçirin**: hesap başına on komut sorusunu yanıtlayın; kardeş uygulamalardan canlı veri çekin ve eksik olanı dürüstçe gösterin
-- **Anlaşmaları takip edin ve satış hattınızı yönetin**: sonraki eylemleri, teklif yaşını, dizileri, kayıp nedenlerini ve tahmin etiketlerini izleyin
-- **Yenilemelerin kaymasına izin vermeyin**: 60/30/7/0/+7 günde tam olarak bir kez gönderilen hatırlatmalar gönderin ve takviminiz için bir ICS akışı kullanın
-- **Önemli hesapları kapsayın**: satın alma rollerini, sonraki teması ve açık müşteri vaatlerini izleyin
-- **Suçlamadan koçluk yapın**: takılı kalan anlaşmalar panosu, hesapları sahiplenemeyen ofis dışı vekâlet ve toplu yeniden atama kullanın
-- **Paylaşılan bir posta kutusu kullanın**: klasör tabanlı IMAP ve SMTP gönderimi, tasarımla paylaşılan kullanım; buradaki posta çalışma alanına görünür olur
-- **Çalışma alanları arasında rolleriyle geçiş yapın**: değiştiriciyi ve hataya kapalı (fail-closed) dizin izin listelerini kullanın
-- **Adayları gözden geçirin ve çakışmaları çözümleyin**: paylaşılan posta ve platform adaylarını denetleyin; üç yönlü düzenleme çakışmalarında sessizce kazanmak yerine gerekçe isteyin
-- **Check Partner saatlerinizi kaydedin**: %80 uyarısıyla 15 dakikalık kota kaydı tutun
-- **İki dilde erişilebilir çalışın**: WCAG 2.1 AA'yı karşılayın; 320 px'den itibaren duyarlı düzenle, İngilizce ve Almanca dillerinde
+- **Bugün, Pulse ve Brief ile harekete geç**: şimdi neye müdahale edeceğini, defterin nasıl gittiğini ve her kişinin bu hafta üstlendiği taahhütleri görürsün
+- **Company 360'a göz at**: her hesap için on temel soruyu yanıtlarsın. Verileri kardeş uygulamalardan canlı çekersin ve eksikleri dürüstçe gösterirsin
+- **Fırsatları izle ve satış hattını yönet**: sonraki adımları, teklif yaşını, dizileri, kaybedilme gerekçelerini ve tahmin etiketlerini izlersin
+- **Yenilemeleri kaçırma**: hatırlatmaları tam bir kez, 60, 30, 7, 0 ve artı 7 günlerde gönderirsin ve takvimin için ICS akışı kullanırsın
+- **Önemli hesapları kapsama**: satın alma rollerini, sonraki teması ve açık müşteri vaatlerini izlersin
+- **Suçlamadan koçluk yap**: takılı fırsat panosu, hesapları sahiplenmeyen izin vekâleti ve toplu yeniden atama kullanırsın
+- **Paylaşılan posta kutusunu kullan**: klasör tabanlı IMAP ve SMTP gönderimi, tasarım gereği paylaşılan kullanım. Posta çalışma alanına görünür olur
+- **Çalışma alanları arasında rolleriyle geçiş yap**: değiştirici ve hata kapalı dizin izin listeleri kullanırsın
+- **Adaylara göz at ve çakışmaları çöz**: paylaşılan posta ve platform adaylarını denetlersin. Üç yönlü düzenleme çakışmalarında sessizce kazanmak yerine gerekçe istersin
+- **Check Partner saatlerini kaydet**: yüzde 80 uyarısıyla 15 dakikalık bloklarda sınır kaydını tutarsın
+- **İki dilde erişilebilir çalış**: WCAG 2.1 AA'yı hedeflersin, 320 px genişlikten itibaren duyarlı yerleşim, İngilizce ve Almanca
 
-Web uygulamasını ücretsiz kullanın; lisans ücreti yoktur (AGPL). Mobil ve terminal uygulamalarının lisans koltukları web uygulamasını asla engellemez.
+Web uygulaması ücretsizdir ve lisans ücreti yoktur (AGPL). Mobil ve terminal uygulamalarının lisans hakları web uygulamasını asla engellemez.
 
-## Net sınırlar
+## Açık sınırlar
 
 - CustomerCheck ilişki katmanıdır. Defterler, faturalar ve talepler kendi uygulamalarında kalır.
 - Bildirilen veritabanları: MySQL ve PostgreSQL.
@@ -466,7 +466,7 @@ Web uygulamasını ücretsiz kullanın; lisans ücreti yoktur (AGPL). Mobil ve t
 	<description lang="zh-hans"><![CDATA[
 # 在 Nextcloud 中为整个团队维护一本共享客户册
 
-在您自己的 Nextcloud 上为整个团队维护一本共享客户册，查看谁处于活跃状态、接下来需要采取什么行动、哪些续约即将到来，并与您已经运行的 Check 应用和 Groupware 结合使用，而不是再使用第二个 SaaS。
+在你自己的 Nextcloud 上为整个团队维护一本共享客户册，查看谁处于活跃状态、接下来需要采取什么行动、哪些续约即将到来，并与你已经运行的 Check 应用和 Groupware 结合使用，而不是再使用第二个 SaaS。
 
 保持明确的分工：数字保存在 ProjectCheck 中，发票保存在开票应用中，工单保存在 TicketCheck 中；使用 CustomerCheck 将相同数据转化为面向客户的工作区。
 
@@ -474,8 +474,8 @@ Web uygulamasını ücretsiz kullanın; lisans ücreti yoktur (AGPL). Mobil ve t
 
 - **处理 Today、Pulse 和 Brief 中的事项**：查看现在应当采取的行动、客户册的整体状况，以及每个人本周承担的承诺
 - **查看 Company 360**：回答每个账户的十个核心问题，从同系应用实时获取数据，并如实显示缺失的信息
-- **跟进交易并管理销售管线**：跟踪下一步行动、报价账龄、跟进序列、丢单原因和预测标签
-- **避免续约期限被错过**：在 60/30/7/0/+7 天时发送恰好一次的提醒，并提供日历 ICS 订阅源
+- **跟进商机并管理销售管道**：跟踪下一步行动、报价发出后的时间、跟进节奏、丢单原因和预测标签
+- **续约不会被错过**：在到期前 60、30、7、0 天和逾期第 7 天各提醒一次，并提供日历 ICS 订阅源
 - **覆盖重点客户**：跟踪采购角色、下一次联系和对客户尚未兑现的承诺
 - **不带指责地开展辅导**：使用卡住的交易看板、不会抢夺账户的休假代管功能，并进行批量重新分配
 - **共享邮箱**：使用按文件夹划分的 IMAP 和 SMTP 发送功能，邮箱按设计即为共享，因此此处的邮件对工作区可见
@@ -484,7 +484,7 @@ Web uygulamasını ücretsiz kullanın; lisans ücreti yoktur (AGPL). Mobil ve t
 - **记录 Check Partner 工时**：记录以 15 分钟为单位的配额日志，并在达到 80% 时发出警报
 - **以两种语言无障碍地开展工作**：达到 WCAG 2.1 AA 标准，采用从 320 px 起的响应式布局，并支持英语和德语界面
 
-免费使用网页应用，无需支付许可证费（AGPL）。移动和终端应用的许可席位从不限制网页应用的使用。
+网页应用免费使用，无许可证费（AGPL）。移动和终端应用的具名许可席位不会限制网页应用的使用。
 
 ## 明确边界
 
@@ -498,39 +498,39 @@ Web uygulamasını ücretsiz kullanın; lisans ücreti yoktur (AGPL). Mobil ve t
 - MySQL 或 PostgreSQL
 	]]></description>
 	<description lang="zh-hant"><![CDATA[
-# 在 Nextcloud 中為整個團隊保存一本共享客戶帳冊
+# 在 Nextcloud 為整個團隊維護一本共享客戶帳冊
 
-在您自己的 Nextcloud 上為整個團隊保存一本共享客戶帳冊，查看誰正在活動、什麼需要下一步、哪些續約即將到來，並與您已在執行的 Check 應用程式及 Groupware 連結，而不必再用第二套 SaaS。
+你在自己的 Nextcloud 為整個團隊維護一本共享客戶帳冊，立即看見誰正在處理、下一步是什麼，以及哪些續約即將到來。資料會與你已在執行的 Check 應用程式及 Groupware 連結，不必再導入另一套 SaaS 客戶管理系統。
 
-保持刻意的專注：將數字留在 ProjectCheck，將發票留在開票應用程式，將票券留在 TicketCheck，並使用 CustomerCheck 將相同資料轉為面向客戶的工作區。
+範圍刻意保持專注：數字留在 ProjectCheck，發票留在開票應用程式，工單留在 TicketCheck。CustomerCheck 把相同資料轉換成面向客戶的工作區。
 
 ## 亮點
 
-- **依「今日」、Pulse 與 Brief 行動**：查看現在該處理什麼、客戶帳冊運作情形，以及每個人本週負責的承諾
-- **檢視公司 360**：依每個帳戶回答十個指揮問題，即時從同系列應用程式拉取資料，並誠實顯示缺少什麼
-- **追蹤商機並管理銷售管道**：追蹤下一步行動、報價帳齡、跟進序列、未成交原因與預測標籤
-- **防止續約溜失**：在 60/30/7/0/+7 天恰好發送一次提醒，並提供行事曆 ICS 訂閱源
-- **涵蓋關鍵客戶**：追蹤採購角色、下一次接觸與對客戶未完成的承諾
-- **不歸咎地輔導**：使用卡住商機總覽、無法搶走帳戶的代理覆蓋，以及批次重新指派
-- **共享信箱**：使用依資料夾的 IMAP 加上 SMTP 寄信，設計上即共享，讓此處郵件對工作區可見
-- **以角色切換工作區**：使用切換器與失敗即關閉（fail-closed）的目錄允許清單
-- **檢視候選項目並解決衝突**：檢查共享郵件與平台候選項目；三方編輯衝突時要求說明理由，而不是無聲地勝出
-- **記錄 Check Partner 工時**：記錄 15 分鐘額度日誌，80% 時警示
-- **以兩種語言無障礙地工作**：符合 WCAG 2.1 AA，自 320 px 起響應式版面，提供英文與德文
+- **依「今日」、Pulse 與 Brief 行動**：看見現在該處理什麼、客戶帳冊運作情形，以及每個人本週負責的承諾
+- **查看公司 360 度全貌**：針對每位客戶回答十個關鍵問題，資料即時來自同系列應用程式，缺少的資訊也會誠實顯示
+- **追蹤商機與銷售管道**：追蹤下一步行動、報價帳齡、跟進順序、未成交原因與預測標籤
+- **不遺失續約**：在到期前 60、30、7、0 與加 7 天各提醒一次，並提供行事曆 ICS 訂閱源
+- **照顧關鍵客戶**：追蹤採購角色、下一次聯絡時間，以及對客戶尚未完成的承諾
+- **不責怪地輔導團隊**：使用卡住商機總覽、代理覆蓋（不會搶走他人帳戶），以及批次重新指派
+- **共用信箱**：依資料夾的 IMAP 收信與 SMTP 寄信，設計上一開始就共用，讓工作區成員看見郵件
+- **以角色切換工作區**：切換器與目錄允許清單採失敗即關閉方式運作
+- **檢視候選項目並處理衝突**：檢查共用信箱與平台候選項目，三方同時編輯時要求說明，而不是默默覆寫
+- **記錄 Check Partner 工時**：以 15 分鐘為單位記錄額度，達到 80% 時警告
+- **以兩種語言無障礙工作**：以 WCAG 2.1 AA 為目標，版面自 320 px 起響應式調整，提供英文與德文
 
-免費使用網頁應用程式，無需支付授權費（AGPL）。移動與終端應用授權席位絕不會限制網頁應用程式。
+網頁應用程式免費使用，沒有授權費（AGPL）。行動應用程式與終端機應用程式的具名授權席位不會限制網頁版使用。
 
-## 明確邊界
+## 明確限制
 
-- CustomerCheck 是關係層。帳簿、發票與票券留在各自的應用程式中。
-- 已宣告的資料庫：MySQL 與 PostgreSQL。
+- CustomerCheck 是客戶關係層。帳簿、發票與工單仍留在各自的應用程式。
+- 宣告支援的資料庫：MySQL 與 PostgreSQL。
 
 ## 環境需求
 
 - Nextcloud 32–35
 - PHP 8.2+
 - MySQL 或 PostgreSQL
-	]]></description>
+]]></description>
 
 		<version>1.10.0</version>
 	<licence>AGPL-3.0-or-later</licence>
