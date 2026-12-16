@@ -13,6 +13,7 @@
 $isSystemAdmin = !empty($_['isSystemAdmin']);
 $lastReceipt = is_array($_['transferLastReceipt'] ?? null) ? $_['transferLastReceipt'] : null;
 ?>
+<div class="crm-page-stack">
 <section class="crm-card crm-section" aria-labelledby="crm-xfer-export-h" id="crm-transfer-export-card">
 	<header class="crm-section__header">
 		<div>
@@ -120,6 +121,7 @@ $lastReceipt = is_array($_['transferLastReceipt'] ?? null) ? $_['transferLastRec
 		<div id="crm-transfer-import-status" class="crm-form-row__hint" role="status" aria-live="polite"></div>
 	</form>
 </section>
+</div>
 
 <dialog id="crm-transfer-report" class="crm-dialog crm-transfer-report" aria-labelledby="crm-transfer-report-h">
 	<div class="crm-dialog__body">
