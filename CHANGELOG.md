@@ -5,6 +5,51 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.10.1 - 2026-12-17
+
+### Fixed
+
+- resync self-contained dropzone focus ring
+- repair catalog semantics and runtime coverage
+- collapse connected apps table on phones
+- make lead and support writes durable
+- resync hidden input cascade hardening
+- restore canonical plural metadata
+- resync license-page zh translations
+- complete and fix Chinese (zh_CN/zh_TW) translations
+
+### Added
+
+- commit pending intake/product work + resync artifacts
+- fill store descriptions + summaries to 15 locales
+- localized summaries for all shipped description locales
+- bearer-scoped usage facade probe + pulse funnel follow-up
+
+### Changed
+
+- resync config-transfer
+- commit pending worktree changes
+- resync app-feedback, config-transfer and support-us consumer copies
+- import table catalog in backup integrity test
+- refresh localized app metadata
+- restore CRM positioning in store summaries
+- resync config-transfer disclosure affordance
+- resync shared engine (apply locks released post-commit, REPLACE wipe in locked window)
+- rewrite ZH-Hant app-store texts (summary/description)
+- rewrite ZH app-store texts (summary/description)
+- rewrite RU app-store texts (summary/description)
+- rewrite TR app-store texts (summary/description)
+- rewrite NB app-store texts (summary/description)
+- rewrite DA app-store texts (summary/description)
+- rewrite SV app-store texts (summary/description)
+- rewrite PT app-store texts (summary/description)
+- rewrite PL app-store texts (summary/description)
+- rewrite IT app-store texts (summary/description)
+- rewrite NL app-store texts (summary/description)
+- rewrite ES app-store texts (summary/description)
+- rewrite FR app-store texts (summary/description)
+- rewrite DE+EN app-store texts (summary/description)
+
 ## 1.10.0 - 2026-12-11
 
 ### Added
