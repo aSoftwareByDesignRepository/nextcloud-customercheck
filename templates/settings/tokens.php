@@ -39,6 +39,15 @@ $settings = is_array($_['settings'] ?? null) ? $_['settings'] : [];
 					</div>
 					<p id="crm-order-url-help" class="form-help"><?php p($l->t('Licence orders from the website. Creates the company (or finds it by email), a deal, draft licences, and “Issue licence” / “Write invoice” tasks. On the website set customercheck_order_url to the part ending in /hooks/order and customercheck_order_token to the secret after /order/. Same rate limit as leads.')); ?></p>
 				</div>
+				<div class="form-group">
+					<label class="form-label" id="crm-deadletter-url-label" for="crm-deadletter-url"><?php p($l->t('Website deadletter report link')); ?></label>
+					<div class="crm-token-row">
+						<input id="crm-deadletter-url" class="form-input crm-input" type="text" readonly value="<?php p($settings['deadletterWebhookUrl'] ?? ''); ?>" autocomplete="off" spellcheck="false">
+						<button type="button" class="crm-btn crm-btn--secondary" data-copy-target="crm-deadletter-url" aria-describedby="crm-deadletter-url-label"><?php p($l->t('Copy')); ?></button>
+						<button type="button" class="crm-btn crm-btn--danger" data-rotate-token="deadletter" aria-describedby="crm-deadletter-url-label"><?php p($l->t('Rotate')); ?></button>
+					</div>
+					<p class="form-help"><?php p($l->t('The website posts a counts-only deadletter summary to this URL when intake retries are exhausted. Same rate limit as leads.')); ?></p>
+				</div>
 			<?php endif; ?>
 		</div>
 	</section>

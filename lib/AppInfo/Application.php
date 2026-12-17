@@ -257,6 +257,17 @@ class Application extends App implements IBootstrap
 			$c->get(\Psr\Log\LoggerInterface::class),
 			$c->get(IURLGenerator::class),
 		));
+		$context->registerService(\OCA\CustomerCheck\Service\IntakeDeadletterService::class, fn ($c) => new \OCA\CustomerCheck\Service\IntakeDeadletterService(
+			$c->get(SettingsService::class),
+			$c->get(RateLimitService::class),
+			$c->get(\OCP\IConfig::class),
+			$c->get(IFactory::class)->get(self::APP_ID),
+		));
+		$context->registerService(\OCA\CustomerCheck\Public\CrmAttentionReadFacade::class, fn ($c) => new \OCA\CustomerCheck\Public\CrmAttentionReadFacade(
+			$c->get(AccessControlService::class),
+			$c->get(\OCA\CustomerCheck\Service\IntakeDeadletterService::class),
+			$c->get(\Psr\Log\LoggerInterface::class),
+		));
 
 		$context->registerNotifierService(Notifier::class);
 		$context->registerDashboardWidget(TodayWidget::class);

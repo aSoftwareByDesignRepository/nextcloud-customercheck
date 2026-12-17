@@ -18,6 +18,12 @@ declare(strict_types=1);
 
 $l = $_['l'] ?? \OCP\Util::getL10N('customercheck');
 $urlGenerator = $_['urlGenerator'] ?? null;
+
+// Standalone shell page: navigation.css carries the nav-footer styles and
+// common/app-feedback the Help popover — page-start renders the footer, so
+// the template declares its assets itself (20261215 contract).
+\OCP\Util::addStyle('customercheck', 'navigation');
+\OCP\Util::addScript('customercheck', 'common/app-feedback');
 $appDisplayName = 'CustomerCheck';
 $vendorMarkUrl = '';
 if ($urlGenerator instanceof \OCP\IURLGenerator) {

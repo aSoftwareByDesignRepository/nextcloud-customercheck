@@ -255,7 +255,7 @@ return [
 		['name' => 'settings_api#update', 'url' => '/api/v1/settings', 'verb' => 'PUT'],
 		['name' => 'settings_api#updateMe', 'url' => '/api/v1/settings/me', 'verb' => 'PUT'],
 		['name' => 'settings_api#searchUsers', 'url' => '/api/v1/settings/users', 'verb' => 'GET'],
-		['name' => 'settings_api#rotateToken', 'url' => '/api/v1/settings/tokens/{kind}/rotate', 'verb' => 'POST', 'requirements' => ['kind' => 'ics|lead|order']],
+		['name' => 'settings_api#rotateToken', 'url' => '/api/v1/settings/tokens/{kind}/rotate', 'verb' => 'POST', 'requirements' => ['kind' => 'ics|lead|order|deadletter']],
 		['name' => 'settings_api#productCodes', 'url' => '/api/v1/settings/product-codes', 'verb' => 'GET'],
 		['name' => 'settings_api#saveProductCodes', 'url' => '/api/v1/settings/product-codes', 'verb' => 'PUT'],
 		['name' => 'settings_api#personalMailOAuthConfig', 'url' => '/api/v1/settings/personal-mail-oauth', 'verb' => 'GET'],
@@ -346,5 +346,6 @@ return [
 		['name' => 'lead_webhook#receive', 'url' => '/hooks/lead/{token}', 'verb' => 'POST'],
 		['name' => 'support_webhook#receive', 'url' => '/hooks/support/{token}', 'verb' => 'POST'],
 		['name' => 'website_order_webhook#receive', 'url' => '/hooks/order/{token}', 'verb' => 'POST'],
+		['name' => 'intake_deadletter_webhook#receive', 'url' => '/hooks/intake-deadletter/{token}', 'verb' => 'POST'],
 	],
 ];

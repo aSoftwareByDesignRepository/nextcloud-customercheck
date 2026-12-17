@@ -868,6 +868,7 @@ class FacadeProbeService
 			'invoicecheck' => ['facade' => 'OCA\\InvoiceCheck\\Public\\IcAttentionReadFacade', 'label' => 'InvoiceCheck'],
 			'tourcheck' => ['facade' => 'OCA\\TourCheck\\Public\\TcAttentionReadFacade', 'label' => 'TourCheck'],
 			'privacycheck' => ['facade' => 'OCA\\PrivacyCheck\\Public\\PrcAttentionReadFacade', 'label' => 'PrivacyCheck'],
+			'customercheck' => ['facade' => 'OCA\\CustomerCheck\\Public\\CrmAttentionReadFacade', 'label' => 'CustomerCheck'],
 		];
 	}
 

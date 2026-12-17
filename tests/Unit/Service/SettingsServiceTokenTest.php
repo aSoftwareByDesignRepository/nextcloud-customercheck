@@ -28,10 +28,10 @@ class SettingsServiceTokenTest extends TestCase
 		);
 
 		$random = $this->createMock(ISecureRandom::class);
-		$random->expects($this->exactly(4))->method('generate')->with(
+		$random->expects($this->exactly(5))->method('generate')->with(
 			64,
 			ISecureRandom::CHAR_DIGITS . 'abcdef',
-		)->willReturnOnConsecutiveCalls(str_repeat('a', 64), str_repeat('b', 64), str_repeat('c', 64), str_repeat('d', 64));
+		)->willReturnOnConsecutiveCalls(str_repeat('a', 64), str_repeat('b', 64), str_repeat('c', 64), str_repeat('d', 64), str_repeat('e', 64));
 
 		$access = $this->createMock(AccessControlService::class);
 		$url = $this->createMock(IURLGenerator::class);
@@ -43,6 +43,8 @@ class SettingsServiceTokenTest extends TestCase
 		$this->assertSame(str_repeat('c', 64), $stored[Constants::CONFIG_ORDER_TOKEN] ?? null);
 		// SU-FM-03: support webhook token is the fourth ensured token.
 		$this->assertSame(str_repeat('d', 64), $stored[Constants::CONFIG_SUPPORT_TOKEN] ?? null);
+		// I-07: intake-deadletter hook token is the fifth ensured token.
+		$this->assertSame(str_repeat('e', 64), $stored[Constants::CONFIG_DEADLETTER_TOKEN] ?? null);
 		$this->assertSame(Application::APP_ID, Application::APP_ID);
 	}
 }

@@ -23,7 +23,7 @@ final class PublicPackagingContractTest extends TestCase
 		$this->assertStringNotContainsString('internal only', strtolower($xml));
 		$this->assertStringContainsString('<id>customercheck</id>', $xml);
 		$this->assertStringContainsString('CRM for Nextcloud', $xml);
-		$this->assertStringContainsString('CRM für Nextcloud', $xml);
+		$this->assertStringContainsString('CRM für deine Nextcloud', $xml);
 		$this->assertMatchesRegularExpression('/<licence>\s*agpl/i', $xml);
 	}
 }

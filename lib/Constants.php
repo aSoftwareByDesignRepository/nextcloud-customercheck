@@ -30,6 +30,10 @@ final class Constants
 	public const CONFIG_ORDER_TOKEN = 'order_token';
 	/** SU-FM-03 website support intake token (secret class, like lead/order). */
 	public const CONFIG_SUPPORT_TOKEN = 'support_token';
+	/** I-07 website deadletter attention token (secret class, like lead/order). */
+	public const CONFIG_DEADLETTER_TOKEN = 'deadletter_token';
+	/** I-07 last reported website-intake deadletter snapshot (JSON counts-only). */
+	public const CONFIG_INTAKE_DEADLETTER = 'intake_deadletter_state';
 	/** SU-FM-03 NC uid the support webhook acts as when creating TC tickets. Empty = ticket-create unavailable (activity-only fallback). */
 	public const CONFIG_SUPPORT_TICKET_ACTOR = 'support_ticket_actor';
 	public const CONFIG_CADENCE_ENABLED = 'cadence_enabled';
@@ -54,6 +58,7 @@ final class Constants
 		self::CONFIG_LEAD_TOKEN => '',
 		self::CONFIG_ORDER_TOKEN => '',
 		self::CONFIG_SUPPORT_TOKEN => '',
+		self::CONFIG_DEADLETTER_TOKEN => '',
 		self::CONFIG_SUPPORT_TICKET_ACTOR => '',
 		self::CONFIG_CADENCE_ENABLED => '1',
 		self::CONFIG_VTODO_CALENDAR_URI => '',
@@ -69,6 +74,7 @@ final class Constants
 		self::CONFIG_LEAD_TOKEN,
 		self::CONFIG_ORDER_TOKEN,
 		self::CONFIG_SUPPORT_TOKEN,
+		self::CONFIG_DEADLETTER_TOKEN,
 	];
 
 	/** User config key for the pipeline view preference (§4.9.3). */

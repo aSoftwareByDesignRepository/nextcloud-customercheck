@@ -178,6 +178,7 @@ $renderTodayTable = static function (array $items, bool $allowDone) use ($l, $ur
 		'attention.trip_suggestions' => $l->t('Trip suggestions to review'),
 		'attention.import_errors' => $l->t('Import errors to review'),
 		'attention.work_orders_triage' => $l->t('Work orders to triage'),
+		'attention.intake_deadletter' => $l->t('Website intake failures to review'),
 	];
 	?>
 	<?php if ($attentionChips !== [] || $attentionUnavailable !== []): ?>
