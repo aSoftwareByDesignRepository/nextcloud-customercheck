@@ -99,6 +99,10 @@ final class ImapConnectionTest extends TestCase
 		$parts = explode(' · ', $joined);
 		$this->assertSame(['Authentication failed', 'extra1', 'extra2'], $parts);
 		$this->assertSame('', ImapConnection::collectErrors(false, null));
+		// php-imap signals "no error" with false in both readers.
+		$this->assertSame('', ImapConnection::collectErrors(false, false));
+		$this->assertSame('last error', ImapConnection::collectErrors(null, 'last error'));
+		$this->assertSame('last error', ImapConnection::collectErrors([], 'last error'));
 	}
 
 	public function testIsBlockedMailHostRejectsLoopbackAndPrivateLiterals(): void
@@ -114,6 +118,31 @@ final class ImapConnectionTest extends TestCase
 		$this->assertTrue(ImapConnection::isBlockedMailHost('::1'));
 		$this->assertTrue(ImapConnection::isBlockedIp('fc00::1'));
 		$this->assertTrue(ImapConnection::isBlockedIp('fe80::1'));
+	}
+
+	public function testIsBlockedIpRejectsEmbeddedIpv4InIpv6Forms(): void
+	{
+		// PHP's FILTER_FLAG_NO_PRIV_RANGE|NO_RES_RANGE judges the IPv6 range,
+		// never the embedded IPv4 - each of these reaches loopback/private/
+		// metadata through a perfectly "public-looking" v6 literal.
+		foreach ([
+			'::ffff:127.0.0.1',
+			'::ffff:169.254.169.254',
+			'::ffff:192.168.1.1',
+			'::ffff:10.0.0.1',
+			'0:0:0:0:0:ffff:127.0.0.1', // same address, uncompressed spelling
+			'::127.0.0.1',             // IPv4-compatible
+			'64:ff9b::192.168.1.1',    // NAT64
+			'2002:7f00:1::',          // 6to4 of 127.0.0.1
+			'2002:c0a8:101::',        // 6to4 of 192.168.1.1
+		] as $ip) {
+			$this->assertTrue(ImapConnection::isBlockedIp($ip), $ip . ' must be blocked');
+		}
+		// No over-blocking of ordinary public IPv4.
+		$this->assertFalse(ImapConnection::isBlockedIp('8.8.8.8'));
+		// The SSRF entry points inherit the verdict.
+		$this->assertTrue(ImapConnection::isBlockedMailHost('::ffff:127.0.0.1'));
+		$this->assertSame([], ImapConnection::verifiedDialIps('::ffff:169.254.169.254'));
 	}
 
 	public function testIsLiveUidAcceptsOnlyDecimalImapUids(): void
@@ -247,6 +276,32 @@ final class ImapConnectionTest extends TestCase
 		self::assertSame('1.2.3.4', ImapConnection::specHostForIp('1.2.3.4'));
 		self::assertSame('[2001:db8::1]', ImapConnection::specHostForIp('2001:db8::1'));
 		self::assertSame('[::1]', ImapConnection::specHostForIp(' ::1 '));
+	}
+
+	public function testDialPlanPinsVerifiedIpAndKeepsPeerName(): void
+	{
+		$plan = ImapConnection::dialPlan('2001:4860:4860::8888', 993, true);
+		self::assertNotNull($plan);
+		self::assertSame(['ssl://[2001:4860:4860::8888]:993'], $plan['remotes']);
+		self::assertSame('2001:4860:4860::8888', $plan['contextOptions']['ssl']['peer_name']);
+		self::assertTrue($plan['contextOptions']['ssl']['SNI_enabled']);
+
+		$plain = ImapConnection::dialPlan('8.8.8.8', 587, false);
+		self::assertNotNull($plain);
+		self::assertSame(['8.8.8.8:587'], $plain['remotes']);
+
+		// Blocked or unresolvable hosts have no plan at all - callers must refuse.
+		self::assertNull(ImapConnection::dialPlan('127.0.0.1', 993, true));
+		self::assertNull(ImapConnection::dialPlan('missing-host-q9x2.invalid', 993, true));
+	}
+
+	public function testOpenVerifiedTlsSocketRefusesUnresolvableHostBeforeDialing(): void
+	{
+		// Fail closed pre-dial: no TCP connect to a host whose address cannot be
+		// verified now (rebinding / port-oracle closure).
+		$dial = ImapConnection::openVerifiedTlsSocket('missing-host-q9x2.invalid', 993, 1.0);
+		self::assertNull($dial['fp']);
+		self::assertStringStartsWith('Connection blocked', $dial['detail']);
 	}
 
 	public function testOpenVerifiedTlsSocketFailsClosedOnRefusal(): void

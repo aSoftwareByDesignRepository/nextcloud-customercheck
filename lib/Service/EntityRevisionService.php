@@ -96,15 +96,18 @@ class EntityRevisionService
 		if ($ids === []) {
 			return 0;
 		}
-		$del = $this->db->getQueryBuilder();
-		$params = [];
-		foreach ($ids as $i => $id) {
-			$params[] = $del->createNamedParameter($id, IQueryBuilder::PARAM_INT, 'rid' . $i);
+		$deleted = 0;
+		foreach (array_chunk($ids, 1000) as $chunk) {
+			$del = $this->db->getQueryBuilder();
+			$del->delete('crm_entity_rev')
+				->where($del->expr()->in(
+					'id',
+					$del->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY),
+				));
+			$deleted += $del->executeStatement();
 		}
-		$del->delete('crm_entity_rev')
-			->where($del->expr()->in('id', $params));
 
-		return $del->executeStatement();
+		return $deleted;
 	}
 
 	private function normalizeStamp(string $value): string

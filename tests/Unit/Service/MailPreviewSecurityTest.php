@@ -539,7 +539,11 @@ final class MailPreviewSecurityTest extends TestCase
 		$send = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Service/MailSendService.php');
 		$this->assertStringContainsString('isBlockedMailHost($smtpHost)', $send);
 		$smtp = (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Support/SharedMailboxSmtpClient.php');
-		$this->assertStringContainsString('isBlockedMailHost($host)', $smtp);
+		// Host verification happens before any connect: the dial is pinned to
+		// pre-verified IPs via dialPlan (blocked/unresolvable => refuse, no TCP
+		// connect, no port oracle), with the hostname kept for SNI/cert checks.
+		$this->assertStringContainsString('ImapConnection::dialPlan($host', $smtp);
+		$this->assertStringContainsString("\$plan['remotes']", $smtp);
 		$companyJs = (string)file_get_contents(dirname(__DIR__, 3) . '/js/pages/company-detail.js');
 		$this->assertStringContainsString('Never seed body text from list/feed JSON', $companyJs);
 		$this->assertStringNotContainsString('if (item.preview)', $companyJs);

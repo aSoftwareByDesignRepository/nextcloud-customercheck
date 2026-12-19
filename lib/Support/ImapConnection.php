@@ -264,6 +264,37 @@ final class ImapConnection
 	}
 
 	/**
+	 * Pure dial plan for a credential-bearing socket: dial pre-verified IP
+	 * literals (DNS-rebinding TOCTOU closure) while keeping SNI and
+	 * certificate validation bound to the original hostname.
+	 *
+	 * @return array{remotes: list<string>, contextOptions: array<string, mixed>}|null
+	 *         null = refuse (blocked private/reserved address or unresolvable) — do not dial
+	 */
+	public static function dialPlan(string $host, int $port, bool $ssl): ?array
+	{
+		$host = self::normalizeHost($host);
+		$ips = self::verifiedDialIps($host);
+		if ($ips === []) {
+			return null;
+		}
+		$remotes = [];
+		foreach ($ips as $ip) {
+			$remotes[] = ($ssl ? 'ssl://' : '') . self::specHostForIp($ip) . ':' . $port;
+		}
+
+		return [
+			'remotes' => $remotes,
+			'contextOptions' => [
+				'ssl' => [
+					'peer_name' => $host,
+					'SNI_enabled' => true,
+				],
+			],
+		];
+	}
+
+	/**
 	 * Verified TLS dial (DNS-rebinding TOCTOU): stream_socket_client resolves
 	 * the hostname a second time at connect, so the dialed address is verified
 	 * here before the caller may write a single protocol byte. Every
@@ -278,16 +309,27 @@ final class ImapConnection
 	public static function openVerifiedTlsSocket(string $host, int $port, float $timeoutSeconds = 20.0): array
 	{
 		$host = self::normalizeHost($host);
-		$remote = 'ssl://' . $host . ':' . $port;
+		$plan = self::dialPlan($host, $port, true);
+		if ($plan === null) {
+			return ['fp' => null, 'detail' => 'Connection blocked — the dialed address is not allowed.']; // l10n-ok — machine-level admin diagnostic detail in connection-probe results (same class as server log lines, cf. ticketcheck ImapSyncClient); surrounding status copy is localized
+		}
+		$context = stream_context_create($plan['contextOptions']);
 		$errno = 0;
 		$errstr = '';
-		$fp = @stream_socket_client(
-			$remote,
-			$errno,
-			$errstr,
-			max(1.0, $timeoutSeconds),
-			STREAM_CLIENT_CONNECT,
-		);
+		$fp = false;
+		foreach ($plan['remotes'] as $remote) {
+			$fp = @stream_socket_client(
+				$remote,
+				$errno,
+				$errstr,
+				max(1.0, $timeoutSeconds),
+				STREAM_CLIENT_CONNECT,
+				$context,
+			);
+			if ($fp !== false) {
+				break;
+			}
+		}
 		if ($fp === false) {
 			$detail = self::sanitizeError($errstr !== '' ? $errstr : ('connect errno ' . $errno));
 
@@ -308,6 +350,15 @@ final class ImapConnection
 		if ($ip === '' || !filter_var($ip, FILTER_VALIDATE_IP)) {
 			return true;
 		}
+		// IPv6 forms that embed an IPv4 address bypass the flags below: PHP
+		// judges the v6 range, not the embedded v4, so ::ffff:127.0.0.1
+		// (mapped), ::169.254.169.254 (compatible), 64:ff9b::10.0.0.1 (NAT64)
+		// and 2002:7f00:1:: (6to4) all dial loopback/private/metadata.
+		// Unwrap and judge the embedded address by this same rule.
+		$embedded = self::embeddedIpv4($ip);
+		if ($embedded !== null && self::isBlockedIp($embedded)) {
+			return true;
+		}
 		// FILTER_FLAG_NO_PRIV_RANGE | NO_RES_RANGE covers RFC1918, loopback, link-local,
 		// and reserved ranges including 169.254.0.0/16 (cloud metadata).
 		$flags = FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
@@ -316,6 +367,39 @@ final class ImapConnection
 		}
 
 		return false;
+	}
+
+	/**
+	 * IPv4 literal embedded in a well-known IPv6 transition/translation
+	 * form, or null. inet_pton normalises every textual spelling first
+	 * (0:0:0:0:0:ffff:7f00:1 == ::ffff:127.0.0.1), so hex/compressed
+	 * variants cannot slip through.
+	 */
+	private static function embeddedIpv4(string $ip): ?string
+	{
+		$bin = @inet_pton($ip);
+		if (!is_string($bin) || strlen($bin) !== 16) {
+			return null;
+		}
+		$tail = static fn (string $four): string => (string)@inet_ntop($four);
+		$zeros = str_repeat("\0", 12);
+		// ::ffff:a.b.c.d (mapped) and ::a.b.c.d (compatible, :: excluded).
+		if (substr($bin, 0, 10) === str_repeat("\0", 10) && substr($bin, 10, 2) === "\xff\xff") {
+			return $tail(substr($bin, 12, 4));
+		}
+		if (substr($bin, 0, 12) === $zeros && substr($bin, 12, 4) !== "\0\0\0\0") {
+			return $tail(substr($bin, 12, 4));
+		}
+		// NAT64 well-known prefix 64:ff9b::/96.
+		if (substr($bin, 0, 12) === (string)@inet_pton('64:ff9b::')) {
+			return $tail(substr($bin, 12, 4));
+		}
+		// 6to4 2002:V4ADDR::/48.
+		if (substr($bin, 0, 2) === "\x20\x02") {
+			return $tail(substr($bin, 2, 4));
+		}
+
+		return null;
 	}
 
 	/**
@@ -480,9 +564,15 @@ final class ImapConnection
 	/**
 	 * Collect and clear php-imap error buffers into one sanitized string.
 	 *
-	 * @param list<string>|false|null $errors
+	 * Both php-imap readers signal "no error" with false, not null:
+	 * imap_errors() returns array|false and imap_last_error() returns
+	 * string|false. Accept the raw shapes so call sites never have to
+	 * coerce (a false passed to a ?string parameter is a TypeError).
+	 *
+	 * @param list<string>|false|null $errors imap_errors() shape
+	 * @param string|false|null $last imap_last_error() shape (false = no error)
 	 */
-	public static function collectErrors(array|false|null $errors, ?string $last): string
+	public static function collectErrors(array|false|null $errors, string|false|null $last): string
 	{
 		$parts = [];
 		if (is_array($errors)) {
@@ -493,7 +583,7 @@ final class ImapConnection
 				}
 			}
 		}
-		$last = self::sanitizeError($last);
+		$last = is_string($last) ? self::sanitizeError($last) : '';
 		if ($last !== '' && !in_array($last, $parts, true)) {
 			$parts[] = $last;
 		}

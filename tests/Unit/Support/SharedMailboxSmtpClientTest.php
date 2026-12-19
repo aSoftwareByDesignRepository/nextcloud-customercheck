@@ -84,6 +84,31 @@ final class SharedMailboxSmtpClientTest extends TestCase
 		]);
 	}
 
+	public function testSendRefusesUnresolvableHostBeforeDialing(): void
+	{
+		// No TCP connect may happen to a host whose address cannot be verified
+		// now: the old code dialed the hostname first and leaked a port oracle
+		// through "connect failed" vs "blocked address" errors.
+		try {
+			SharedMailboxSmtpClient::send([
+				'host' => 'missing-host-q9x2.invalid',
+				'port' => 587,
+				'enc' => 'tls',
+				'username' => 'u',
+				'password' => 'p',
+				'from' => 'a@b.c',
+				'to' => 'x@y.z',
+				'subject' => 'Hi',
+				'body' => 'Body',
+			]);
+			$this->fail('Expected ValidationException');
+		} catch (ValidationException $e) {
+			$this->assertStringContainsString('public mail host', $e->getMessage());
+			$this->assertStringNotContainsString('connect failed', $e->getMessage());
+			$this->assertArrayHasKey('smtp', $e->getFields());
+		}
+	}
+
 	public function testBuildDataPayloadPlainText(): void
 	{
 		$payload = SharedMailboxSmtpClient::buildDataPayload([

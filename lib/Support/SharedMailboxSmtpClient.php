@@ -181,21 +181,34 @@ final class SharedMailboxSmtpClient
 		self::assertConfig($cfg);
 
 		$host = ImapConnection::normalizeHost((string)($cfg['host'] ?? ''));
-		if (ImapConnection::isBlockedMailHost($host)) {
-			throw ValidationException::field(
-				'VALIDATION',
-				'smtp',
-				'Use a public mail host — localhost and private network addresses are not allowed.',
-			);
-		}
 		$port = (int)($cfg['port'] ?? 587);
 		$enc = strtolower(trim((string)($cfg['enc'] ?? 'tls')));
 		$user = (string)($cfg['username'] ?? '');
 		$pass = (string)($cfg['password'] ?? '');
 		$authMode = strtolower(trim((string)($cfg['authMode'] ?? 'password')));
 
-		$remote = ($enc === 'ssl' || $enc === 'smtps' ? 'ssl://' : '') . $host . ':' . ($port > 0 ? $port : ($enc === 'ssl' ? 465 : 587));
-		$fp = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT);
+		$ssl = $enc === 'ssl' || $enc === 'smtps';
+		// Pin the dial to pre-verified IPs: connecting to the hostname first
+		// would both reopen the DNS-rebinding window and leak an internal
+		// port oracle through the connect-refused vs blocked-peer errors.
+		$plan = ImapConnection::dialPlan($host, $port > 0 ? $port : ($ssl ? 465 : 587), $ssl);
+		if ($plan === null) {
+			throw ValidationException::field(
+				'VALIDATION',
+				'smtp',
+				'Use a public mail host — localhost and private network addresses are not allowed.',
+			);
+		}
+		$context = stream_context_create($plan['contextOptions']);
+		$errno = 0;
+		$errstr = '';
+		$fp = false;
+		foreach ($plan['remotes'] as $remote) {
+			$fp = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $context);
+			if ($fp !== false) {
+				break;
+			}
+		}
 		if ($fp === false) {
 			throw ValidationException::field('VALIDATION', 'smtp', 'SMTP connect failed: ' . $errstr);
 		}

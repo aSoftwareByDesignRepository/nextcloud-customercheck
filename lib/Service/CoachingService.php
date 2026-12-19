@@ -678,45 +678,43 @@ class CoachingService
 		if (!$this->db->tableExists('crm_deal_cl_item')) {
 			return;
 		}
-		$qb = $this->db->getQueryBuilder();
-		$params = [];
-		foreach ($itemIds as $i => $id) {
-			$params[] = $qb->createNamedParameter((int)$id, null, 'nid' . $i);
+		foreach (array_chunk(array_values($itemIds), 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('i.id')
+				->selectAlias('i.title', 'item_title')
+				->selectAlias('i.company_id', 'company_id')
+				->selectAlias('i.deal_id', 'deal_id')
+				->selectAlias('i.due_on', 'due_on')
+				->selectAlias('d.title', 'deal_title')
+				->selectAlias('c.name', 'company_name')
+				->from('crm_deal_cl_item', 'i')
+				->leftJoin('i', 'crm_deal', 'd', $qb->expr()->eq('i.deal_id', 'd.id'))
+				->leftJoin('i', 'crm_company', 'c', $qb->expr()->eq('i.company_id', 'c.id'))
+				->where($qb->expr()->eq('i.workspace_id', $qb->createNamedParameter($workspaceId)))
+				->andWhere($qb->expr()->eq('i.assignee_user_id', $qb->createNamedParameter($toUserId)))
+				->andWhere($qb->expr()->in('i.id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+			$r = $qb->executeQuery();
+			while ($row = $r->fetch()) {
+				$itemId = (int)$row['id'];
+				$this->notifications->notifyUser(
+					$toUserId,
+					Constants::NOTIFY_DEAL_CHECKLIST,
+					'deal_checklist_item',
+					(string)$itemId,
+					[
+						'workspaceId' => $workspaceId,
+						'companyId' => (int)$row['company_id'],
+						'companyName' => (string)($row['company_name'] ?? ''),
+						'dealId' => (int)$row['deal_id'],
+						'dealTitle' => (string)($row['deal_title'] ?? ''),
+						'checklistItemId' => $itemId,
+						'title' => (string)($row['item_title'] ?? ''),
+						'dueOn' => $row['due_on'] !== null ? (string)$row['due_on'] : null,
+					],
+				);
+			}
+			$r->closeCursor();
 		}
-		$qb->select('i.id')
-			->selectAlias('i.title', 'item_title')
-			->selectAlias('i.company_id', 'company_id')
-			->selectAlias('i.deal_id', 'deal_id')
-			->selectAlias('i.due_on', 'due_on')
-			->selectAlias('d.title', 'deal_title')
-			->selectAlias('c.name', 'company_name')
-			->from('crm_deal_cl_item', 'i')
-			->leftJoin('i', 'crm_deal', 'd', $qb->expr()->eq('i.deal_id', 'd.id'))
-			->leftJoin('i', 'crm_company', 'c', $qb->expr()->eq('i.company_id', 'c.id'))
-			->where($qb->expr()->eq('i.workspace_id', $qb->createNamedParameter($workspaceId)))
-			->andWhere($qb->expr()->eq('i.assignee_user_id', $qb->createNamedParameter($toUserId)))
-			->andWhere($qb->expr()->in('i.id', $params));
-		$r = $qb->executeQuery();
-		while ($row = $r->fetch()) {
-			$itemId = (int)$row['id'];
-			$this->notifications->notifyUser(
-				$toUserId,
-				Constants::NOTIFY_DEAL_CHECKLIST,
-				'deal_checklist_item',
-				(string)$itemId,
-				[
-					'workspaceId' => $workspaceId,
-					'companyId' => (int)$row['company_id'],
-					'companyName' => (string)($row['company_name'] ?? ''),
-					'dealId' => (int)$row['deal_id'],
-					'dealTitle' => (string)($row['deal_title'] ?? ''),
-					'checklistItemId' => $itemId,
-					'title' => (string)($row['item_title'] ?? ''),
-					'dueOn' => $row['due_on'] !== null ? (string)$row['due_on'] : null,
-				],
-			);
-		}
-		$r->closeCursor();
 	}
 
 	/**
@@ -732,41 +730,39 @@ class CoachingService
 		if (!$this->db->tableExists('crm_activity')) {
 			return;
 		}
-		$qb = $this->db->getQueryBuilder();
-		$params = [];
-		foreach ($activityIds as $i => $id) {
-			$params[] = $qb->createNamedParameter((int)$id, null, 'aid' . $i);
+		foreach (array_chunk(array_values($activityIds), 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('a.id')
+				->selectAlias('a.title', 'activity_title')
+				->selectAlias('a.company_id', 'company_id')
+				->selectAlias('a.due_date', 'due_date')
+				->selectAlias('c.name', 'company_name')
+				->from('crm_activity', 'a')
+				->innerJoin('a', 'crm_company', 'c', $qb->expr()->eq('a.company_id', 'c.id'))
+				->where($qb->expr()->eq('c.workspace_id', $qb->createNamedParameter($workspaceId)))
+				->andWhere($qb->expr()->eq('a.assignee_user_id', $qb->createNamedParameter($toUserId)))
+				->andWhere($qb->expr()->isNull('a.done_at'))
+				->andWhere($qb->expr()->in('a.id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+			$r = $qb->executeQuery();
+			while ($row = $r->fetch()) {
+				$activityId = (int)$row['id'];
+				$this->notifications->notifyUser(
+					$toUserId,
+					Constants::NOTIFY_ACTIVITY_ASSIGNED,
+					'activity',
+					(string)$activityId,
+					[
+						'workspaceId' => $workspaceId,
+						'companyId' => (int)$row['company_id'],
+						'companyName' => (string)($row['company_name'] ?? ''),
+						'activityId' => $activityId,
+						'title' => (string)($row['activity_title'] ?? ''),
+						'dueOn' => $row['due_date'] !== null ? (string)$row['due_date'] : null,
+					],
+				);
+			}
+			$r->closeCursor();
 		}
-		$qb->select('a.id')
-			->selectAlias('a.title', 'activity_title')
-			->selectAlias('a.company_id', 'company_id')
-			->selectAlias('a.due_date', 'due_date')
-			->selectAlias('c.name', 'company_name')
-			->from('crm_activity', 'a')
-			->innerJoin('a', 'crm_company', 'c', $qb->expr()->eq('a.company_id', 'c.id'))
-			->where($qb->expr()->eq('c.workspace_id', $qb->createNamedParameter($workspaceId)))
-			->andWhere($qb->expr()->eq('a.assignee_user_id', $qb->createNamedParameter($toUserId)))
-			->andWhere($qb->expr()->isNull('a.done_at'))
-			->andWhere($qb->expr()->in('a.id', $params));
-		$r = $qb->executeQuery();
-		while ($row = $r->fetch()) {
-			$activityId = (int)$row['id'];
-			$this->notifications->notifyUser(
-				$toUserId,
-				Constants::NOTIFY_ACTIVITY_ASSIGNED,
-				'activity',
-				(string)$activityId,
-				[
-					'workspaceId' => $workspaceId,
-					'companyId' => (int)$row['company_id'],
-					'companyName' => (string)($row['company_name'] ?? ''),
-					'activityId' => $activityId,
-					'title' => (string)($row['activity_title'] ?? ''),
-					'dueOn' => $row['due_date'] !== null ? (string)$row['due_date'] : null,
-				],
-			);
-		}
-		$r->closeCursor();
 	}
 
 	private function countMissedCommitments(int $workspaceId, string $userId, \DateTimeInterface $today): int
