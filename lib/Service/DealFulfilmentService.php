@@ -172,9 +172,9 @@ class DealFulfilmentService
 		try {
 			$pcId = $company->getPcCustomerId() !== null ? (int)$company->getPcCustomerId() : 0;
 			if ($pcId <= 0) {
-				return $this->urlGenerator->linkToRouteAbsolute('invoicecheck.page#createForm');
+				return $this->urlGenerator->linkToRouteAbsolute('invoicecheck.page.createForm');
 			}
-			return $this->urlGenerator->linkToRouteAbsolute('invoicecheck.page#createForm', [
+			return $this->urlGenerator->linkToRouteAbsolute('invoicecheck.page.createForm', [
 				'pc_customer_id' => $pcId,
 			]);
 		} catch (\Throwable) {

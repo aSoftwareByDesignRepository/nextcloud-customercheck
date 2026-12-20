@@ -261,7 +261,7 @@ class PaymentChaseService
 		try {
 			$pcId = $company->getPcCustomerId() !== null ? (int)$company->getPcCustomerId() : 0;
 			$params = $pcId > 0 ? ['pc_customer_id' => $pcId] : [];
-			return $this->urlGenerator->linkToRouteAbsolute('invoicecheck.page#createForm', $params);
+			return $this->urlGenerator->linkToRouteAbsolute('invoicecheck.page.createForm', $params);
 		} catch (\Throwable) {
 			return null;
 		}
