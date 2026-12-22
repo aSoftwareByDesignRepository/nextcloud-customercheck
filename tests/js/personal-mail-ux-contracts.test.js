@@ -148,6 +148,14 @@ describe('personal-mail settings UX contracts', () => {
     expect(js).toContain("getElementById('crm-pm-dsgvo')");
   });
 
+  it('workspace policy shows enabledAt + actor (US-001 AC-3)', () => {
+    const js = readFileSync(join(root, 'js/pages/settings.js'), 'utf8');
+    expect(js).toContain('crm-ws-personal-mail-policy-status');
+    expect(js).toContain('personalMailDsgvoAt');
+    expect(js).toContain('personalMailDsgvoBy');
+    expect(js).toContain('Enabled by %1$s on %2$s.');
+  });
+
   it('quarantined personal mailbox shows reconnect OAuth (US-002 ok⇄error)', () => {
     const js = readFileSync(join(root, 'js/pages/settings.js'), 'utf8');
     expect(js).toContain('needsReconnect');

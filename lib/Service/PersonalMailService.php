@@ -180,8 +180,11 @@ class PersonalMailService
 			'workspaceId' => $workspaceId,
 		]);
 		if (empty($test['ok'])) {
+			// Spec §9 error table: provider auth rejection is MAIL_AUTH_FAILED;
+			// network/host problems stay generic form validation.
+			$isAuthFailure = strtolower(trim((string)($test['reason'] ?? ''))) === 'auth';
 			throw ValidationException::field(
-				Constants::ERR_VALIDATION,
+				$isAuthFailure ? Constants::ERR_MAIL_AUTH_FAILED : Constants::ERR_VALIDATION,
 				'password',
 				(string)($test['message'] ?? $this->l10n->t('Could not connect to the mailbox. Check host and password.')),
 			);

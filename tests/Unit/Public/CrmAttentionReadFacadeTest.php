@@ -47,6 +47,7 @@ final class CrmAttentionReadFacadeTest extends TestCase
 		self::assertSame('attention.intake_deadletter', $items[0]['labelKey']);
 		self::assertSame('warning', $items[0]['severity']);
 		self::assertSame('customercheck.page.appSettings', $items[0]['deepLink']);
+		self::assertSame(0, $items[0]['viewCount']);
 		self::assertArrayNotHasKey('hash', $items[0]);
 	}
 

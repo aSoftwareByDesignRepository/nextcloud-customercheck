@@ -393,6 +393,26 @@ class MailSendService
 		// Disclosure is for in-app UI / API only — never append to customer-facing mail.
 		$fullBody = $body;
 		$fullHtml = $bodyHtml !== '' ? $bodyHtml : '';
+		// US-010 AC-4 / MAIL_HTML_REJECTED: nothing to send after signature/quote
+		// rules. An image-only signature still counts as content.
+		$htmlText = trim(preg_replace(
+			'/\x{00a0}/u',
+			' ',
+			html_entity_decode(strip_tags($fullHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+		) ?? '');
+		if (
+			trim($fullBody) === ''
+			&& $htmlText === ''
+			&& !$signatureApplied
+			&& $quotedText === ''
+			&& $quotedHtml === ''
+		) {
+			throw ValidationException::field(
+				Constants::ERR_MAIL_HTML_REJECTED,
+				'body',
+				$this->l10n->t('Write a message or add a signature before sending.'),
+			);
+		}
 		$companyId = isset($data['companyId']) ? (int)$data['companyId'] : 0;
 
 		$draftMeta = [

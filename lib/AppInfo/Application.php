@@ -269,6 +269,8 @@ class Application extends App implements IBootstrap
 			$c->get(\Psr\Log\LoggerInterface::class),
 		));
 
+		$context->registerCapability(\OCA\CustomerCheck\Capabilities::class);
+
 		$context->registerNotifierService(Notifier::class);
 		$context->registerDashboardWidget(TodayWidget::class);
 		$context->registerSearchProvider(CompanySearchProvider::class);

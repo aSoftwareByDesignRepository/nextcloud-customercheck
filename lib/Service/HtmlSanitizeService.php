@@ -69,15 +69,15 @@ final class HtmlSanitizeService
 
 	/**
 	 * Sanitize signature HTML (allows policy-safe img — AS-18).
+	 *
+	 * Deliberately does NOT truncate to the 64 KiB signature cap: the save
+	 * paths must see the true sanitized size so they can answer 422
+	 * MAIL_SIGNATURE_TOO_LARGE instead of silently storing a chopped
+	 * signature (US-011 AC-4 / NFR-11).
 	 */
 	public function sanitizeSignature(?string $html): string
 	{
-		$out = $this->sanitizeInternal($html, true);
-		if (strlen($out) > 65536) {
-			$out = substr($out, 0, 65536);
-		}
-
-		return $out;
+		return $this->sanitizeInternal($html, true);
 	}
 
 	/**

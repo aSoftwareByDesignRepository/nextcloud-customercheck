@@ -31,7 +31,7 @@ class CrmAttentionReadFacade
 	}
 
 	/**
-	 * @return list<array{kind:string,count:int,labelKey:string,severity:string,deepLink:string}>
+	 * @return list<array{kind:string,count:int,labelKey:string,severity:string,deepLink:string,viewCount:int}>
 	 */
 	public function itemsForActor(string $actorUid): array
 	{
@@ -57,6 +57,8 @@ class CrmAttentionReadFacade
 			'labelKey' => 'attention.intake_deadletter',
 			'severity' => 'warning',
 			'deepLink' => 'customercheck.page.appSettings',
+			// Reserved for NH-01 (view-only badge); v1 is act-only.
+			'viewCount' => 0,
 		]];
 	}
 }

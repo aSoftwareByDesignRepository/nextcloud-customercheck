@@ -440,7 +440,9 @@ test.describe('Personal email sync / Sales Inbox', () => {
         const el = document.querySelector('#app-content.crm-app .crm-sales-inbox__toolbar');
         return el ? getComputedStyle(el).flexDirection : '';
       });
-      if (viewport.width < 768) {
+      // Design system: grids/chrome stack at ≤768 px (breakpoint-md phone→tablet is
+      // 768 inclusive), so 768 is the mobile side of the boundary.
+      if (viewport.width <= 768) {
         expect(toolbarDir, `toolbar stacks on mobile @ ${viewport.name}`).toBe('column');
         const tabs = page.locator('#crm-sales-inbox-tabs [role="tab"]');
         const count = await tabs.count();
@@ -450,7 +452,7 @@ test.describe('Personal email sync / Sales Inbox', () => {
           expect(box.height, `tab ${i} height @ ${viewport.name}`).toBeGreaterThanOrEqual(44);
         }
       } else {
-        // Desktop/tablet sacred: row toolbar (≥768) — mobile MQ is max-width 768.98 only.
+        // >768 is desktop/tablet: row toolbar (mobile MQ is max-width 768.98).
         expect(toolbarDir, `toolbar stays row @ ${viewport.name}`).toBe('row');
       }
 

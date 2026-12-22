@@ -334,6 +334,57 @@ final class PersonalMailFacCloseoutTest extends TestCase
 		}
 	}
 
+	public function testSignatureOverCapIsRejectedNotSilentlyTruncated(): void
+	{
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $s): string => $s);
+		$expr = new class {
+			public function eq(...$a) { return 'eq'; }
+		};
+		$ownedQb = new class($expr) {
+			private $expr;
+			public function __construct($expr) { $this->expr = $expr; }
+			public function select(...$a) { return $this; }
+			public function from(...$a) { return $this; }
+			public function where(...$a) { return $this; }
+			public function andWhere(...$a) { return $this; }
+			public function setMaxResults(...$a) { return $this; }
+			public function expr() { return $this->expr; }
+			public function createNamedParameter(...$a) { return 'p'; }
+			public function executeQuery() {
+				return new class {
+					public function fetch() { return ['id' => 10]; }
+					public function closeCursor(): void {}
+				};
+			}
+		};
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($ownedQb);
+		$svc = new PersonalMailService(
+			$db,
+			$this->createMock(ICrypto::class),
+			$this->createMock(ITimeFactory::class),
+			$l10n,
+			$this->createMock(WorkspaceService::class),
+			$this->createMock(\OCA\CustomerCheck\Service\MailboxSyncService::class),
+			new HtmlSanitizeService(),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(ILockingProvider::class),
+			$this->createMock(RateLimitService::class),
+		);
+
+		try {
+			// US-011 AC-4: >64 KiB sanitized HTML must be a 422-class error, not a silent chop.
+			$svc->saveSignature(1, 10, 'ae', [
+				'signatureHtml' => str_repeat('<p>' . str_repeat('x', 90) . '</p>', 800),
+			]);
+			$this->fail('expected ValidationException');
+		} catch (ValidationException $e) {
+			$this->assertSame(PersonalMailService::ERR_MAIL_SIGNATURE_TOO_LARGE, $e->getErrorCode());
+			$this->assertArrayHasKey('signatureHtml', $e->getFields());
+		}
+	}
+
 	public function testFac15Fac17DeleteRemovesMailboxRowContainingSecrets(): void
 	{
 		$deleted = [];

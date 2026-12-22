@@ -629,7 +629,8 @@ class PersonalMailOAuthService
 		}
 		$data = json_decode($raw, true);
 		if (!is_array($data) || empty($data['access_token'])) {
-			throw ValidationException::field(Constants::ERR_VALIDATION, 'oauth', $this->l10n->t('Mail provider rejected the sign-in. Try again or use IMAP.'));
+			// Spec §9 error table: provider auth rejection is MAIL_AUTH_FAILED.
+			throw ValidationException::field(Constants::ERR_MAIL_AUTH_FAILED, 'oauth', $this->l10n->t('Mail provider rejected the sign-in. Try again or use IMAP.'));
 		}
 		$email = $this->fetchEmail($provider, (string)$data['access_token']);
 		$data['email'] = $email;

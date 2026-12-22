@@ -96,6 +96,15 @@ final class HtmlSanitizeServiceTest extends TestCase
 		$this->assertStringNotContainsString('<img', strtolower($js));
 	}
 
+	public function testSignatureSanitizeDoesNotHideOversizeFromCallerCap(): void
+	{
+		// US-011 AC-4 / NFR-11: the sanitizer must not truncate to 64 KiB itself,
+		// otherwise the service-level "too large → 422" check can never fire.
+		$big = str_repeat('<p>' . str_repeat('x', 90) . '</p>', 800); // ~76 KiB
+		$out = $this->svc->sanitizeSignature($big);
+		$this->assertGreaterThan(65536, strlen($out), 'oversize signature must reach the caller intact for its cap check');
+	}
+
 	public function testSignatureAllowsSameOriginHttpPublicShareWhenHostsConfigured(): void
 	{
 		$svc = new HtmlSanitizeService(null, null, ['localhost:8081']);

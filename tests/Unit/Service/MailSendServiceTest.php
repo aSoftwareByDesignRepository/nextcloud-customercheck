@@ -185,6 +185,54 @@ final class MailSendServiceTest extends TestCase
 		}
 	}
 
+	public function testEmptyBodyWithoutSignatureIsRejectedBeforeSmtp(): void
+	{
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('tableExists')->willReturn(true);
+		$calls = 0;
+		$db->method('getQueryBuilder')->willReturnCallback(function () use (&$calls) {
+			$calls++;
+			if ($calls === 1) {
+				return $this->selectQbReturning([
+					'id' => 9,
+					'workspace_id' => 3,
+					'kind' => 'team',
+					'email_address' => 'shared@example.com',
+					'label' => 'Shared',
+					'smtp_host' => '',
+					'secret_enc' => '',
+					'signature_html' => '',
+					'signature_plain' => '',
+				]);
+			}
+
+			return $this->selectQbReturning(false);
+		});
+
+		$rate = $this->createMock(RateLimitService::class);
+		$rate->method('allow')->willReturn(true);
+		$locking = $this->createMock(ILockingProvider::class);
+		$mailer = $this->createMock(IMailer::class);
+		$mailer->expects($this->never())->method('createMessage');
+
+		$svc = $this->service($db, $rate, $locking, $mailer);
+		try {
+			// US-010 AC-4: markup with no text, no signature, no quote is still empty.
+			$svc->send(3, [
+				'mailboxId' => 9,
+				'to' => 'ada@example.com',
+				'subject' => 'Hi',
+				'body' => '',
+				'bodyHtml' => '<p><br></p>',
+				'idempotencyKey' => 'empty-body-key',
+			], 'ae', true);
+			$this->fail('Expected ValidationException');
+		} catch (ValidationException $e) {
+			$this->assertSame(Constants::ERR_MAIL_HTML_REJECTED, $e->getErrorCode());
+			$this->assertArrayHasKey('body', $e->getFields());
+		}
+	}
+
 	/**
 	 * @param array<string, mixed>|false $row
 	 */

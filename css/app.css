@@ -7800,7 +7800,7 @@ dialog.crm-native-dialog label.crm-check {
 		align-items: flex-start;
 	}
 }
-/* ≤767px: NC mobile — Sales Inbox chrome (tabs/actions/decide) without changing ≥768 desktop. */
+/* ≤768px: NC mobile — Sales Inbox chrome (tabs/actions/decide) without changing >768 desktop. */
 @media (max-width: 768.98px) {
 	#app-content.crm-app .crm-sales-inbox__toolbar {
 		flex-direction: column;

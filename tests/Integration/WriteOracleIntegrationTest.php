@@ -163,6 +163,31 @@ final class WriteOracleIntegrationTest extends TestCase
 		print("write_oracle.persona_api_removeWorkspaceMember.WorkspaceService_removeMember.member_absent_reread\n");
 	}
 
+	public function testPersonalMailPolicyRequiresDsgvoAckBeforeEnable(): void
+	{
+		$ws = $this->workspaceService();
+		self::assertFalse((bool)$ws->getSettings($this->workspaceId)['personalMailEnabled']);
+
+		try {
+			$ws->updateSettings($this->workspaceId, ['personalMailEnabled' => true, 'actor' => $this->admin]);
+			self::fail('enabling personal mail without DSGVO ack must be rejected');
+		} catch (\OCA\CustomerCheck\Exception\ValidationException $e) {
+			self::assertArrayHasKey('personalMailDsgvoAck', $e->getFields());
+		}
+		self::assertFalse((bool)$ws->getSettings($this->workspaceId)['personalMailEnabled'], 'rejected enable must stay off');
+
+		$ws->updateSettings($this->workspaceId, [
+			'personalMailEnabled' => true,
+			'personalMailDsgvoAck' => true,
+			'actor' => $this->admin,
+		]);
+		$after = $ws->getSettings($this->workspaceId);
+		self::assertTrue((bool)$after['personalMailEnabled']);
+		self::assertNotEmpty($after['personalMailDsgvoAt']);
+		self::assertSame($this->admin, $after['personalMailDsgvoBy']);
+		print("\nwrite_oracle.persona_api_updateWorkspaceSettings.personal_mail_dsgvo_gate.policy_reread\n");
+	}
+
 	public function testSingleWorkspaceProductGuardsBlockWorkspaceCreateAndCompanyMove(): void
 	{
 		self::assertFalse(Constants::MULTI_WORKSPACE_ENABLED, 'product configuration must pin single-workspace mode');

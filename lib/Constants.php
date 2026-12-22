@@ -556,6 +556,10 @@ final class Constants
 	/** @deprecated Prefer ERR_MAIL_SEND_FORBIDDEN */
 	public const ERR_MAIL_SEND_DENIED = self::ERR_MAIL_SEND_FORBIDDEN;
 	public const ERR_MAIL_BODY_TOO_LARGE = 'MAIL_BODY_TOO_LARGE';
+	/** Spec §9 error table — provider auth rejected (IMAP login / OAuth exchange). */
+	public const ERR_MAIL_AUTH_FAILED = 'MAIL_AUTH_FAILED';
+	/** Spec §9 error table — empty after sanitize with no plain content. */
+	public const ERR_MAIL_HTML_REJECTED = 'MAIL_HTML_REJECTED';
 	public const ERR_MAIL_ATTACH_LIMIT = 'MAIL_ATTACH_LIMIT';
 	public const ERR_MAIL_ATTACH_FORBIDDEN = 'MAIL_ATTACH_FORBIDDEN';
 	/** @deprecated Prefer ERR_MAIL_ATTACH_LIMIT */

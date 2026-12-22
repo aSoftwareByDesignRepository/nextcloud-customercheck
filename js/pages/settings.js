@@ -1107,6 +1107,15 @@
         // Ack is sticky once recorded — keep checked when already acknowledged.
         personalDsgvo.checked = !!(s.personalMailDsgvoAt || s.personalMailDsgvoAck);
       }
+      const personalPolicyStatus = document.getElementById('crm-ws-personal-mail-policy-status');
+      if (personalPolicyStatus) {
+        // US-001 AC-3: show enabledAt + actor, not just the sticky checkbox.
+        const ackedAt = s.personalMailDsgvoAt ? String(s.personalMailDsgvoAt) : '';
+        const ackedBy = s.personalMailDsgvoBy ? String(s.personalMailDsgvoBy) : '';
+        personalPolicyStatus.textContent = (s.personalMailEnabled && ackedAt)
+          ? tr('Enabled by %1$s on %2$s.', [ackedBy, ackedAt])
+          : '';
+      }
       const icsWrap = document.getElementById('crm-ws-ics-wrap');
       const icsUrl = document.getElementById('crm-ws-ics-url');
       if (icsWrap && icsUrl) {
