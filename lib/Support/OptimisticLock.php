@@ -60,6 +60,31 @@ final class OptimisticLock
 		return $stored?->format(\DateTimeInterface::ATOM);
 	}
 
+	/**
+	 * Stamp for the row a mutation is about to write: strictly newer than the
+	 * revision it was based on.
+	 *
+	 * `updated_at` is a second-resolution DATETIME. A write that lands in the
+	 * same second as its base revision leaves the token unchanged, so a second
+	 * writer echoing that same base would pass {@see assertFresh()} and silently
+	 * overwrite the first write (same-second CAS collision). Bumping to the next
+	 * second keeps one token per mutation; a client that loaded after the first
+	 * write can never present it as fresh for the second.
+	 */
+	public static function nextStamp(?\DateTimeInterface $stored, \DateTimeInterface $now): \DateTimeInterface
+	{
+		if ($stored !== null && $now->getTimestamp() <= $stored->getTimestamp()) {
+			// Mutable \DateTime on purpose: OCP Entity DATETIME setters build
+			// `new \DateTime((string)$value)` and reject a DateTimeImmutable.
+			$bumped = new \DateTime('@' . ($stored->getTimestamp() + 1));
+			$bumped->setTimezone($now->getTimezone());
+
+			return $bumped;
+		}
+
+		return $now;
+	}
+
 	private static function parse(string $value): ?\DateTimeImmutable
 	{
 		try {

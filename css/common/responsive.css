@@ -61,7 +61,11 @@
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: var(--space-8);
+    /* No extra bottom padding: #app-content-wrapper.crm-shell owns the
+       page rhythm (space-7 = 48px). The old space-8 here stacked with it
+       to 112px of dead space below every page (ATLAS shell bottom-gap
+       contract max 96px). */
+    padding-bottom: 0;
     box-sizing: border-box;
   }
 }

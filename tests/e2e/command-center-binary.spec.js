@@ -110,14 +110,16 @@ test.describe('Command Center binary ACs', () => {
       await expect(attentionDensity.locator('.crm-glance-density__lead')).toContainText(/Open a number|Zahl öffnen|Öffne eine Zahl|jump|spring/i);
     }
     const kpis = page.locator('#crm-glance .crm-glance-kpi');
-    await expect(kpis).toHaveCount(3);
+    // Four linked-app KPI tiles: projects, invoices, tickets, expense claims
+    // (GlanceDensityPresenter::tiles(); ExpenseCheck tile added in 0af7df6).
+    await expect(kpis).toHaveCount(4);
     // Stat-strip style: on a typical desktop viewport the first two sit on one row.
     const box0 = await kpis.nth(0).boundingBox();
     const box1 = await kpis.nth(1).boundingBox();
     expect(box0 && box1, 'KPI tiles laid out').toBeTruthy();
     expect(Math.abs(box1.y - box0.y)).toBeLessThan(24);
     expect(box1.x).toBeGreaterThan(box0.x + 8);
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
       const kpi = kpis.nth(i);
       // Value/CTA spans are aria-hidden (name lives on the link) — still must be laid out.
       await expect(kpi.locator('.crm-glance-kpi__value')).toBeAttached();

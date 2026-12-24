@@ -1265,8 +1265,8 @@ $cases = [
 	],
 	[
 		'file' => $root . '/lib/Service/LeadWebhookService.php',
-		'find' => "\$matches = \$workspaceId > 0\n\t\t\t\t? \$this->personMapper->findByEmail(\$email, \$workspaceId)\n\t\t\t\t: [];",
-		'replace' => "\$matches = \$workspaceId > 0\n\t\t\t\t? \$this->personMapper->findByEmail(\$email, \$workspaceId)\n\t\t\t\t: \$this->personMapper->findByEmail(\$email, 0);",
+		'find' => "\$matches = \$workspaceId > 0\n\t\t\t\t\t? \$this->personMapper->findByEmail(\$email, \$workspaceId)\n\t\t\t\t\t: [];",
+		'replace' => "\$matches = \$workspaceId > 0\n\t\t\t\t\t? \$this->personMapper->findByEmail(\$email, \$workspaceId)\n\t\t\t\t\t: \$this->personMapper->findByEmail(\$email, 0);",
 		'test' => 'WorkspaceAclSurfaceContractTest',
 		'label' => 'lead webhook email match ignores workspace',
 	],

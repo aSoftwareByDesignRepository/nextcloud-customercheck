@@ -126,7 +126,10 @@ test.describe('Mobile app license settings (CUC2)', () => {
 				.locator(`li[role="option"][data-user-id="${admin.username}"]`)
 				.first();
 			await expect(option).toBeVisible({ timeout: 10000 });
-			await option.locator('input[type="checkbox"]').check();
+			// The picker is an ARIA multi-select listbox: the option itself is
+			// the toggle (aria-selected), there is no inner checkbox input.
+			await option.click();
+			await expect(option).toHaveAttribute('aria-selected', 'true');
 
 			await page.locator('#crm-license-seats-heading').scrollIntoViewIfNeeded();
 			const scrollBefore = await page.evaluate(() => window.scrollY);

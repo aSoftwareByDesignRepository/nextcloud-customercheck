@@ -86,6 +86,7 @@ const LIST_ALLOW = [
 	'.crm-quickstart__list',
 	'.crm-next-steps__extra-details',
 	'.crm-todo-list',
+	'.crm-attention-chip__items',
 	'.crm-personal-mail-servers__summary',
 	'.crm-stat-strip',
 	'.crm-identity-more__summary',

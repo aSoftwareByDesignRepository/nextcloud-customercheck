@@ -627,6 +627,20 @@ dialog.crm-native-dialog .crm-form-actions {
 #app-content.crm-app .crm-card + .crm-card {
 	margin-top: var(--crm-space-5);
 }
+/*
+ * Gap-managed containers own their rhythm: the legacy card+card margin above
+ * must not double the stack gap (24 gap + 24 margin = 48). These counter-rules
+ * are more specific than the sibling-margin rule on purpose; removing the
+ * margin for in-stack cards keeps the 24px gap as the single rhythm.
+ */
+#app-content.crm-app .crm-page-stack > .crm-card + .crm-card,
+#app-content.crm-app .crm-persona-mount > .crm-card + .crm-card {
+	margin-top: 0;
+}
+/* Header is a gap-managed flex row; the lead's own top margin doubles its gap. */
+#app-content.crm-app .crm-card__header > .crm-card__lead {
+	margin-top: 0;
+}
 #app-content.crm-app .compliance-dashboard__status .crm-callout {
 	margin-bottom: 0;
 }

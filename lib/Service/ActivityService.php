@@ -171,7 +171,7 @@ class ActivityService
 			$prevAssignee = (string)($activity->getAssigneeUserId() ?? '');
 
 			$this->applyInput($activity, $input);
-			$activity->setUpdatedAt($this->timeFactory->getDateTime());
+			$activity->setUpdatedAt(OptimisticLock::nextStamp($activity->getUpdatedAt(), $this->timeFactory->getDateTime()));
 			$stored = $this->activityMapper->update($activity);
 			$this->db->commit();
 		} catch (\Throwable $e) {

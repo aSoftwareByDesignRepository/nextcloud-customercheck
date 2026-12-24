@@ -21,6 +21,7 @@
 	<summary lang="tr">Nextcloud'unda tek paylaşılan müşteri defteri: Bugün, Pulse ve Brief, Company 360, takipler ve koçluk</summary>
 	<summary lang="zh-hans">在 Nextcloud 中维护一本共享客户册，并通过 Today、Pulse 与 Brief、Company 360、跟进与辅导开展客户工作</summary>
 	<summary lang="zh-hant">在你的 Nextcloud 維護一本共享客戶帳冊，包含今日事項、公司全貌、跟進與輔導。</summary>
+	<summary lang="pt-br">CRM para o Nextcloud: um livro de clientes compartilhado com Today, Pulse e Brief, Company 360, acompanhamento e coaching</summary>
 	<description><![CDATA[
 # Keep one shared customer book for your whole team in Nextcloud
 
@@ -531,6 +532,38 @@ Web uygulaması ücretsizdir ve lisans ücreti yoktur (AGPL). Mobil ve terminal 
 - PHP 8.2+
 - MySQL 或 PostgreSQL
 ]]></description>
+	<description lang="pt-br"><![CDATA[# Mantenha um livro de clientes compartilhado para toda a sua equipe no Nextcloud
+
+Mantenha um livro de clientes compartilhado para toda a sua equipe no seu próprio Nextcloud. Veja quem está ativo, o que precisa de um próximo passo e quais renovações estão chegando. O CustomerCheck se integra aos aplicativos Check e ao Groupware que você já opera. Você não precisa de um segundo serviço SaaS para o livro de clientes.
+
+Mantenha o foco no livro de clientes. Deixe os números no ProjectCheck, as faturas no aplicativo de faturamento e os tickets no TicketCheck. Use o CustomerCheck para transformar os mesmos dados em um espaço de trabalho voltado ao cliente.
+
+## Destaques
+
+- **Aja com Today, Pulse e Brief**: veja o que deve ser tratado agora, como o livro está desempenhando e quais compromissos cada pessoa assumiu para a semana
+- **Revise o Company 360**: responda às dez perguntas padrão por conta, buscando dados ao vivo dos aplicativos irmãos e mostrando com honestidade o que falta
+- **Persiga negócios e gerencie seu pipeline**: acompanhe próximas ações, idade das propostas, sequências, motivos de perda e rótulos de previsão
+- **Não perca renovações**: envie lembretes aos 60, 30, 7, 0 e +7 dias, cada um exatamente uma vez, além de um feed ICS para seu calendário
+- **Cubra contas-chave**: acompanhe papéis de compra, próximo contato e promessas abertas feitas ao cliente
+- **Faça coaching sem culpar**: use o quadro de negócios travados, a cobertura de ausência que não pode tomar contas e a reatribuição em massa
+- **Compartilhe uma caixa de correio**: use IMAP por pastas e envio SMTP, compartilhados por design, para que o correio fique visível ao espaço de trabalho
+- **Alterne espaços de trabalho com papéis**: use o seletor de espaços de trabalho e as listas de permissão de diretório que negam por padrão
+- **Revise candidatos e resolva conflitos**: verifique candidatos de correio compartilhado e da plataforma, e exija um motivo em conflitos de edição a três vias em vez de deixar uma versão vencer em silêncio
+- **Registre horas de Check Partner**: anote um registro de cota de 15 minutos com alerta aos 80%
+- **Trabalhe com acessibilidade em dois idiomas**: atenda ao WCAG 2.1 AA, com layout responsivo a partir de 320 px, em inglês e alemão
+
+Use o aplicativo web gratuitamente. Não há taxa de licença (AGPL). As licenças dos aplicativos móvel e de terminal nunca bloqueiam o aplicativo web.
+
+## Limites claros
+
+- O CustomerCheck é a camada de relacionamento. Livros-razão, faturas e tickets ficam nos aplicativos deles.
+- Bancos de dados declarados: MySQL e PostgreSQL.
+
+## Requisitos
+
+- Nextcloud 32 a 35
+- PHP 8.2+
+- MySQL ou PostgreSQL]]></description>
 
 		<version>1.10.3</version>
 	<licence>AGPL-3.0-or-later</licence>
@@ -546,11 +579,11 @@ Web uygulaması ücretsizdir ve lisans ücreti yoktur (AGPL). Mobil ve terminal 
 	<screenshot>https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-customercheck/refs/heads/main/screenshots/appstore/05.png</screenshot>
 	<screenshot>https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-customercheck/refs/heads/main/screenshots/appstore/06.png</screenshot>
 	<dependencies>
-		<nextcloud min-version="32" max-version="35"/>
 		<php min-version="8.2"/>
 		<database>mysql</database>
 		<database>pgsql</database>
-	</dependencies>
+	<nextcloud min-version="32" max-version="35"/>
+		</dependencies>
 	<background-jobs>
 		<job>OCA\CustomerCheck\BackgroundJob\RenewalReminderJob</job>
 		<job>OCA\CustomerCheck\BackgroundJob\WeeklyDigestJob</job>
@@ -562,22 +595,7 @@ Web uygulaması ücretsizdir ve lisans ücreti yoktur (AGPL). Mobil ve terminal 
 		<job>OCA\CustomerCheck\BackgroundJob\ReviewIngressJob</job>
 		<job>OCA\CustomerCheck\BackgroundJob\EntityRevisionPurgeJob</job>
 	</background-jobs>
-	<commands>
-		<command>OCA\CustomerCheck\Command\UpgradeBackupCommand</command>
-		<command>OCA\CustomerCheck\Command\SeedPlayReviewerCommand</command>
-		<command>OCA\CustomerCheck\Command\ConfigExportCommand</command>
-		<command>OCA\CustomerCheck\Command\ConfigImportCommand</command>
-		<command>OCA\CustomerCheck\Command\ConfigReconcileCommand</command>
-		<command>OCA\CustomerCheck\Command\MarkTestLicencesCommand</command>
-		<command>OCA\CustomerCheck\Command\PaymentChasePrepareCommand</command>
-		<command>OCA\CustomerCheck\Command\RenewalPrepareCommand</command>
-	</commands>
 	<repair-steps>
-		<install>
-			<step>OCA\CustomerCheck\Repair\EnsureCustomerCheckSchema</step>
-			<step>OCA\CustomerCheck\Repair\BootstrapDefaultWorkspace</step>
-			<step>OCA\CustomerCheck\Repair\EnsureAgentTables</step>
-		</install>
 		<pre-migration>
 			<step>OCA\CustomerCheck\Repair\VerifyDeployedTree</step>
 			<step>OCA\CustomerCheck\Repair\BackupBeforeUpdate</step>
@@ -587,9 +605,24 @@ Web uygulaması ücretsizdir ve lisans ücreti yoktur (AGPL). Mobil ve terminal 
 			<step>OCA\CustomerCheck\Repair\BootstrapDefaultWorkspace</step>
 			<step>OCA\CustomerCheck\Repair\EnsureAgentTables</step>
 		</post-migration>
+		<install>
+			<step>OCA\CustomerCheck\Repair\EnsureCustomerCheckSchema</step>
+			<step>OCA\CustomerCheck\Repair\BootstrapDefaultWorkspace</step>
+			<step>OCA\CustomerCheck\Repair\EnsureAgentTables</step>
+		</install>
 		<uninstall>
 			<step>OCA\CustomerCheck\Repair\UninstallDropTables</step>
 			<step>OCA\CustomerCheck\Repair\UninstallAgentTables</step>
 		</uninstall>
 	</repair-steps>
-</info>
+<commands>
+		<command>OCA\CustomerCheck\Command\UpgradeBackupCommand</command>
+		<command>OCA\CustomerCheck\Command\SeedPlayReviewerCommand</command>
+		<command>OCA\CustomerCheck\Command\ConfigExportCommand</command>
+		<command>OCA\CustomerCheck\Command\ConfigImportCommand</command>
+		<command>OCA\CustomerCheck\Command\ConfigReconcileCommand</command>
+		<command>OCA\CustomerCheck\Command\MarkTestLicencesCommand</command>
+		<command>OCA\CustomerCheck\Command\PaymentChasePrepareCommand</command>
+		<command>OCA\CustomerCheck\Command\RenewalPrepareCommand</command>
+	</commands>
+	</info>

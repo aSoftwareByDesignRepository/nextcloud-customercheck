@@ -195,7 +195,7 @@ class PersonService
 
 			$this->applyInput($person, $input, false);
 			$this->assertSingleEconomicBuyer($companyId, $person->getBuyingRole(), (int)$person->getId());
-			$person->setUpdatedAt($this->timeFactory->getDateTime());
+			$person->setUpdatedAt(OptimisticLock::nextStamp($person->getUpdatedAt(), $this->timeFactory->getDateTime()));
 
 			$wantsPrimary = $this->readPrimaryFlag($input, $person->isPrimaryContact());
 			if ($wantsPrimary) {

@@ -347,7 +347,7 @@ class CompanyService
 				);
 			}
 
-			$company->setUpdatedAt($this->timeFactory->getDateTime());
+			$company->setUpdatedAt(OptimisticLock::nextStamp($company->getUpdatedAt(), $this->timeFactory->getDateTime()));
 			try {
 				$stored = $this->companyMapper->update($company);
 			} catch (DbException $e) {
@@ -467,7 +467,7 @@ class CompanyService
 				);
 			}
 
-			$now = $this->timeFactory->getDateTime();
+			$now = OptimisticLock::nextStamp($company->getUpdatedAt(), $this->timeFactory->getDateTime());
 			$company->setWorkspaceId($toWorkspaceId);
 			$company->setUpdatedAt($now);
 			$stored = $this->companyMapper->update($company);
@@ -606,7 +606,7 @@ class CompanyService
 				return $company;
 			}
 
-			$now = $this->timeFactory->getDateTime();
+			$now = OptimisticLock::nextStamp($company->getUpdatedAt(), $this->timeFactory->getDateTime());
 			$company->setArchivedAt($now);
 			$company->setUpdatedAt($now);
 			$stored = $this->companyMapper->update($company);
@@ -640,7 +640,7 @@ class CompanyService
 			}
 
 			$company->setArchivedAt(null);
-			$company->setUpdatedAt($this->timeFactory->getDateTime());
+			$company->setUpdatedAt(OptimisticLock::nextStamp($company->getUpdatedAt(), $this->timeFactory->getDateTime()));
 			$stored = $this->companyMapper->update($company);
 			$this->db->commit();
 		} catch (\Throwable $e) {

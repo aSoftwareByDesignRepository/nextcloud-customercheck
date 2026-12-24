@@ -250,7 +250,10 @@ test.describe('craft transfer', () => {
 		for (const sel of [
 			'#crm-transfer-import-form input[name="mode"][value="merge"]',
 			'#crm-transfer-import-form input[name="mode"][value="replace"]',
-			'#crm-transfer-file',
+			// The native file input is sr-only (1px, clip-path inset(50%)): its
+			// scrollWidth is the native control's intrinsic text, not a layout
+			// clip. The dropzone is the visible affordance that must reflow.
+			'#crm-transfer-dropzone',
 		]) {
 			const clip = await page.locator(sel).evaluate((el) => {
 				const host = el.closest('label') || el
@@ -260,6 +263,8 @@ test.describe('craft transfer', () => {
 				`${sel}: ${clip.scrollW - clip.clientW}px clipped mid-word at 320px`)
 				.toBeLessThanOrEqual(1)
 		}
+		const fileInputBox = await page.locator('#crm-transfer-file').boundingBox()
+		expect(fileInputBox && fileInputBox.width <= 2, 'file input stays visually hidden').toBeTruthy()
 		await shot(page, 'cuc-admin-transfer-light-320')
 
 		// dead_platform_toast_api at narrow width: a failed preview must paint

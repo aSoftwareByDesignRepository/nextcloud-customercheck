@@ -326,7 +326,7 @@ class AgreementService
 			}
 
 			$this->statusService->recompute($agreement, $this->timeFactory->getDateTime());
-			$agreement->setUpdatedAt($this->timeFactory->getDateTime());
+			$agreement->setUpdatedAt(OptimisticLock::nextStamp($agreement->getUpdatedAt(), $this->timeFactory->getDateTime()));
 			$stored = $this->agreementMapper->update($agreement);
 			DbTransaction::commit($this->db, $ownsTxn);
 		} catch (\Throwable $e) {
@@ -458,7 +458,7 @@ class AgreementService
 
 			$agreement->setStatus('cancelled');
 			$agreement->setCancelReason($reason);
-			$agreement->setUpdatedAt($this->timeFactory->getDateTime());
+			$agreement->setUpdatedAt(OptimisticLock::nextStamp($agreement->getUpdatedAt(), $this->timeFactory->getDateTime()));
 			$stored = $this->agreementMapper->update($agreement);
 			$this->db->commit();
 		} catch (\Throwable $e) {

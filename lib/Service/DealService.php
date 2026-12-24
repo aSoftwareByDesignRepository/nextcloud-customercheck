@@ -403,7 +403,7 @@ class DealService
 				}
 			}
 
-			$deal->setUpdatedAt($this->timeFactory->getDateTime());
+			$deal->setUpdatedAt(OptimisticLock::nextStamp($deal->getUpdatedAt(), $this->timeFactory->getDateTime()));
 			$stored = $this->dealMapper->update($deal);
 			DbTransaction::commit($this->db, $ownsTxn);
 		} catch (\Throwable $e) {
@@ -692,7 +692,7 @@ class DealService
 				return $deal;
 			}
 			$deal->setNextActionSkipUntil(new \DateTime($skip->format('Y-m-d')));
-			$deal->setUpdatedAt($this->timeFactory->getDateTime());
+			$deal->setUpdatedAt(OptimisticLock::nextStamp($deal->getUpdatedAt(), $this->timeFactory->getDateTime()));
 			$stored = $this->dealMapper->update($deal);
 			DbTransaction::commit($this->db, $ownsTxn);
 		} catch (\Throwable $e) {

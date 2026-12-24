@@ -112,6 +112,17 @@ final class WorkspaceAclSurfaceContractTest extends TestCase
 		$this->assertStringContainsString('$workspaceId <= 0', $src);
 	}
 
+	public function testPersonFindByEmailFailsClosedWithoutWorkspace(): void
+	{
+		$db = $this->createMock(\OCP\IDBConnection::class);
+		$db->expects($this->never())->method('getQueryBuilder');
+		$mapper = new \OCA\CustomerCheck\Db\PersonMapper($db);
+
+		// Executed guard: a source-only assertion cannot kill the mutant that
+		// drops `$workspaceId <= 0` here while findByPhone keeps the string.
+		$this->assertSame([], $mapper->findByEmail('ada@example.com', 0));
+	}
+
 	public function testApiJsPinsWorkspaceFromUrl(): void
 	{
 		$src = (string)file_get_contents($this->root . '/js/common/api.js');

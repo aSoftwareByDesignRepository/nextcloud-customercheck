@@ -26,4 +26,14 @@ final class PersonMapperEmailNormalizeTest extends TestCase
 		$this->assertStringContainsString("\$qb->func()->lower('p.email')", $src);
 		$this->assertStringNotContainsString("\$qb->func()->trim(", $src);
 	}
+
+	public function testFindByEmailFailsClosedWithoutWorkspaceOrEmail(): void
+	{
+		$db = $this->createMock(\OCP\IDBConnection::class);
+		$db->expects($this->never())->method('getQueryBuilder');
+		$mapper = new \OCA\CustomerCheck\Db\PersonMapper($db);
+
+		$this->assertSame([], $mapper->findByEmail('ada@example.com', 0));
+		$this->assertSame([], $mapper->findByEmail('   ', 7));
+	}
 }
