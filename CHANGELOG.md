@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.11.0 - 2026-12-25
+
+### Added
+
+- **Personal email sync settings (spec §9):** mailbox connection failures are now classified — a provider auth rejection surfaces as `MAIL_AUTH_FAILED` on the password field instead of a generic validation error, and HTML-only bodies that sanitize to empty are refused as `MAIL_HTML_REJECTED` rather than sent blank.
+- **Suite attention capability:** the app now advertises `check.attention` (v1) so sibling Check apps can capability-detect the attention facade.
+
+### Fixed
+
+- Optimistic locking for concurrent edits: a stale write now fails closed with a conflict instead of silently overwriting (`OptimisticLock`).
+
 ## 1.10.3 - 2026-12-19
 
 ### Fixed
