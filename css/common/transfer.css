@@ -4,6 +4,7 @@
    self-contained even in apps whose own CSS names them differently. */
 .crm-section__header { margin: 0 0 var(--crm-space-4, 16px); }
 .crm-section__sub { color: var(--color-text-maxcontrast, #6b6b6b); margin: var(--crm-space-1, 4px) 0 0; }
+.crm-callout .crm-section__sub { color: var(--crm-muted-on-tint, color-mix(in srgb, var(--color-text-maxcontrast) 55%, var(--color-main-text))); }
 .crm-form-row { margin: 0 0 var(--crm-space-4, 16px); }
 /* The transfer forms are wrap-flex containers at ≥1024 and column stacks
    below (.crm-form is app css). Direct children are flex items — and a
