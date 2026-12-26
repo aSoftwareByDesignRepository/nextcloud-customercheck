@@ -1,0 +1,2333 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method OCA\\CustomerCheck\\Agent\\AgentException\:\:__construct\(\) has parameter \$details with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Agent/AgentException.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Agent\\AgentManifest\:\:isBatchForbidden\(\) has parameter \$tool with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Agent/AgentManifest.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Agent\\AgentManifest\:\:isMutating\(\) has parameter \$tool with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Agent/AgentManifest.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Agent\\AgentManifest\:\:requiresConfirm\(\) has parameter \$tool with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Agent/AgentManifest.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Agent\\AgentManifest\:\:supportsDryRun\(\) has parameter \$tool with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Agent/AgentManifest.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: lib/Agent/AgentSettingsPayload.php
+
+		-
+			message: '#^Call to an undefined method OCA\\CustomerCheck\\Agent\\AgentToken\:\:getReadWindowStart\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Agent/AgentTokenService.php
+
+		-
+			message: '#^Dead catch \- OCA\\CustomerCheck\\Agent\\AgentException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: lib/Agent/CustomerCheckAgentSeatGate.php
+
+		-
+			message: '#^Call to an undefined method Psr\\Container\\ContainerInterface\:\:query\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/AppInfo/Application.php
+
+		-
+			message: '#^Parameter \#2 \$listener of method OCP\\AppFramework\\Bootstrap\\IRegistrationContext\:\:registerEventListener\(\) expects class\-string\<OCP\\EventDispatcher\\IEventListener\<OCP\\EventDispatcher\\Event\>\>, ''OCA\\\\CustomerCheck\\\\Listener\\\\LicenseKeyGeneratedListener'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/AppInfo/Application.php
+
+		-
+			message: '#^Cannot access offset ''host'' on array\{scheme\?\: string, host\?\: string, port\?\: int\<0, 65535\>, user\?\: string, pass\?\: string, path\?\: string, query\?\: string, fragment\?\: string\}\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: lib/BackgroundJob/AgentWebhookDeliverJob.php
+
+		-
+			message: '#^Comparison operation "\>" between 13 and 5 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: lib/BackgroundJob/AgentWebhookDeliverJob.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\BackgroundJob\\AgentWebhookDeliverJob\:\:deliver\(\) has parameter \$argument with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/BackgroundJob/AgentWebhookDeliverJob.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\ConfigTransfer\\TransferHooks\:\:settingsSectionForKey\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: lib/ConfigTransfer/TransferHooks.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<non\-falsy\-string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/ConfigTransfer/TransferHooks.php
+
+		-
+			message: '#^Call to method getTable\(\) on an unknown class Doctrine\\DBAL\\Schema\\Schema\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/ConfigTransfer/TransferService.php
+
+		-
+			message: '#^Call to method hasTable\(\) on an unknown class Doctrine\\DBAL\\Schema\\Schema\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/ConfigTransfer/TransferService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\ConfigTransfer\\TransferService\:\:planRow\(\) has parameter \$bundleTables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/ConfigTransfer/TransferService.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\ConfigTransfer\\TransferService\:\:\$schemaCache has unknown class Doctrine\\DBAL\\Schema\\Schema as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/ConfigTransfer/TransferService.php
+
+		-
+			message: '#^PHPDoc tag @var for constant OCA\\CustomerCheck\\Constants\:\:EVENT_COMPANY_MERGED with type list\<string\> is incompatible with value ''company\.merged''\.$#'
+			identifier: classConstant.phpDocType
+			count: 1
+			path: lib/Constants.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\ActivityApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/ActivityApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\ActivityApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/ActivityApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\ActivityApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/ActivityApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\ActivityApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/ActivityApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\ActivityApiController\:\:ser\(\) has parameter \$a with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: lib/Controller/ActivityApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\ActivityApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/ActivityApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\ActivityApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/ActivityApiController.php
+
+		-
+			message: '#^Parameter \#1 \$requested of static method OCA\\CustomerCheck\\Agent\\AgentScopeChecker\:\:validateGrantRequest\(\) expects list\<mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/AgentTokenController.php
+
+		-
+			message: '#^Parameter \#1 \$requested of method OCA\\CustomerCheck\\Controller\\AgentWebhookController\:\:validateEvents\(\) expects list\<mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/AgentWebhookController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\AgreementApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/AgreementApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\AgreementApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/AgreementApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\AgreementApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/AgreementApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\AgreementApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/AgreementApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\AgreementApiController\:\:ser\(\) has parameter \$a with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: lib/Controller/AgreementApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\AgreementApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/AgreementApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\AgreementApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/AgreementApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\CommandApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/CommandApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\CommandApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/CommandApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\CommandApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/CommandApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\CommandApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/CommandApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\CommandApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/CommandApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\CommandApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/CommandApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\CompanyApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/CompanyApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\CompanyApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/CompanyApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\CompanyApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/CompanyApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\CompanyApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/CompanyApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\CompanyApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/CompanyApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\CompanyApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/CompanyApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\DealApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/DealApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\DealApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/DealApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\DealApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/DealApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\DealApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/DealApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\DealApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/DealApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\DealApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/DealApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\DealChecklistApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/DealChecklistApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\DealChecklistApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/DealChecklistApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\DealChecklistApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/DealChecklistApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\DealChecklistApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/DealChecklistApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\DealChecklistApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/DealChecklistApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\DealChecklistApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/DealChecklistApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\EmailApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/EmailApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\EmailApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/EmailApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\EmailApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/EmailApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\EmailApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/EmailApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\EmailApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/EmailApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\EmailApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/EmailApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\FeedController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/FeedController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\FeedController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/FeedController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\FeedController\:\:renewals\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: lib/Controller/FeedController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\FeedController\:\:workspaceRenewals\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: lib/Controller/FeedController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\HoursApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/HoursApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\HoursApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/HoursApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\HoursApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/HoursApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\HoursApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/HoursApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\HoursApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/HoursApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\HoursApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/HoursApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\IdentityHealthApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/IdentityHealthApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\IdentityHealthApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/IdentityHealthApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\ImportApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/ImportApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\ImportApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/ImportApiController.php
+
+		-
+			message: '#^Parameter \#1 \$payload of method OCA\\CustomerCheck\\Service\\ImportService\:\:apply\(\) expects array\{source\: string, decisions\: list\<array\{index\: int, action\: string, companyId\?\: int\|null\}\>, proposals\?\: list\<array\<string, mixed\>\>, csv\?\: string, rows\?\: list\<array\<string, mixed\>\>\}, non\-empty\-array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/ImportApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\IntakeDeadletterWebhookController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/IntakeDeadletterWebhookController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\IntakeDeadletterWebhookController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/IntakeDeadletterWebhookController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\LeadWebhookController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/LeadWebhookController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\LeadWebhookController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/LeadWebhookController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\MetaApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/MetaApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\MetaApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/MetaApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\MobileController\:\:success\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/MobileController.php
+
+		-
+			message: '#^Parameter \#2 \$data of method OCA\\CustomerCheck\\Service\\MailSendService\:\:send\(\) expects array\{mailboxId\: int, to\: string, cc\?\: list\<string\>\|string, subject\: string, body\?\: string, bodyHtml\?\: string, includeSignature\?\: bool, companyId\?\: int, \.\.\.\}, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/MobileMailController.php
+
+		-
+			message: '#^Parameter \#4 \$folders of method OCA\\CustomerCheck\\Service\\PersonalMailService\:\:saveFolders\(\) expects list\<array\{path\: string, syncEnabled\?\: bool, shareWithWorkspace\?\: bool, shareAck\?\: bool\}\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/MobileMailController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\MoneyApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/MoneyApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\MoneyApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/MoneyApiController.php
+
+		-
+			message: '#^Access to static property \$server on an unknown class OC\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\PageController\:\:mergeShellPageParams\(\) has parameter \$pageData with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\PageController\:\:registerFrontEndAssets\(\) has parameter \$extraScripts with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\PageController\:\:registerFrontEndAssets\(\) has parameter \$extraStyles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Offset ''deepLink'' on array\{id\: int, name\: string, status\: string, openHours\: float\} in empty\(\) does not exist\.$#'
+			identifier: empty.offset
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Parameter \#1 \$ids of method OCA\\CustomerCheck\\Service\\CompanyService\:\:mapByIds\(\) expects list\<int\>, array\<int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Parameter \#1 \$uids of method OCA\\CustomerCheck\\Service\\DirectoryOptionsService\:\:resolveUsers\(\) expects list\<string\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Parameter \#2 \$urls of static method OCA\\CustomerCheck\\Support\\WorkspaceSwitchUrlBuilder\:\:buildMap\(\) expects array\<string, string\>, array\<string, array\<string, string\>\|string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Parameter \#3 \$extraStyles of static method OCA\\CustomerCheck\\Service\\FrontEndAssetService\:\:registerPage\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Parameter \#4 \$extraScripts of static method OCA\\CustomerCheck\\Service\\FrontEndAssetService\:\:registerPage\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\PageController\:\:\$workspaceAccess \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 2
+			path: lib/Controller/PageShellTrait.php
+
+		-
+			message: '#^Property OCP\\AppFramework\\Controller\:\:\$request \(OCP\\IRequest\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: lib/Controller/PageShellTrait.php
+
+		-
+			message: '#^Property OCP\\AppFramework\\Controller\:\:\$request \(OCP\\IRequest\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: lib/Controller/PageShellTrait.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: lib/Controller/PageShellTrait.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\PersonApiController\:\:\$access\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Access to an undefined property OCA\\CustomerCheck\\Controller\\PersonApiController\:\:\$workspaceAccess\.$#'
+			identifier: property.notFound
+			count: 3
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Cannot call method getReportsToPersonId\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Cannot call method getStatus\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\PersonApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\PersonApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\PersonApiController\:\:ser\(\) has parameter \$p with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\PersonApiController\:\:\$accessControl \(OCA\\CustomerCheck\\Service\\AccessControlService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Property OCA\\CustomerCheck\\Controller\\PersonApiController\:\:\$workspaces \(OCA\\CustomerCheck\\Service\\WorkspaceAccessService\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 3
+			path: lib/Controller/PersonApiController.php
+
+		-
+			message: '#^Access to static property \$server on an unknown class OC\.$#'
+			identifier: class.notFound
+			count: 5
+			path: lib/Controller/PersonaApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\PersonaApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/PersonaApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\PersonaApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/PersonaApiController.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 2
+			path: lib/Controller/PersonaApiController.php
+
+		-
+			message: '#^Parameter \#2 \$data of method OCA\\CustomerCheck\\Service\\EscalationService\:\:create\(\) expects array\{subjectUserId\: string, reason\: string, companyId\?\: int, dealId\?\: int\}, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/PersonaApiController.php
+
+		-
+			message: '#^Parameter \#2 \$data of method OCA\\CustomerCheck\\Service\\MailSendService\:\:send\(\) expects array\{mailboxId\: int, to\: string, cc\?\: list\<string\>\|string, subject\: string, body\?\: string, bodyHtml\?\: string, includeSignature\?\: bool, companyId\?\: int, \.\.\.\}, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/PersonaApiController.php
+
+		-
+			message: '#^Parameter \#4 \$folders of method OCA\\CustomerCheck\\Service\\PersonalMailService\:\:saveFolders\(\) expects list\<array\{path\: string, syncEnabled\?\: bool, shareWithWorkspace\?\: bool, shareAck\?\: bool\}\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/PersonaApiController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/Controller/PersonaApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\ReviewApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/ReviewApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\ReviewApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/ReviewApiController.php
+
+		-
+			message: '#^Parameter \#2 \$ids of method OCA\\CustomerCheck\\Service\\ReviewService\:\:assignBulk\(\) expects list\<mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/ReviewApiController.php
+
+		-
+			message: '#^Parameter \#2 \$ids of method OCA\\CustomerCheck\\Service\\ReviewService\:\:discardBulk\(\) expects list\<mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/ReviewApiController.php
+
+		-
+			message: '#^Parameter \#2 \$ids of method OCA\\CustomerCheck\\Service\\ReviewService\:\:markSpamBulk\(\) expects list\<mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/ReviewApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\SettingsApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/SettingsApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\SettingsApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/SettingsApiController.php
+
+		-
+			message: '#^Parameter \#1 \$rows of method OCA\\CustomerCheck\\Service\\ProductCodeRegistry\:\:saveCustom\(\) expects list\<array\{code\?\: mixed, label\?\: mixed, kind\?\: mixed, active\?\: mixed\}\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Controller/SettingsApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\SummaryApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/SummaryApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\SummaryApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/SummaryApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\SupportWebhookController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/SupportWebhookController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\SupportWebhookController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/SupportWebhookController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\TodayApiController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/TodayApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\TodayApiController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/TodayApiController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\WebsiteOrderWebhookController\:\:fail\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/WebsiteOrderWebhookController.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Controller\\WebsiteOrderWebhookController\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/WebsiteOrderWebhookController.php
+
+		-
+			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: lib/Db/ActivityMapper.php
+
+		-
+			message: '#^Offset ''workspaceIds'' on array\{companyId\?\: int, dealId\?\: int, type\?\: string, createdBy\?\: string, assigneeUserId\?\: string, createdByOrAssignee\?\: string, openOnly\?\: bool, doneOnly\?\: bool, \.\.\.\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Db/ActivityMapper.php
+
+		-
+			message: '#^Offset ''includeArchived'' on array\{status\?\: string, search\?\: string, archived\?\: bool, workspaceId\?\: int, workspaceIds\?\: list\<int\>, statusSearchCodes\?\: list\<string\>, ownerUserIds\?\: list\<string\>, matchOpenCallbacks\?\: bool\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Db/CompanyMapper.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Db\\DealChecklistFileMapper\:\:deleteByItemIds\(\) has parameter \$itemIds with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Db/DealChecklistFileMapper.php
+
+		-
+			message: '#^Method OCP\\DB\\QueryBuilder\\IFunctionBuilder\:\:max\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: lib/Db/DealChecklistItemMapper.php
+
+		-
+			message: '#^Parameter \#3 \$public_key of function sodium_crypto_sign_verify_detached expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/License/Cuc2Codec.php
+
+		-
+			message: '#^PHPDoc tag @implements has invalid type OCA\\SbdLicenseOps\\Event\\LicenseKeyGeneratedEvent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Listener/LicenseKeyGeneratedListener.php
+
+		-
+			message: '#^PHPDoc tag @var with type object is not subtype of native type OCA\\SbdLicenseOps\\Event\\LicenseKeyGeneratedEvent&OCP\\EventDispatcher\\Event\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: lib/Listener/LicenseKeyGeneratedListener.php
+
+		-
+			message: '#^Parameter \$event of method OCA\\CustomerCheck\\Listener\\LicenseKeyGeneratedListener\:\:handle\(\) has invalid type OCA\\SbdLicenseOps\\Event\\LicenseKeyGeneratedEvent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Listener/LicenseKeyGeneratedListener.php
+
+		-
+			message: '#^Type OCA\\SbdLicenseOps\\Event\\LicenseKeyGeneratedEvent in generic type OCP\\EventDispatcher\\IEventListener\<OCA\\SbdLicenseOps\\Event\\LicenseKeyGeneratedEvent\> in PHPDoc tag @implements is not subtype of template type T of OCP\\EventDispatcher\\Event of interface OCP\\EventDispatcher\\IEventListener\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: lib/Listener/LicenseKeyGeneratedListener.php
+
+		-
+			message: '#^Constant OCA\\CustomerCheck\\Middleware\\AgentAuthMiddleware\:\:AGENT_PREFIX is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: lib/Middleware/AgentAuthMiddleware.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Middleware\\AgentAuthMiddleware\:\:assertNoUnknownParams\(\) has parameter \$tool with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Middleware/AgentAuthMiddleware.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Middleware\\AgentAuthMiddleware\:\:writeAudit\(\) has parameter \$tool with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Middleware/AgentAuthMiddleware.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: lib/Middleware/AppAccessMiddleware.php
+
+		-
+			message: '#^Call to method getInner\(\) on an unknown class OC\\DB\\ConnectionAdapter\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Repair/EnsureAgentTables.php
+
+		-
+			message: '#^Call to method getWrappedSchema\(\) on an unknown class OC\\DB\\SchemaWrapper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Repair/EnsureAgentTables.php
+
+		-
+			message: '#^Class OC\\DB\\ConnectionAdapter not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Repair/EnsureAgentTables.php
+
+		-
+			message: '#^Instantiated class OC\\DB\\SchemaWrapper not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Repair/EnsureAgentTables.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Repair\\EnsureAgentTables\:\:createSchemaWrapper\(\) has invalid return type OC\\DB\\SchemaWrapper\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Repair/EnsureAgentTables.php
+
+		-
+			message: '#^Parameter \#1 \$schema of static method OCA\\CustomerCheck\\Migration\\AgentTablesSchema\:\:apply\(\) expects OCP\\DB\\ISchemaWrapper, OC\\DB\\SchemaWrapper given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Repair/EnsureAgentTables.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Search\\CompanySearchProvider\:\:getOrder\(\) has parameter \$routeParameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Search/CompanySearchProvider.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Search\\DealSearchProvider\:\:getOrder\(\) has parameter \$routeParameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Search/DealSearchProvider.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Search\\PersonSearchProvider\:\:getOrder\(\) has parameter \$routeParameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Search/PersonSearchProvider.php
+
+		-
+			message: '#^Parameter \#1 \$updatedAt of method OCA\\CustomerCheck\\Db\\Activity\:\:setUpdatedAt\(\) expects DateTime\|null, DateTimeInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/ActivityService.php
+
+		-
+			message: '#^Parameter \#5 \$subjectParameters of method OCA\\CustomerCheck\\Service\\NotificationService\:\:notifyUser\(\) expects array\<string, bool\|int\|string\>, array\<string, int\|string\|null\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/ActivityService.php
+
+		-
+			message: '#^Parameter \#1 \$updatedAt of method OCA\\CustomerCheck\\Db\\Agreement\:\:setUpdatedAt\(\) expects DateTime\|null, DateTimeInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Service/AgreementService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/Service/BriefLogic.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ChaseLogic\:\:primaryReason\(\) has parameter \$deal with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/ChaseLogic.php
+
+		-
+			message: '#^Parameter \#1 \$deal of static method OCA\\CustomerCheck\\Service\\ChaseLogic\:\:reasons\(\) expects array\{stage\: string, ownerUserId\?\: string\|null, leadSlaDueAt\?\: DateTimeInterface\|null, leadFirstTouchAt\?\: DateTimeInterface\|null, expectedClose\?\: DateTimeInterface\|null, quoteSentOn\?\: DateTimeInterface\|null, stageChangedAt\?\: DateTimeInterface\|null, healthy\: bool, \.\.\.\}, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/ChaseLogic.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ChaseService\:\:readDoneActivities\(\) should return list\<OCA\\CustomerCheck\\Db\\Activity\> but returns array\<OCA\\CustomerCheck\\Db\\Activity\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/ChaseService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ChaseService\:\:readEmailTouches\(\) should return list\<OCA\\CustomerCheck\\Db\\EmailTouch\> but returns array\<OCA\\CustomerCheck\\Db\\EmailTouch\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/ChaseService.php
+
+		-
+			message: '#^Access to constant TYPE_USER on an unknown class OCA\\Circles\\Model\\Member\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Call to method filterHiddenCircles\(\) on an unknown class OCA\\Circles\\Model\\Probes\\CircleProbe\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Call to method getCircle\(\) on an unknown class OCA\\Circles\\CirclesManager\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Call to method getLocalFederatedUser\(\) on an unknown class OCA\\Circles\\CirclesManager\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Call to method getMembers\(\) on an unknown class OCA\\Circles\\Service\\MemberService\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Call to method probeCircles\(\) on an unknown class OCA\\Circles\\CirclesManager\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Call to method startSession\(\) on an unknown class OCA\\Circles\\CirclesManager\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Call to method stopSession\(\) on an unknown class OCA\\Circles\\CirclesManager\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Class OCA\\Circles\\CirclesManager not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Class OCA\\Circles\\Service\\MemberService not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Instantiated class OCA\\Circles\\Model\\Probes\\CircleProbe not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$members contains unknown class OCA\\Circles\\Service\\MemberService\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$mgr contains unknown class OCA\\Circles\\CirclesManager\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/Service/CirclesDirectoryService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\CoachingService\:\:activeOoo\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\CoachingService\:\:countMissedCommitments\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\CoachingService\:\:ensureViewerIsMember\(\) should return list\<OCA\\CustomerCheck\\Db\\WorkspaceMember\> but returns array\<OCA\\CustomerCheck\\Db\\WorkspaceMember\>\.$#'
+			identifier: return.type
+			count: 2
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\CoachingService\:\:ensureViewerIsMember\(\) should return list\<OCA\\CustomerCheck\\Db\\WorkspaceMember\> but returns non\-empty\-array\<OCA\\CustomerCheck\\Db\\WorkspaceMember\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\CoachingService\:\:idsOwnedBy\(\) has parameter \$statusIn with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Offset ''checklistIds'' on array\{fromUserId\?\: string, toUserId\?\: string, confirmName\?\: string, fromUser\?\: string, toUser\?\: string, confirmFromUserName\?\: string, dealIds\?\: list\<int\>, companyIds\?\: list\<int\>, \.\.\.\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 6
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 2
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Parameter \#5 \$subjectParameters of method OCA\\CustomerCheck\\Service\\NotificationService\:\:notifyUser\(\) expects array\<string, bool\|int\|string\>, array\<string, int\|string\|null\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Service/CoachingService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/Service/CommunicationFeedService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{id\: string, kind\: string, occurredAt\: string, direction\?\: string\|null, personId\?\: int\|null, personName\?\: string\|null, subject\?\: string\|null, snippet\?\: string\|null, \.\.\.\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/Service/CommunicationFeedService.php
+
+		-
+			message: '#^Access to static property \$server on an unknown class OC\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/CompanyCommandService.php
+
+		-
+			message: '#^Call to function array_key_exists\(\) with ''uninvoiced'' and array\{id\: int, name\: string, status\: string, openHours\: float\} will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: lib/Service/CompanyCommandService.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: lib/Service/CompanyCommandService.php
+
+		-
+			message: '#^Dead catch \- OCP\\Files\\NotPermittedException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: lib/Service/CompanyDocumentsService.php
+
+		-
+			message: '#^Right side of \|\| is always true\.$#'
+			identifier: booleanOr.rightAlwaysTrue
+			count: 1
+			path: lib/Service/CompanyHealthService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: lib/Service/CompanyService.php
+
+		-
+			message: '#^Parameter \#1 \$archivedAt of method OCA\\CustomerCheck\\Db\\Company\:\:setArchivedAt\(\) expects DateTime\|null, DateTimeInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/CompanyService.php
+
+		-
+			message: '#^Parameter \#1 \$updatedAt of method OCA\\CustomerCheck\\Db\\Company\:\:setUpdatedAt\(\) expects DateTime\|null, DateTimeInterface given\.$#'
+			identifier: argument.type
+			count: 3
+			path: lib/Service/CompanyService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/Service/CompanyService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ContactsSuggestService\:\:suggestAs\(\) should return list\<array\{name\: string, email\: string\|null, phone\: string\|null, uid\: string\|null, org\: string\|null\}\> but returns list\<array\{name\: string, email\: string\|null, phone\: string\|null, uid\: string\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/ContactsSuggestService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ContactsSuggestService\:\:suggestWithOrg\(\) should return list\<array\{name\: string, email\: string\|null, phone\: string\|null, uid\: string\|null, org\: string\|null\}\> but returns list\<array\{name\: string, email\: string\|null, phone\: string\|null, uid\: string\|null, org\?\: string\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/ContactsSuggestService.php
+
+		-
+			message: '#^Call to function array_key_exists\(\) with ''enabled'' and array\{name\?\: string, steps\?\: list\<array\{title\?\: string\}\|string\>\} will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: lib/Service/DealChecklistService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\DealChecklistService\:\:completeItem\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/DealChecklistService.php
+
+		-
+			message: '#^Offset decimal\-int\-string on array\<string, string\> in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 2
+			path: lib/Service/DealChecklistService.php
+
+		-
+			message: '#^Offset decimal\-int\-string on non\-empty\-array\<string, string\> on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: lib/Service/DealChecklistService.php
+
+		-
+			message: '#^Parameter \#1 \$rows of method OCA\\CustomerCheck\\Service\\DealChecklistService\:\:boundClosedHistory\(\) expects list\<OCA\\CustomerCheck\\Db\\DealChecklistItem\>, array\<OCA\\CustomerCheck\\Db\\DealChecklistItem\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/DealChecklistService.php
+
+		-
+			message: '#^Parameter \#5 \$subjectParameters of method OCA\\CustomerCheck\\Service\\NotificationService\:\:notifyUser\(\) expects array\<string, bool\|int\|string\>, array\<string, int\|string\|null\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/DealChecklistService.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: lib/Service/DealChecklistService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\DealService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/DealService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\DealService\:\:search\(\) has parameter \$filters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/DealService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\DealService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/DealService.php
+
+		-
+			message: '#^Parameter \#1 \$updatedAt of method OCA\\CustomerCheck\\Db\\Deal\:\:setUpdatedAt\(\) expects DateTime\|null, DateTimeInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Service/DealService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\EditConflictService\:\:actorMayResolve\(\) has parameter \$conflict with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/EditConflictService.php
+
+		-
+			message: '#^Access to static property \$server on an unknown class OC\.$#'
+			identifier: class.notFound
+			count: 17
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Cannot call method createFromHub\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Cannot call method getCustomer\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Cannot call method identityHealthCounts\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Cannot call method itemsForActor\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Cannot call method listCustomers\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Cannot call method listOverdue\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:createMaintenanceFieldCustomer\(\) should return array\{mnCustomerId\: int, created\: bool\}\|null but returns array\<mixed, mixed\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:expenseClaimCountsFor\(\) should return array\{claims\: int, open\: int, approved_or_settled\: int\} but returns non\-empty\-array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listInvoicesForPcCustomer\(\) should return list\<array\<string, mixed\>\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listOpenTicketsForCustomer\(\) should return list\<array\{id\: int, subject\: string, status\?\: string, deepLink\: string\|null\}\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listOverdueInvoices\(\) should return list\<array\<string, mixed\>\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listPaidInvoiceSignals\(\) should return list\<array\{icInvoiceId\: int\|null, invoiceRef\: string\|null, paidTotalCents\: int, status\: string, pcCustomerId\?\: int\|null\}\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listProjectCheckCustomers\(\) should return list\<array\<string, mixed\>\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listProjectsForCustomer\(\) should return list\<array\{id\: int, name\: string, status\: string, openHours\: float\}\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listSalesLogRows\(\) should return list\<array\<string, mixed\>\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listTicketCheckCustomers\(\) should return list\<array\<string, mixed\>\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:listWaitingTickets\(\) should return list\<array\{id\: int, subject\: string, companyId\: int\|null, customerId\?\: int, deepLink\: string\|null\}\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\FacadeProbeService\:\:maintenanceIdentityCounts\(\) should return array\{mnLinkedPc\: int, mnLinkedCrm\: int, mnUnlinked\: int\} but returns non\-empty\-array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/FacadeProbeService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ImportMatcher\:\:variantCandidates\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/ImportMatcher.php
+
+		-
+			message: '#^Comparison operation "\<\=" between 0 and 0 is always true\.$#'
+			identifier: smallerOrEqual.alwaysTrue
+			count: 1
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Dead catch \- OCA\\CustomerCheck\\Exception\\ConflictException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 2
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ImportService\:\:isTestRow\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ImportService\:\:parseTextPayload\(\) should return array\{rows\: list\<array\<string, mixed\>\>, errors\: list\<array\<string, mixed\>\>, format\: string\} but returns array\{rows\: list\<array\<string, mixed\>\>, errors\: list\<array\<string, mixed\>\>, format\?\: string\}\.$#'
+			identifier: return.type
+			count: 2
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Offset ''chainRole'' on array\{input\: array\<string, mixed\>, supersedePreviousId\: int\|null, skip\: bool\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Offset ''linkSibling'' on array\{index\: int, action\: string, companyId\?\: int\|null\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Offset ''workspaceId'' does not exist on array\{source\: string, proposals\: list\<array\<string, mixed\>\>, errors\: list\<array\<string, mixed\>\>, meta\: array\<string, int\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Offset ''workspaceId'' on array\{source\?\: string, csv\?\: string, rows\?\: list\<array\<string, mixed\>\>\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 2
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/Service/ImportService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\IntakeDeadletterService\:\:state\(\) should return array\{kind\: string, count\: int, oldestAgeDays\: int, hash\: string, firstSeenAt\: int, receivedAt\: int\}\|null but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/IntakeDeadletterService.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 1
+			path: lib/Service/LeadWebhookService.php
+
+		-
+			message: '#^Class Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/LinkIdempotencyService.php
+
+		-
+			message: '#^Offset 1 on array\{list\<string\>, list\<non\-empty\-string\>\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailForwardLogic.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/Service/MailInboxPageLogic.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MailMatchLogic\:\:match\(\) should return array\{companyId\: int\|null, how\: ''ambiguous''\|''domain''\|''forward_domain''\|''forward_from''\|''manual''\|''person_email''\|''recipient_domain''\|''recipient_email''\|''unmatched''\} but returns array\{companyId\: int\|null, how\: string\}\.$#'
+			identifier: return.type
+			count: 2
+			path: lib/Service/MailMatchLogic.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MailRelatedService\:\:forCompany\(\) should return array\{mode\: ''deep_link''\|''disabled''\|''list''\|''manual_only'', title\: string, headline\: string, note\: string, steps\: list\<array\{title\: string, text\: string\}\>, related\: list\<array\<string, mixed\>\>, deepLinks\: list\<array\{email\: string, url\: string, label\: string, personName\: string\}\>, touches\: list\<array\<string, mixed\>\>, \.\.\.\} but returns array\<string, mixed\>\.$#'
+			identifier: return.type
+			count: 4
+			path: lib/Service/MailRelatedService.php
+
+		-
+			message: '#^Class Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MailSendService\:\:claimFailedDraft\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MailSendService\:\:deliver\(\) has parameter \$box with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MailSendService\:\:resolveOutboundFolderId\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Offset ''quotedText'' on array\{mailboxId\: int, to\: string, cc\?\: list\<string\>\|string, subject\: string, body\?\: string, bodyHtml\?\: string, includeSignature\?\: bool, companyId\?\: int, \.\.\.\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 2
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Variable \$draftId on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: lib/Service/MailSendService.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: lib/Service/MailboxAuthService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MailboxService\:\:ingestMessage\(\) has parameter \$msg with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/MailboxService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MailboxService\:\:mergeDuplicateByMessageId\(\) has parameter \$existing with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/MailboxService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MailboxService\:\:refreshOpenIndexedMessage\(\) has parameter \$forwardHints with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/MailboxService.php
+
+		-
+			message: '#^Parameter \#1 \$addresses of static method OCA\\CustomerCheck\\Service\\MailMatchLogic\:\:normalizeAddressList\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/MailboxService.php
+
+		-
+			message: '#^Parameter \#1 \$addresses of static method OCA\\CustomerCheck\\Service\\MailMatchLogic\:\:normalizeAddressList\(\) expects list\<string\>, array\<string\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Service/MailboxService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 7
+			path: lib/Service/MailboxService.php
+
+		-
+			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
+			identifier: greater.alwaysFalse
+			count: 5
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, 142\>\|int\<144, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 5
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''bodyHtml'' on array\{id\?\: int, subject\?\: string, from\?\: string, preview\?\: string\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''bodyText''\|''mailtoUrl''\|''subject''\|''to'' on array\{to\: string, subject\: string, bodyText\: string, mailtoUrl\: string, mailAppUrl\: string\|null, available\: bool\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 2
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''cc'' on array\{from\: string, to\: list\<string\>, cc\: list\<string\>, resentFrom\: string\|null, xOriginalFrom\: string\|null\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 2
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''cc'' on array\{uid\: string, from\: string, to\: list\<string\>, cc\: list\<string\>, resentFrom\: string\|null, xOriginalFrom\: string\|null, subject\: string, sentAt\: string\|null, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''companyId'' on array\{id\: int, mailboxId\: int, folderId\: int, folderPath\: string, messageUid\: string, subject\: string, from\: string, preview\: string, \.\.\.\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 3
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''deliveredTo'' on array\{uid\: string, from\: string, to\: list\<string\>, cc\: list\<string\>, resentFrom\: string\|null, xOriginalFrom\: string\|null, subject\: string, sentAt\: string\|null, \.\.\.\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''folders'' on array\{ok\: bool, reachable\: bool, greeting\: string, reason\: ''auth''\|''network''\|''ok''\|''protocol''\|''unknown'', detail\: string\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 2
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''folders'' on array\{ok\: true, reachable\: bool, greeting\: string, reason\: ''auth''\|''network''\|''ok''\|''protocol''\|''unknown'', detail\: string\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''mailboxId'' on array\{id\: int, mailboxId\: int, folderId\: int, folderPath\: string, messageUid\: string, subject\: string, from\: string, preview\: string, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''mailboxId'' on array\{id\?\: int, subject\?\: string, from\?\: string, preview\?\: string\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''mailboxKind'' on array\{id\: int, mailboxId\: int, folderId\: int, folderPath\: string, messageUid\: string, subject\: string, from\: string, preview\: string, \.\.\.\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''mailboxKind'' on array\{id\: int, mailboxId\: int, folderId\: int, folderPath\: string, messageUid\: string, subject\: string, from\: string, preview\: string, \.\.\.\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''ownerUserId'' on array\{id\: int, mailboxId\: int, folderId\: int, folderPath\: string, messageUid\: string, subject\: string, from\: string, preview\: string, \.\.\.\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''refreshed'' on array\{ingested\: int, status\: string\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''reply'' on array\{id\: int, subject\: string, from\: string, preview\: string, cached\: bool, truncated\: bool, bodyHtml\: string, reply\: array\{to\: string, subject\: string, bodyText\: string, mailtoUrl\: string, mailAppUrl\: string\|null, available\: bool\}\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''replyTo'' on array\{from\: string, to\: list\<string\>, cc\: list\<string\>, resentFrom\: string\|null, xOriginalFrom\: string\|null\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''to'' on array\{from\: string, to\: list\<string\>, cc\: list\<string\>, resentFrom\: string\|null, xOriginalFrom\: string\|null\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 2
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''to'' on array\{uid\: string, from\: string, to\: list\<string\>, cc\: list\<string\>, resentFrom\: string\|null, xOriginalFrom\: string\|null, subject\: string, sentAt\: string\|null, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''visibility'' on array\{id\: int, mailboxId\: int, folderId\: int, folderPath\: string, messageUid\: string, subject\: string, from\: string, preview\: string, \.\.\.\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''visibility'' on array\{id\: int, mailboxId\: int, folderId\: int, folderPath\: string, messageUid\: string, subject\: string, from\: string, preview\: string, \.\.\.\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 4
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''visibility'' on array\{id\: int, subject\: string, from\: string, preview\: string, cached\: bool, truncated\: bool, bodyHtml\: string\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''visibility'' on array\{id\?\: int, subject\?\: string, from\?\: string, preview\?\: string\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Offset ''xOriginalTo'' on array\{uid\: string, from\: string, to\: list\<string\>, cc\: list\<string\>, resentFrom\: string\|null, xOriginalFrom\: string\|null, subject\: string, sentAt\: string\|null, \.\.\.\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 2
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Parameter \#1 \$errors of static method OCA\\CustomerCheck\\Support\\ImapConnection\:\:collectErrors\(\) expects list\<string\>\|false\|null, array\|false\|null given\.$#'
+			identifier: argument.type
+			count: 4
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Parameter \#1 \$imap of function imap_fetchbody expects IMAP\\Connection, IMAP\\Connection\|resource given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Parameter \#1 \$imap of function imap_list expects IMAP\\Connection, IMAP\\Connection\|resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 4
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 8
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Static method OCA\\CustomerCheck\\Service\\MailForwardLogic\:\:hintsFromRedirectHeaders\(\) invoked with 4 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between true and true will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: lib/Service/MailboxSyncService.php
+
+		-
+			message: '#^Class Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/MobileIdempotencyService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\MoneyService\:\:overview\(\) return type has no value type specified in iterable type list\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/MoneyService.php
+
+		-
+			message: '#^Parameter \#1 \$candidates of method OCA\\CustomerCheck\\Service\\MoneyService\:\:matchScopedInvoiceRef\(\) expects list\<OCA\\CustomerCheck\\Db\\Agreement\>, array\<OCA\\CustomerCheck\\Db\\Agreement\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Service/MoneyService.php
+
+		-
+			message: '#^Parameter \#1 \$rows of method OCA\\CustomerCheck\\Service\\MoneyService\:\:mapRows\(\) expects list\<OCA\\CustomerCheck\\Db\\Agreement\>, array\<OCA\\CustomerCheck\\Db\\Agreement\> given\.$#'
+			identifier: argument.type
+			count: 3
+			path: lib/Service/MoneyService.php
+
+		-
+			message: '#^Parameter \#1 \$rows of static method OCA\\CustomerCheck\\Service\\RevenueLogic\:\:summarize\(\) expects list\<array\<string, mixed\>\>, array\<array\<string, mixed\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/MoneyService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: lib/Service/NextActionPriority.php
+
+		-
+			message: '#^Parameter \#3 \$subjectParameters of method OCA\\CustomerCheck\\Service\\MobilePushService\:\:dispatch\(\) expects array\<string, int\|string\>, array\<string, bool\|int\|string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/NotificationService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: lib/Service/OneOnOneService.php
+
+		-
+			message: '#^Cannot call method diff\(\) on DateTimeImmutable\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/OooLogic.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: lib/Service/PersonService.php
+
+		-
+			message: '#^Parameter \#1 \$updatedAt of method OCA\\CustomerCheck\\Db\\Person\:\:setUpdatedAt\(\) expects DateTime\|null, DateTimeInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/PersonService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: lib/Service/PersonalMailService.php
+
+		-
+			message: '#^Offset ''shareConfirm'' on array\{path\: string, syncEnabled\?\: bool, shareWithWorkspace\: bool, shareAck\: bool\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/PersonalMailService.php
+
+		-
+			message: '#^Offset ''shareExistingAck'' on array\{path\: string, syncEnabled\?\: bool, shareWithWorkspace\?\: bool, shareAck\?\: bool\} in empty\(\) does not exist\.$#'
+			identifier: empty.offset
+			count: 1
+			path: lib/Service/PersonalMailService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: lib/Service/PersonalMailService.php
+
+		-
+			message: '#^Cannot call method modify\(\) on DateTimeImmutable\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/PulseService.php
+
+		-
+			message: '#^Offset ''status'' on array\{id\: int, subject\: string, companyId\: int\|null, customerId\?\: int, deepLink\: string\|null\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/PulseService.php
+
+		-
+			message: '''
+				#^PHPDoc tag @return has invalid value \(array\{
+				  wonCount\: int, lostCount\: int, closedCount\: int, openCount\: int,
+				  winRatePercent\: float\|null, wonCents\: int, lostCents\: int,
+				  byLostReason\: array\<string, array\{label\: string, count\: int, cents\: int\}\>,
+				  byLeadSource\: array\<string, array\{label\: string, won\: int, lost\: int\}\>,
+				  openByStage\: array\<string, array\{count\: int, cents\: int\}\>,
+				  truncated\: bool \(true when the 5,000\-deal scan cap was reached —
+				  figures then cover only the first 5,000 deals and the UI says so\)
+				\}\)\: Unexpected token "\(", expected '\}' at offset 806 on line 16$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/Service/PulseService.php
+
+		-
+			message: '#^Parameter \#1 \$workspaceCompanies of static method OCA\\CustomerCheck\\Support\\TicketCompanyLink\:\:tcIndexForWorkspace\(\) expects list\<OCA\\CustomerCheck\\Db\\Company\>, array\<OCA\\CustomerCheck\\Db\\Company\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/PulseService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type DateTimeImmutable\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: lib/Service/PulseService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type DateTimeImmutable\|false\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: lib/Service/PulseService.php
+
+		-
+			message: '#^Parameter \#1 \$agreementIds of method OCA\\CustomerCheck\\Db\\HoursMapper\:\:sumMinutesForAgreements\(\) expects list\<int\>, non\-empty\-array\<int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/QuotaService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: lib/Service/QuotaService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: lib/Service/ReviewIngressService.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 2
+			path: lib/Service/ReviewService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\ReviewService\:\:enqueueImportAnomaly\(\) has parameter \$sourceRef with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/ReviewService.php
+
+		-
+			message: '#^Offset ''forwardFromHints'' on array\{id\: int, subject\: string, from\: string, sentAt\: mixed, shared\: true\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/ReviewService.php
+
+		-
+			message: '#^Offset ''mailboxKind'' on array\{id\: int, subject\: string, from\: string, sentAt\: mixed, shared\: true\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/ReviewService.php
+
+		-
+			message: '#^Offset ''preview'' on array\{id\: int, subject\: string, from\: string, sentAt\: mixed, shared\: true\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Service/ReviewService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/Service/ReviewService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: lib/Service/ReviewService.php
+
+		-
+			message: '#^Variable \$remoteDeleteNote on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: lib/Service/ReviewService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\SettingsService\:\:readWorkspaceIcsMap\(\) should return array\<string, string\> but returns array\<int, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/SettingsService.php
+
+		-
+			message: '#^Offset decimal\-int\-string&non\-falsy\-string on array\<string, string\> on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: lib/Service/SettingsService.php
+
+		-
+			message: '#^Parameter \#1 \$map of method OCA\\CustomerCheck\\Service\\SettingsService\:\:writeWorkspaceIcsMap\(\) expects array\<string, string\>, array\<int\|string, string\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Service/SettingsService.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: lib/Service/SettingsService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between '''' and '''' will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: lib/Service/SettingsService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:createCustomer\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: lib/Service/SiblingCustomerWriteService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:ensureLink\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: lib/Service/SiblingCustomerWriteService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:updateDisplayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/SiblingCustomerWriteService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\SignatureLogoUrlPolicy\:\:publicShareToImageSrc\(\) has parameter \$allowedHttpHosts with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/SignatureLogoUrlPolicy.php
+
+		-
+			message: '#^Parameter \#2 \$allowedHttpHosts of static method OCA\\CustomerCheck\\Service\\SignatureLogoUrlPolicy\:\:isAllowedSrc\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/SignatureLogoUrlPolicy.php
+
+		-
+			message: '#^Access to static property \$server on an unknown class OC\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/SupportWebhookService.php
+
+		-
+			message: '#^Call to an undefined method DateTimeInterface\:\:modify\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/SupportWebhookService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:createTicket\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/SupportWebhookService.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''OCA\\\\Ticketcheck…'' and ''createTicket'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: lib/Service/SupportWebhookService.php
+
+		-
+			message: '#^Offset 2 does not exist on array\{int\|null, bool\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: lib/Service/SupportWebhookService.php
+
+		-
+			message: '#^Offset 3 does not exist on array\{int\|null, bool\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: lib/Service/SupportWebhookService.php
+
+		-
+			message: '#^Parameter \#4 \$updatedAtPrecondition of method OCA\\CustomerCheck\\Service\\CompanyService\:\:update\(\) expects string\|null, DateTime\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/SupportWebhookService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{kind\: ''activity_due''\|''activity_overdue'', kindLabel\: string, urgency\: 30\|40, companyId\: int, companyName\: string, activityId\: int, updatedAt\: string\|null, label\: string, \.\.\.\}\|array\{kind\: ''agreement_expiry'', kindLabel\: string, urgency\: 10\|15\|18, companyId\: int, companyName\: string, agreementId\: int, label\: string, dueDate\: non\-falsy\-string\|null, \.\.\.\}\|array\{kind\: ''deal_stale'', kindLabel\: string, urgency\: 50, companyId\: int, companyName\: string, dealId\: int, label\: string, dueDate\: non\-falsy\-string\|null, \.\.\.\}\|array\{kind\: ''ticket_waiting'', kindLabel\: string, urgency\: 20, companyId\: int\<1, max\>\|null, companyName\: string, ticketId\: int, label\: string, deepLink\: string\|null\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: lib/Service/TodayService.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments string, array\{\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 2
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\UpgradeBackupService\:\:copyFolderTree\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\UpgradeBackupService\:\:restoreAppDataFolders\(\) returns void but does not have any side effects\.$#'
+			identifier: void.pure
+			count: 1
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\WebsiteOrderWebhookService\:\:findOrCreateCompany\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/WebsiteOrderWebhookService.php
+
+		-
+			message: '#^Parameter \#1 \$createdAt of method OCA\\CustomerCheck\\Db\\Activity\:\:setCreatedAt\(\) expects DateTime\|null, DateTimeInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/WebsiteOrderWebhookService.php
+
+		-
+			message: '#^Parameter \#1 \$updatedAt of method OCA\\CustomerCheck\\Db\\Activity\:\:setUpdatedAt\(\) expects DateTime\|null, DateTimeInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/WebsiteOrderWebhookService.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: lib/Service/WorkspaceAccessService.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: lib/Service/WorkspaceAccessService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 2
+			path: lib/Service/WorkspaceAccessService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: lib/Service/WorkspaceAccessService.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Service\\WorkspaceService\:\:updateSettings\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/WorkspaceService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 2
+			path: lib/Service/WorkspaceService.php
+
+		-
+			message: '#^Anonymous function should return int but returns int\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Support/CountryDirectory.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: lib/Support/ImapConnection.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Support\\ImapLiveProbe\:\:fetchRecentMessages\(\) should return array\{ok\: bool, reason\: ''auth''\|''network''\|''ok''\|''protocol''\|''unknown'', detail\: string, messages\: list\<array\{uid\: string, from\: string, to\: list\<string\>, cc\: list\<string\>, resentFrom\: string\|null, xOriginalFrom\: string\|null, subject\: string, sentAt\: string\|null, \.\.\.\}\>\} but returns array\{ok\: false, reason\: ''auth''\|''cert'', detail\: string, messages\: array\{\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Support/ImapLiveProbe.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Support\\ImapLiveProbe\:\:probeLogin\(\) should return array\{ok\: bool, reachable\: bool, greeting\: string, reason\: ''auth''\|''network''\|''ok''\|''protocol''\|''unknown'', detail\: string\} but returns array\{ok\: false, reachable\: true, greeting\: string, reason\: ''auth''\|''cert'', detail\: string, folders\: array\{\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Support/ImapLiveProbe.php
+
+		-
+			message: '#^Offset ''cc'' on array\{uid\: string, from\: string, to\: list\<string\>, cc\: list\<string\>, replyTo\: string\|null, resentFrom\: string\|null, xOriginalFrom\: string\|null, subject\: string, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Support/ImapLiveProbe.php
+
+		-
+			message: '#^Offset ''detail'' does not exist on array\{ok\: false, response\: string, reason\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: lib/Support/ImapLiveProbe.php
+
+		-
+			message: '#^Offset ''to'' on array\{uid\: string, from\: string, to\: list\<string\>, cc\: list\<string\>, replyTo\: string\|null, resentFrom\: string\|null, xOriginalFrom\: string\|null, subject\: string, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: lib/Support/ImapLiveProbe.php
+
+		-
+			message: '#^Parameter \#2 \$length of function fread expects int\<1, max\>, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Support/ImapLiveProbe.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: lib/Support/ImapLiveProbe.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Support\\SharedMailboxSmtpClient\:\:cmd\(\) has parameter \$ok with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Support/SharedMailboxSmtpClient.php
+
+		-
+			message: '#^Method OCA\\CustomerCheck\\Support\\SharedMailboxSmtpClient\:\:expect\(\) has parameter \$ok with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Support/SharedMailboxSmtpClient.php
+
+		-
+			message: '#^Offset ''cc'' on array\{from\: string, fromName\?\: string, to\: string, subject\: string, body\: string, bodyHtml\?\: string, attachments\?\: list\<array\{filename\: string, mime\: string, data\: string\}\>\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Support/SharedMailboxSmtpClient.php
+
+		-
+			message: '#^Offset ''messageId'' on array\{from\: string, fromName\?\: string, to\: string, subject\: string, body\: string, bodyHtml\?\: string, attachments\?\: list\<array\{filename\: string, mime\: string, data\: string\}\>\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: lib/Support/SharedMailboxSmtpClient.php
+
+		-
+			message: '#^Parameter \#1 \$cfg of static method OCA\\CustomerCheck\\Support\\SharedMailboxSmtpClient\:\:buildDataPayload\(\) expects array\{from\: string, fromName\?\: string, to\: string, subject\: string, body\: string, bodyHtml\?\: string, attachments\?\: list\<array\{filename\: string, mime\: string, data\: string\}\>\}, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Support/SharedMailboxSmtpClient.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: lib/Support/SharedMailboxSmtpClient.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between array\{\} and array\{\} will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: lib/Support/SharedMailboxSmtpClient.php
+
+		-
+			message: '#^PHPDoc tag @var for constant OCA\\CustomerCheck\\Support\\WinChance\:\:PERCENT_TO_BUCKET with type array\<string, string\> is incompatible with value array\{25\: ''pipeline'', 50\: ''upside'', 75\: ''commit'', 100\: ''certain''\}\.$#'
+			identifier: classConstant.phpDocType
+			count: 1
+			path: lib/Support/WinChance.php

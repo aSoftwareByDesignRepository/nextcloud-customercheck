@@ -27,3 +27,4 @@ release/*.tar.gz.asc
 release/APPSTORE-SIGNATURE*.txt
 release/SIGNATURE-*.txt
 release/*.b64
+/vendor/
