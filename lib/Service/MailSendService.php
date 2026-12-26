@@ -888,6 +888,7 @@ class MailSendService
 				$att['mime'],
 			));
 		}
+		// outbound-mail-guard:ok — durable per-actor+workspace send rate asserted under ILockingProvider exclusive lock (assertSendRateLimits) before this line
 		$this->mailer->send($message);
 	}
 
