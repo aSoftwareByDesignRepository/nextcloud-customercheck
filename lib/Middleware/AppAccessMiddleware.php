@@ -5,6 +5,7 @@ use OCA\CustomerCheck\Exception\AccessDeniedException;
 use OCA\CustomerCheck\Exception\AppAccessDeniedException;
 use OCA\CustomerCheck\Exception\NotFoundException;
 use OCA\CustomerCheck\Service\AccessControlService;
+use OCA\CustomerCheck\Service\InstanceBrandService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
@@ -26,7 +27,18 @@ class AppAccessMiddleware extends Middleware
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IFactory $l10nFactory,
 		private readonly LoggerInterface $logger,
+		private readonly ?InstanceBrandService $instanceBrand = null,
 	) {}
+
+	/**
+	 * Resolved themed instance name for the denied-page exit label. The
+	 * optional dependency keeps legacy manual middleware constructions in
+	 * unit/contract tests working; the DI closure always supplies the real one.
+	 */
+	private function brandName(): string
+	{
+		return $this->instanceBrand?->name() ?? InstanceBrandService::FALLBACK_NAME;
+	}
 
 	public function beforeController($controller, $methodName): void
 	{
@@ -69,11 +81,14 @@ class AppAccessMiddleware extends Middleware
 				], Http::STATUS_NOT_FOUND);
 			}
 			$l = $this->l10nFactory->get('customercheck');
+			$brandName = $this->brandName();
 
 			return (new TemplateResponse('customercheck', 'access-denied', [
 				'message' => $l->t('Not found.'),
 				'hint' => '',
 				'homeUrl' => $this->urlGenerator->linkToDefaultPageUrl(),
+				'homeLabel' => $l->t('Back to %s', [$brandName]),
+				'instanceName' => $brandName,
 				'todayUrl' => $this->urlGenerator->linkToRoute('customercheck.page.today'),
 				'showAppLink' => true,
 			], 'guest'))->setStatus(Http::STATUS_NOT_FOUND);
@@ -128,10 +143,13 @@ class AppAccessMiddleware extends Middleware
 		}
 		// Denied HTML surfaces fail closed at HTTP level too — a 200 would make
 		// status scanners and CDN edges read the denial as success.
+		$brandName = $this->brandName();
 		return (new TemplateResponse('customercheck', 'access-denied', [
 			'message' => $message,
 			'hint' => $hint,
 			'homeUrl' => $this->urlGenerator->linkToDefaultPageUrl(),
+			'homeLabel' => $l->t('Back to %s', [$brandName]),
+			'instanceName' => $brandName,
 			'todayUrl' => $this->urlGenerator->linkToRoute('customercheck.page.today'),
 			'showAppLink' => false,
 		], 'guest'))->setStatus(Http::STATUS_FORBIDDEN);

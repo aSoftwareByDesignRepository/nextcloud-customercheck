@@ -37,6 +37,7 @@ use OCA\CustomerCheck\Service\DeliveryPackService;
 use OCA\CustomerCheck\Service\DirectoryOptionsService;
 use OCA\CustomerCheck\Service\EmailTouchService;
 use OCA\CustomerCheck\Service\FacadeProbeService;
+use OCA\CustomerCheck\Service\InstanceBrandService;
 use OCA\CustomerCheck\Service\LeadWebhookService;
 use OCA\CustomerCheck\Service\WebsiteOrderWebhookService;
 use OCA\CustomerCheck\Service\WorkspaceService;
@@ -90,7 +91,7 @@ class Application extends App implements IBootstrap
 			return new AccessControlService($c->get(\OCP\IConfig::class), $c->get(\OCP\IGroupManager::class), $c->get(IUserSession::class), $c->get(\OCA\CustomerCheck\Agent\AgentContext::class));
 		});
 		$context->registerService(AppAccessMiddleware::class, function ($c) {
-			return new AppAccessMiddleware($c->get(IUserSession::class), $c->get(AccessControlService::class), $c->get(\OCP\IRequest::class), $c->get(IURLGenerator::class), $c->get(IFactory::class), $c->get(\Psr\Log\LoggerInterface::class));
+			return new AppAccessMiddleware($c->get(IUserSession::class), $c->get(AccessControlService::class), $c->get(\OCP\IRequest::class), $c->get(IURLGenerator::class), $c->get(IFactory::class), $c->get(\Psr\Log\LoggerInterface::class), $c->get(InstanceBrandService::class));
 		});
 		$context->registerMiddleware(AppAccessMiddleware::class);
 		$context->registerService(SessionRateLimitMiddleware::class, function ($c) {
